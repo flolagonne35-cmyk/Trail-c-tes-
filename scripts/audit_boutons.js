@@ -44,8 +44,10 @@ const ECRANS = {
   "Ma course · Mes courses · Formulaire": async (p) => { await ECRANS["Ma course · Mes courses"](p); await p.getByRole("button", { name: "Ajouter une course" }).click(); },
   "Ma course · Mon plan (vide)": async (p) => { await ECRANS["Ma course · Trouver"](p); await p.getByRole("tab", { name: "Mon plan" }).click(); },
   "Ma course · Questionnaire": async (p) => {
-    await ECRANS["Ma course · Trouver"](p); await p.getByLabel("Format visé").fill("trail 30 km 1500 m");
-    await p.getByRole("button", { name: "Valider cet objectif" }).click();
+    await ECRANS["Ma course · Trouver"](p); await p.getByRole("button", { name: /J'ai déjà ma course en tête/ }).click();
+    await p.getByLabel("Date de la course").fill("18/04/2027");
+    await p.getByLabel("Distance de la course en km").fill("30"); await p.getByLabel("Dénivelé positif en mètres").fill("1500");
+    await p.getByRole("button", { name: "Préparer ma course" }).click(); await p.waitForTimeout(500);
   },
   "Ma course · Plan": async (p) => { await ECRANS["Ma course · Questionnaire"](p); await p.getByRole("button", { name: "Créer mon plan" }).click(); },
   "Ma course · Coach": async (p) => { await ECRANS["Ma course · Trouver"](p); await p.getByRole("tab", { name: "Coach" }).click(); },

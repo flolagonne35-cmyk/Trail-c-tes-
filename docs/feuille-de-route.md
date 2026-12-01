@@ -8,6 +8,13 @@ reste à construire**, par étapes.
 
 ## 1. Où on en est
 
+### Retours du 01/12 : Ma course et le plan
+
+Course écrite directement (« j'ai déjà ma course en tête »), dates dans n'importe quel format,
+« Préparer » mène à Mon plan, durée du plan au choix (avec la durée conseillée expliquée), volume
+visé commenté, semaine la plus chargée avant l'affûtage, suppression de la course. Détail :
+`docs/retours-01-12.md`.
+
 ### Tes demandes (message du 05/11) : refonte
 
 Tout est détaillé dans **`docs/refonte.md`** : nouvelle organisation en 5 rubriques bien distinctes

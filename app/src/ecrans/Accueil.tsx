@@ -9,7 +9,7 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { joursAvant, type CourseInscrite } from "../calcul/calendrier.ts";
 import type { Position } from "../calcul/geo.ts";
 import { petitMot, seanceDuJour } from "../calcul/jour.ts";
-import { genererPlan, JOURS, type Seance } from "../calcul/plan.ts";
+import { genererPlan, JOURS, type CourseCible, type Seance } from "../calcul/plan.ts";
 import { heureLisible, soleil } from "../calcul/soleil.ts";
 import { Icone, nombre, type Destination } from "../composants/communs.tsx";
 import type { MonPlan } from "../monPlan.ts";
@@ -139,12 +139,13 @@ function MaSemaine({ faites, prevues, km, dplus, mot }: { faites: number; prevue
 }
 
 /** Ma prochaine course : la course objectif du programme ou la plus proche de Ma saison. */
-function ProchaineCourse({ monPlan, mesCourses, aller, onMaCourse }: {
-  monPlan: MonPlan; mesCourses: CourseInscrite[]; aller: (d: Destination) => void; onMaCourse: (v: VueCourse) => void;
+function ProchaineCourse({ monPlan, mesCourses, aller, onPreparer }: {
+  monPlan: MonPlan; mesCourses: CourseInscrite[]; aller: (d: Destination) => void; onPreparer: (c: CourseCible) => void;
 }) {
   const candidates = [
-    ...(monPlan.cible?.date ? [{ nom: monPlan.cible.nom, date: monPlan.cible.date, objectif: true }] : []),
-    ...mesCourses.filter((c) => c.statut !== "terminee").map((c) => ({ nom: c.nom, date: c.date, objectif: false })),
+    ...(monPlan.cible?.date ? [{ nom: monPlan.cible.nom, date: monPlan.cible.date, cible: monPlan.cible }] : []),
+    ...mesCourses.filter((c) => c.statut !== "terminee").map((c) => ({ nom: c.nom, date: c.date,
+      cible: { nom: c.nom, distance_km: c.distance_km, dplus_m: c.dplus_m, date: c.date, site: c.lien || undefined } as CourseCible })),
   ].filter((c) => joursAvant(c.date) >= 0).sort((a, b) => a.date.localeCompare(b.date));
   const c = candidates[0];
   if (!c) {
@@ -170,7 +171,7 @@ function ProchaineCourse({ monPlan, mesCourses, aller, onMaCourse }: {
           <Text style={S.petit}>{jourCourt(c.date)}</Text>
         </View>
       </View>
-      <Pressable onPress={() => onMaCourse("jourj")} accessibilityRole="button" style={S.boutonClair}>
+      <Pressable onPress={() => onPreparer(c.cible)} accessibilityRole="button" style={S.boutonClair}>
         <Text style={S.boutonClairTexte}>Préparer ma course</Text>
       </Pressable>
     </Carte>
@@ -197,10 +198,10 @@ export function Lumiere({ position }: { position: Position }) {
   );
 }
 
-export function EcranAccueil({ profil, aller, monPlan, allurePlat, mesCourses, position, onSeance, onSortie, onMaCourse }: {
+export function EcranAccueil({ profil, aller, monPlan, allurePlat, mesCourses, position, onSeance, onSortie, onMaCourse, onPreparer }: {
   profil: Profil; aller: (d: Destination) => void; monPlan: MonPlan; allurePlat: number; mesCourses: CourseInscrite[];
   position: Position; onSeance: (texte: string) => void; onSortie: (p: NonNullable<Seance["sortie"]>) => void;
-  onMaCourse: (v: VueCourse) => void;
+  onMaCourse: (v: VueCourse) => void; onPreparer: (c: CourseCible) => void;
 }) {
   const s = semaine(profil);
   // objectif de la semaine : les séances choisies dans mon questionnaire, sinon 3
@@ -218,7 +219,7 @@ export function EcranAccueil({ profil, aller, monPlan, allurePlat, mesCourses, p
       <SeanceDuJourCarte monPlan={monPlan} faites={s.sorties} allurePlat={allurePlat} aller={aller} onSeance={onSeance}
                          onSortie={onSortie} onMaCourse={onMaCourse} />
       <MaSemaine faites={s.sorties} prevues={prevues} km={s.km} dplus={s.dplus} mot={petitMot(s.sorties, prevues, profil.prenom)} />
-      <ProchaineCourse monPlan={monPlan} mesCourses={mesCourses} aller={aller} onMaCourse={onMaCourse} />
+      <ProchaineCourse monPlan={monPlan} mesCourses={mesCourses} aller={aller} onPreparer={onPreparer} />
       <Lumiere position={position} />
       <Pressable onPress={() => aller({ page: "securite" })} accessibilityRole="button" style={[S.ligne, { marginTop: 16 }]}>
         <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: C.descenteClair, alignItems: "center", justifyContent: "center" }}>

@@ -7,6 +7,7 @@ import { Linking, Pressable, ScrollView, Text, TextInput, View } from "react-nat
 import {
   bilanAnnee, dateValide, joursAvant, NOMS_STATUT, parMois, prochaine, semainesPrepa, type CourseInscrite, type Statut,
 } from "../calcul/calendrier.ts";
+import { ChampDateLibre } from "../composants/Champs.tsx";
 import { Icone, nombre, Section, Segments } from "../composants/communs.tsx";
 import { C, S } from "../theme.ts";
 
@@ -56,11 +57,12 @@ function Formulaire({ initiale, onValider, onSupprimer, onFermer }: {
       </View>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 120 }} keyboardShouldPersistTaps="handled">
         <Champ etiquette="Nom de la course" valeur={c.nom} onChange={(nom) => maj({ nom })} aide="ex. Trail des Gayeulles" />
-        <View style={{ flexDirection: "row", gap: 8 }}>
-          <Champ etiquette="Date" valeur={c.date} onChange={(date) => maj({ date })} aide="AAAA-MM-JJ" largeur={140} />
-          <Champ etiquette="Lieu" valeur={c.lieu} onChange={(lieu) => maj({ lieu })} aide="ville" />
+        <View style={{ gap: 4 }}>
+          <Text style={[S.petit, { color: C.encre, fontWeight: "600" }]}>Date</Text>
+          {/* écrite comme on veut : 15/06/2027, 15-06-27, 15 juin 2027… */}
+          <ChampDateLibre valeur={c.date} onChange={(date) => maj({ date })} etiquette="Date" />
         </View>
-        {c.date !== "" && !dateValide(c.date) && <Text style={{ color: C.monteeFonce, fontSize: 12 }}>Date au format 2026-11-15.</Text>}
+        <Champ etiquette="Lieu" valeur={c.lieu} onChange={(lieu) => maj({ lieu })} aide="ville" />
         <View style={{ flexDirection: "row", gap: 8 }}>
           <Champ etiquette="Distance (km)" valeur={c.distance} onChange={(distance) => maj({ distance })} clavier="decimal-pad" />
           <Champ etiquette="D+ (m)" valeur={c.dplus} onChange={(dplus) => maj({ dplus })} clavier="decimal-pad" />
@@ -87,7 +89,7 @@ function Formulaire({ initiale, onValider, onSupprimer, onFermer }: {
       </ScrollView>
       <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: 16, backgroundColor: C.fond, borderTopWidth: 1, borderTopColor: C.sable }}>
         <Pressable onPress={valider} disabled={!ok} accessibilityRole="button" style={[S.bouton, { opacity: ok ? 1 : 0.45 }]}>
-          <Text style={S.boutonTexte}>{ok ? "Enregistrer" : "Nom et date obligatoires"}</Text>
+          <Text style={S.boutonTexte}>{ok ? "Enregistrer" : c.nom.trim() ? "Écris la date de la course" : "Écris le nom de la course"}</Text>
         </Pressable>
       </View>
     </View>
@@ -132,7 +134,7 @@ export function EcranMesCourses({ courses, setCourses, onPreparer, onRetour }: {
             </Text>
             <Pressable onPress={() => onPreparer(suivante)} accessibilityRole="button"
                        style={[S.bouton, { backgroundColor: C.montee, marginTop: 8 }]}>
-              <Text style={[S.boutonTexte, { color: C.blanc }]}>Préparer cette course</Text>
+              <Text style={[S.boutonTexte, { color: C.blanc }]}>Préparer cette course : mon plan</Text>
             </Pressable>
           </View>
         ) : (

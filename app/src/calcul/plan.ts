@@ -32,6 +32,8 @@ export type Questionnaire = {
   jourLongue?: number; // jour de la sortie longue
   blessure?: boolean; // blessure ou longue coupure ces 6 derniers mois : progression plus douce
   terrain?: Terrain; // relief accessible près de chez moi
+  duree_semaines?: number; // durée du plan choisie (sinon : jusqu'à la course, 24 semaines au plus)
+  volume_vise_km?: number; // km par semaine que je veux atteindre à la pointe (sinon : volume conseillé)
 };
 
 export type CleRecord = "5" | "10" | "21" | "42";
@@ -92,6 +94,8 @@ export type Seance = {
   seance?: string;
   /** sortie à composer (Programme → Sorties) */
   sortie?: { km: number; relief: "plat" | "vallonne" | "cotes"; dplus_m?: number };
+  /** 2e sortie longue de l'enchaînement (ultra) : placée la veille de la sortie longue */
+  enchainement?: boolean;
 };
 
 export type Semaine = {
@@ -102,6 +106,8 @@ export type Semaine = {
   km: number;
   dplus_m: number;
   allegee: boolean;
+  /** semaine la plus chargée du plan (fin de la phase spécifique, avant l'affûtage) */
+  pointe?: boolean;
   seances: Seance[];
   /** complément hors course à pied (renforcement), à caser les jours sans séance dure */
   complement: string;
@@ -148,28 +154,131 @@ export function semainesAvant(date: string | undefined, aujourdHui = new Date())
 export const semainesJusqua = (date: string | undefined, aujourdHui = new Date()) =>
   Math.max(2, Math.min(24, semainesAvant(date, aujourdHui)));
 
+/** Part du D+ dans l'effort de la course (0 sur route plate, ≈ 0,4 en montagne). */
+const partDplus = (course: CourseCible) => course.dplus_m / 100 / kmEffort(course.distance_km, course.dplus_m);
+
+/** Durée réelle du plan : celle que j'ai choisie, sans dépasser le temps qui reste avant la course. */
+export function dureePlan(course: CourseCible, q: Questionnaire, aujourdHui = new Date()): number {
+  if (!q.duree_semaines) return semainesJusqua(course.date, aujourdHui);
+  const reste = course.date ? semainesAvant(course.date, aujourdHui) : Infinity;
+  return Math.max(2, Math.min(30, q.duree_semaines, reste));
+}
+
+/** Pointe visée (km-effort) : mon volume voulu s'il est donné, sinon le volume conseillé. */
+export function pointeVisee(course: CourseCible, q: Questionnaire): number {
+  if (!q.volume_vise_km) return volumePointe(course, q);
+  return Math.round(Math.min(200, Math.max(15, q.volume_vise_km / (1 - partDplus(course) * 0.7))));
+}
+
+/**
+ * Durée de préparation conseillée, et pourquoi. Repères des plans de référence : 8 à 12 semaines
+ * pour un 10 km ou un semi, 12 à 18 pour un marathon (Pfitzinger et Douglas, « Advanced
+ * Marathoning »), 16 à 24 pour un ultra (Koop, « Training Essentials for Ultrarunning ») ; plus
+ * long quand le volume actuel est loin de celui de la course, puisqu'il ne monte que de 10 % par
+ * semaine (Nielsen et al. 2014).
+ */
+export function dureeConseillee(course: CourseCible, q: Questionnaire): { semaines: number; raisons: string[] } {
+  const e = kmEffort(course.distance_km, course.dplus_m);
+  const [base, repere] = e <= 25 ? [8, "8 semaines suffisent pour un format court (10 km, trail court)"]
+    : e <= 50 ? [12, "12 semaines : la durée des plans classiques de semi-marathon et de trail moyen"]
+    : e <= 100 ? [16, "16 semaines : la durée des plans de marathon et de trail long (Pfitzinger et Douglas)"]
+    : e <= 200 ? [20, "20 semaines pour un ultra : le corps a besoin de temps pour encaisser les longues heures (Koop)"]
+    : [24, "24 semaines pour un très long ultra : c'est la préparation des coureurs de 100 miles (Koop)"];
+  const raisons = [repere];
+  let s = base;
+  // semaines qu'il faut pour monter de mon volume actuel à la pointe, à + 10 % par semaine
+  // pleine et une semaine allégée sur 4, plus l'affûtage et la semaine de course
+  const depart = q.volume_km / (1 - partDplus(course) * 0.4);
+  const pointe = pointeVisee(course, q);
+  if (depart > 0 && depart < pointe * 0.9) {
+    const pleines = Math.ceil(Math.log(pointe / depart) / Math.log(q.blessure ? 1.05 : 1.1)) + 1;
+    const besoin = Math.ceil(pleines * 4 / 3) + semainesAffutage(course) + 1;
+    if (besoin > s) {
+      raisons.push(besoin > 24
+        ? `Tu cours ${Math.round(q.volume_km)} km par semaine : à + ${q.blessure ? 5 : 10} % par semaine au plus, il faudrait environ ${besoin} semaines pour atteindre le volume conseillé ; en 24 semaines tu n'y seras pas tout à fait, alors monte ton volume dès maintenant et vise d'abord de finir`
+        : `Tu cours ${Math.round(q.volume_km)} km par semaine : pour monter à la pointe sans te blesser (+ ${q.blessure ? 5 : 10} % par semaine au plus), il faut environ ${besoin} semaines`);
+      s = besoin;
+    }
+  }
+  if (q.niveau === "debutant" && s < base + 4) { s = base + 4; raisons.push("Premier format de ce type : 4 semaines de plus pour construire la base"); }
+  if (q.niveau === "confirme" && depart >= pointe * 0.8 && s > 8) {
+    s = Math.max(8, s - 4); raisons.push("Tu cours déjà presque le volume de la course : 4 semaines de moins suffisent");
+  }
+  return { semaines: Math.max(6, Math.min(24, s)), raisons };
+}
+
+/**
+ * Conseil sur le volume que je vise (« je veux faire 100 km par semaine ») : comparé au volume
+ * utile pour la course et à ce que je peux atteindre depuis mon volume actuel dans le temps du plan.
+ */
+export function conseilVolume(course: CourseCible, q: Questionnaire, aujourdHui = new Date()): {
+  conseille_km: number; atteignable_km: number; avis: "coherent" | "trop_vite" | "trop_haut" | "juste" | null; texte: string;
+} {
+  const r = partDplus(course) * 0.7; // part de D+ moyenne sur le plan (40 % au début, 100 % à la fin)
+  const conseille = Math.round(volumePointe(course, q) * (1 - r) / 5) * 5;
+  const n = dureePlan(course, q, aujourdHui);
+  const construction = Math.max(0, n - Math.min(semainesAffutage(course), n - 2) - 1);
+  const pleines = construction - Math.floor(construction / 4);
+  const atteignable = Math.round(Math.max(q.volume_km, 10) * (q.blessure ? 1.05 : 1.1) ** Math.max(0, pleines - 1) / 5) * 5;
+  const dplusSemaine = Math.round(conseille * partDplus(course) / (1 - partDplus(course)) * 100 / 100) * 100;
+  const base = `Pour cette course, une semaine de pointe autour de ${conseille} km${dplusSemaine >= 300 ? ` et ${dplusSemaine} m D+` : ""} suffit (niveau ${q.niveau === "debutant" ? "débutant" : q.niveau === "confirme" ? "confirmé" : "intermédiaire"}, objectif ${q.objectif === "performance" ? "chrono" : "finir"}).`;
+  const v = q.volume_vise_km;
+  if (!v) return { conseille_km: conseille, atteignable_km: atteignable, avis: null, texte: base };
+  if (v > atteignable * 1.05) {
+    return { conseille_km: conseille, atteignable_km: atteignable, avis: "trop_vite", texte: `${base} ${v} km par semaine en ${n} semaines, depuis tes ${Math.round(q.volume_km)} km actuels, c'est monter trop vite : à + ${q.blessure ? 5 : 10} % par semaine, tu peux atteindre environ ${atteignable} km. Allonge le plan ou vise ${Math.min(atteignable, Math.max(conseille, 10))} km.` };
+  }
+  if (v > conseille * 1.3) {
+    return { conseille_km: conseille, atteignable_km: atteignable, avis: "trop_haut", texte: `${base} ${v} km, c'est bien plus que nécessaire : plus de risque de blessure et de fatigue pour peu de gain. Si tu as déjà couru ces volumes sans souci, garde-le ; sinon vise ${conseille} à ${Math.round(conseille * 1.2 / 5) * 5} km.` };
+  }
+  if (v < conseille * 0.7) {
+    return { conseille_km: conseille, atteignable_km: atteignable, avis: "juste", texte: `${base} ${v} km, c'est juste pour cette course : ça peut suffire pour finir en gérant, mais vise plutôt ${Math.round(conseille * 0.85 / 5) * 5} km si ton emploi du temps le permet.` };
+  }
+  return { conseille_km: conseille, atteignable_km: atteignable, avis: "coherent", texte: `${base} ${v} km par semaine à la pointe : c'est cohérent avec la course et avec ton volume actuel.` };
+}
+
+/**
+ * Volume le plus haut (km-effort) qui tient dans mes séances : sortie longue à son plafond,
+ * 2e sortie longue en ultra, séances dures, footings de 2 h au plus. Au-delà, il faut une séance de plus.
+ */
+export function capaciteSemaine(course: CourseCible, q: Questionnaire, allureMinKm = 6): number {
+  const e = kmEffort(course.distance_km, course.dplus_m);
+  const longue = e > 60 ? 300 : e > 30 ? 210 : Math.max(70, e * allureMinKm * 1.1);
+  const assez = q.seances >= 5 || (q.seances === 4 && q.niveau === "confirme");
+  const dures = q.niveau === "debutant" || !assez ? 1 : 2;
+  const deux = e > 60 && q.seances - 1 - dures >= 2 ? 1 : 0;
+  const footings = Math.max(0, q.seances - 1 - dures - deux);
+  const plafondFooting = Math.min(120, longue * 0.7);
+  return Math.floor((longue + deux * longue * 0.6 + dures * 70 + footings * plafondFooting) / allureMinKm);
+}
+
 export function genererPlan(course: CourseCible, q: Questionnaire, allureMinKm = 6, aujourdHui = new Date()): Semaine[] {
-  const n = semainesJusqua(course.date, aujourdHui);
+  const n = dureePlan(course, q, aujourdHui);
   // moins de 4 semaines : trop tard pour construire, on arrive frais (affûtage seulement)
   const affutage = n < 4 ? n - 1 : Math.min(semainesAffutage(course), n - 2);
   const construction = n - affutage - 1; // la dernière semaine est celle de la course
   const ratioDplus = course.dplus_m / 100 / kmEffort(course.distance_km, course.dplus_m); // part du D+ dans l'effort
-  const pointe = volumePointe(course, q);
-  const depart = Math.max(10, Math.min(q.volume_km * (1 + ratioDplus) * (q.blessure ? 0.85 : 1), pointe));
+  // la pointe ne dépasse pas ce qui tient dans mes séances (sinon des semaines toutes pareilles au plafond)
+  const pointe = Math.min(pointeVisee(course, q), Math.max(20, capaciteSemaine(course, q, allureMinKm) * 0.95));
+  // on part de mon volume actuel ; déjà au niveau de la pointe, on repart un peu plus bas (85 %)
+  // pour avoir une vraie progression jusqu'à la semaine la plus chargée
+  const depart = Math.max(10, Math.min(q.volume_km * (1 + ratioDplus) * (q.blessure ? 0.85 : 1), pointe * 0.85));
   const hausse = q.blessure ? 1.05 : 1.1; // après une blessure : + 5 % par semaine au plus
 
-  // volume de chaque semaine de construction : +10 % au plus, une semaine allégée sur 4, plafonné à la pointe
+  // volume de chaque semaine de construction : une semaine allégée sur 4 ; les semaines pleines
+  // montent régulièrement (+ 10 % au plus) pour atteindre la pointe à la DERNIÈRE semaine avant
+  // l'affûtage, et pas des semaines plus tôt (sinon des semaines toutes pareilles au plafond)
+  const estAllegee = (i: number) => (i + 1) % 4 === 0 && i < construction - 1;
+  const pleines = Array.from({ length: construction }, (_, i) => i).filter((i) => !estAllegee(i)).length;
+  const pas = pleines > 1 ? Math.min(hausse, Math.max(1, (pointe / depart) ** (1 / (pleines - 1)))) : 1;
   const volumes: { v: number; allegee: boolean }[] = [];
   let v = depart;
   for (let i = 0; i < construction; i++) {
-    const allegee = (i + 1) % 4 === 0 && i < construction - 1;
-    if (allegee) volumes.push({ v: Math.round(v * 0.7), allegee });
+    if (estAllegee(i)) volumes.push({ v: Math.round(v * 0.7), allegee: true });
     else {
-      volumes.push({ v: Math.round(v), allegee });
-      v = Math.min(pointe, v * hausse);
+      volumes.push({ v: Math.round(v), allegee: false });
+      v = Math.min(pointe, v * pas);
     }
   }
-  const fin = volumes.length ? Math.max(...volumes.map((x) => x.v)) : depart;
   const base = Math.ceil(construction * 0.45);
   const semaines: Semaine[] = [];
   // plafond de la sortie longue (minutes) : part de ma plus longue sortie récente (au moins 45 min),
@@ -193,12 +302,20 @@ export function genererPlan(course: CourseCible, q: Questionnaire, allureMinKm =
                     dplus_m: dplus, allegee, seances, complement: complementDe(phase, course) });
   };
   volumes.forEach((x, i) => ajouter(i < base ? "Base" : "Spécifique", x.v, x.allegee, i));
+  // l'affûtage se règle sur la semaine la plus chargée réellement courue
+  const fin = semaines.length ? Math.max(...semaines.map((s) => s.km_effort)) : depart;
   for (let k = 0; k < affutage; k++) {
-    // affûtage progressif : de − 30 % à − 55 % du volume de pointe
-    const reduction = affutage === 1 ? 0.5 : 0.3 + (0.25 * k) / (affutage - 1);
+    // affûtage progressif : de − 30 % à − 50 % du volume de pointe
+    const reduction = affutage === 1 ? 0.5 : 0.3 + (0.2 * k) / (affutage - 1);
     ajouter("Affûtage", fin * (1 - reduction), false, construction + k);
   }
   ajouter("Course", fin * 0.35, false, n - 1);
+  // la semaine la plus chargée (avant l'affûtage) est signalée : c'est le sommet du plan
+  const avantAffutage = semaines.filter((s) => s.phase === "Base" || s.phase === "Spécifique");
+  if (avantAffutage.length) {
+    const max = Math.max(...avantAffutage.map((s) => s.km_effort));
+    avantAffutage.filter((s) => s.km_effort === max).at(-1)!.pointe = true;
+  }
   return semaines;
 }
 
@@ -275,10 +392,21 @@ function seancesSemaine(phase: Phase, ke: number, dplus: number, course: CourseC
   // descentes, seuil puis allure course), pour que chaque qualité soit travaillée
   if (dures === 1 && alterner && qualite.length > 1) qualite.reverse();
   res.push(...qualite.slice(0, dures));
-  // le reste en footing facile (la règle des 80/20), jamais plus long que la sortie longue
+  // ultra, phase spécifique : deux sorties longues sur deux jours (« back-to-back »), pour courir
+  // fatigué comme en fin de course sans une sortie unique trop longue (Koop, « Training
+  // Essentials for Ultrarunning »)
+  if (eCourse > 60 && phase === "Spécifique" && !allegee && q.seances - res.length >= 2) {
+    const m = Math.max(45, Math.round(longueMin * 0.6 / 5) * 5);
+    res.push({ type: "footing", titre: `Sortie longue n° 2 ${heures(m)} (enchaînement)`, enchainement: true,
+               detail: "La veille de la sortie longue, en endurance facile, sur terrain vallonné : tu cours la sortie longue avec de la fatigue dans les jambes, comme en fin d'ultra",
+               minutes: m, sortie: { km: Math.max(5, Math.round(m / allure)), relief: course.dplus_m > 300 ? "vallonne" : "plat" } });
+  }
+  // le reste en footing facile (la règle des 80/20), jamais plus long que la sortie longue ;
+  // quand le volume de la semaine monte, les footings s'allongent (jusqu'à 2 h) pour l'atteindre
   const restant = Math.max(0, q.seances - res.length);
   const minutesRestantes = Math.max(0, ke * allure - res.reduce((t, s) => t + s.minutes, 0));
-  const plafondFooting = Math.min({ debutant: 50, intermediaire: 75, confirme: 90 }[q.niveau], longueMin * 0.7);
+  const plafondFooting = Math.min(120, Math.max(phase === "Affûtage" ? 60 : 45, longueMin * 0.7),
+    Math.max({ debutant: 50, intermediaire: 75, confirme: 90 }[q.niveau], minutesRestantes / Math.max(restant, 1)));
   for (let i = 0; i < restant; i++) {
     const m = Math.min(Math.round(plafondFooting / 5) * 5, Math.max(30, Math.round(minutesRestantes / Math.max(restant, 1) / 5) * 5));
     res.push({ type: "footing", titre: `Footing ${heures(m)}`,
@@ -311,6 +439,13 @@ export function placerJours(seances: Seance[], q: Questionnaire, phase: Phase): 
     const meilleur = [...libres].sort((a, b) => Math.min(...pris.map((p) => ecart(b, p)), 7) - Math.min(...pris.map((p) => ecart(a, p)), 7) || a - b)[0];
     x.jour = prendre(meilleur);
   }
+  // 2e sortie longue de l'enchaînement : la veille de la sortie longue (ou le lendemain)
+  const deux = resultat.find((x) => x.enchainement);
+  if (deux && longue?.jour !== undefined) {
+    const veille = (longue.jour + 6) % 7, lendemain = (longue.jour + 1) % 7;
+    if (libres.has(veille)) deux.jour = prendre(veille);
+    else if (libres.has(lendemain)) deux.jour = prendre(lendemain);
+  }
   for (const x of resultat.filter((s) => s.jour === undefined)) {
     if (!libres.size) break;
     x.jour = prendre([...libres][0]);
@@ -325,7 +460,7 @@ export function placerJours(seances: Seance[], q: Questionnaire, phase: Phase): 
  * courte par rapport à la durée de la course (moins d'un tiers en ultra, de la moitié sinon).
  */
 export function faisabilite(course: CourseCible, q: Questionnaire, plan: Semaine[], allureMinKm = 6): string | null {
-  const pointe = volumePointe(course, q);
+  const pointe = pointeVisee(course, q);
   const atteint = Math.max(...plan.map((s) => s.km_effort));
   const longue = Math.max(0, ...plan.flatMap((s) => s.seances.filter((x) => x.type === "longue").map((x) => x.minutes)));
   const dureeCourse = kmEffort(course.distance_km, course.dplus_m) * allureMinKm;

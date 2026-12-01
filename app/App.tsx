@@ -33,6 +33,7 @@ import { EcranBienvenue } from "./src/ecrans/Bienvenue.tsx";
 import { EcranCotes, FILTRES_DEFAUT, type Localisation, type PointDepart } from "./src/ecrans/Cotes.tsx";
 import { DEPART_INCONNU, estInconnu } from "./src/composants/BarreDepart.tsx";
 import { EcranCourse, type VueCourse } from "./src/ecrans/Course.tsx";
+import type { CourseCible } from "./src/calcul/plan.ts";
 import { EcranDetail } from "./src/ecrans/Detail.tsx";
 import { EcranEntrainement } from "./src/ecrans/Entrainement.tsx";
 import { EcranProgramme } from "./src/ecrans/Programme.tsx";
@@ -277,6 +278,15 @@ function Contenu() {
   };
   const versSeance = (texte: string) => { setDemandeSeance({ texte, n: Date.now() }); aller({ page: "cotes", mode: "seance" }); };
   const versSortie = (p: PresetSortie) => { setDemandeSortie({ ...p, n: Date.now() }); aller({ page: "cotes", mode: "sorties" }); };
+  // préparer une course : elle devient « ma course » et l'on arrive sur MON PLAN (retour du 01/12 :
+  // « ça m'envoie au jour J alors qu'il faut que ça m'envoie sur mon plan ») ; les réponses du
+  // questionnaire restent si c'est la même course, sinon il se rouvre (avec la durée à choisir)
+  const preparer = (cible: CourseCible) => {
+    const meme = monPlan.cible && monPlan.cible.nom === cible.nom && monPlan.cible.date === cible.date;
+    majPlan(meme ? { cible } : { cible, questionnaire: null });
+    setFicheCourse(null);
+    aller({ page: "courses", mode: "plan" });
+  };
   const versMaCourse = (vue: VueCourse) => { setVueCourse({ vue, n: Date.now() }); aller({ page: "courses", mode: "course" }); };
   const ouvrirCote = (cote: CoteProche, rang: number) => setDetail({ cote, rang });
 
@@ -335,12 +345,12 @@ function Contenu() {
                                    id: `agenda-${c.id}`, nom: c.nom, date: c.date, lieu: c.commune, distance_km: c.distances_km.at(-1) ?? 0,
                                    dplus_m: c.dplus_m ?? 0, dossard_eur: c.prix_eur?.at(-1) ?? 0, logement_eur: 0, lien: c.site,
                                    statut: "envisagee", objectif: "", temps: "" }])}
-                                 onPreparer={(cible) => { majPlan({ cible, questionnaire: null }); setFicheCourse(null); aller({ page: "courses", mode: "plan" }); }} />;
+                                 onPreparer={preparer} />;
   }
   let ecran;
   if (page === "accueil") {
     ecran = <EcranAccueil profil={profil} aller={aller} monPlan={monPlan} allurePlat={ALLURE_PLAT_MIN_KM} mesCourses={courses} position={depart.position}
-                          onSeance={versSeance} onSortie={versSortie} onMaCourse={versMaCourse} />;
+                          onSeance={versSeance} onSortie={versSortie} onMaCourse={versMaCourse} onPreparer={preparer} />;
   } else if (page === "cotes" && modeExplorer === "cotes") {
     ecran = <EcranCotes {...commun} filtres={filtres} setFiltres={setFiltres} mode={modeCotes} setMode={setModeCotes}
                         resultats={resultatsCotes} setResultats={setResultatsCotes} />;
@@ -360,12 +370,11 @@ function Contenu() {
     ecran = <EcranTrouverCourse depart={depart} localisation={localisation} onLocaliser={localiser} onRecherche={() => setRecherche(true)}
                                 onOuvrir={setFicheCourse} mesCourses={courses} cible={monPlan.cible}
                                 onMesCourses={() => setModeCourses("saison")} onVoirPlan={() => setModeCourses("plan")}
-                                onObjectif={(cible) => { majPlan({ cible, questionnaire: null }); setModeCourses("plan"); }} />;
+                                onObjectif={preparer} />;
   } else if (page === "courses" && modeCourses === "saison") {
     ecran = <EcranMesCourses courses={courses} setCourses={setCourses} onRetour={() => setModeCourses("trouver")} onPreparer={(c) => {
       if (c.objectif) setObjectif(c.objectif);
-      majPlan({ cible: { nom: c.nom, distance_km: c.distance_km, dplus_m: c.dplus_m, date: c.date, site: c.lien || undefined } });
-      versMaCourse("jourj");
+      preparer({ nom: c.nom, distance_km: c.distance_km, dplus_m: c.dplus_m, date: c.date, site: c.lien || undefined });
     }} />;
   } else if (page === "courses") {
     ecran = <EcranCourse key={vueCourse?.n ?? 0} vueInitiale={vueCourse?.vue}

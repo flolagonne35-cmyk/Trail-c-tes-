@@ -14,7 +14,7 @@ import { nombre, Segments } from "../composants/communs.tsx";
 import { useEtatGarde } from "../memoire.ts";
 import type { CourseInscrite } from "../calcul/calendrier.ts";
 import type { CourseCible } from "../calcul/plan.ts";
-import { ObjectifLibre } from "../composants/SansCourse.tsx";
+import { MaCourseDirecte } from "../composants/SansCourse.tsx";
 import { C, S } from "../theme.ts";
 import { AGENDA } from "./Agenda.tsx";
 
@@ -36,10 +36,10 @@ const RACCOURCIS_DPLUS: [string, [number | undefined, number | undefined]][] = [
 const RACCOURCIS_RAYON: [string, number | undefined][] = [["30 km", 30], ["100 km", 100], ["300 km", 300], ["Toute la France", undefined]];
 
 /** Une question de la recherche : un titre, des champs, des raccourcis. */
-function Question({ titre, aide, children }: { titre: string; aide?: string; children: React.ReactNode }) {
+function Question({ titre, aide, children, premiere }: { titre: string; aide?: string; children: React.ReactNode; premiere?: boolean }) {
   return (
-    <View style={{ gap: 10 }}>
-      <Text style={S.fort}>{titre}</Text>
+    <View style={{ gap: 12, paddingTop: premiere ? 0 : 22, borderTopWidth: premiere ? 0 : 1, borderTopColor: C.aire }}>
+      <Text style={[S.fort, { fontSize: 17 }]}>{titre}</Text>
       {children}
       {aide ? <Text style={S.petit}>{aide}</Text> : null}
     </View>
@@ -90,6 +90,7 @@ export function EcranTrouverCourse({ depart, localisation, onRecherche, onLocali
   const [type, setType] = useEtatGarde<Type>("trouver.type", "toutes");
   const [rayonChoisi, setRayon] = useEtatGarde<number | undefined>("trouver.rayon", 100);
   const [combien, setCombien] = useState(20);
+  const [directe, setDirecte] = useState(false);
   // sans point de départ, on cherche dans toute la France
   const rayon = estInconnu(depart) ? undefined : rayonChoisi;
   const ici = depart.gps ? "toi" : depart.nom.split(",")[0];
@@ -115,7 +116,24 @@ export function EcranTrouverCourse({ depart, localisation, onRecherche, onLocali
           <Text style={{ fontSize: 24, color: C.fond }}>›</Text>
         </Pressable>
       )}
-      <Pressable onPress={onMesCourses} accessibilityRole="button" style={[S.ligne, { marginTop: cible ? 0 : 16 }]}>
+      {directe ? (
+        <View style={{ marginTop: cible ? 0 : 16 }}>
+          <MaCourseDirecte onValider={onObjectif} texte="Nom, date, distance et D+ : l'appli t'emmène sur ton plan, sans chercher dans le calendrier." />
+          <Pressable onPress={() => setDirecte(false)} accessibilityRole="button" hitSlop={8} style={{ alignItems: "center", minHeight: 40, justifyContent: "center" }}>
+            <Text style={{ color: C.gris, fontWeight: "700" }}>Fermer</Text>
+          </Pressable>
+        </View>
+      ) : (
+        <Pressable onPress={() => setDirecte(true)} accessibilityRole="button"
+                   style={[S.ligne, { marginTop: cible ? 0 : 16, backgroundColor: C.montee }]}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={{ color: C.blanc, fontSize: 17, fontWeight: "800" }}>J'ai déjà ma course en tête</Text>
+            <Text style={{ color: "#FFFFFFD9", fontSize: 14 }}>Écris-la directement et prépare-la : nom, date, distance, D+</Text>
+          </View>
+          <Text style={{ fontSize: 24, color: C.blanc }}>›</Text>
+        </Pressable>
+      )}
+      <Pressable onPress={onMesCourses} accessibilityRole="button" style={S.ligne}>
         <View style={{ flex: 1 }}>
           <Text style={S.fort}>Mes courses de l'année{mesCourses.length ? ` (${mesCourses.length})` : ""}</Text>
           <Text style={S.petit}>Celles qui te tentent et celles où tu es inscrit : compte à rebours, budget</Text>
@@ -123,11 +141,15 @@ export function EcranTrouverCourse({ depart, localisation, onRecherche, onLocali
         <Text style={{ fontSize: 22, color: C.gris }}>›</Text>
       </Pressable>
       <BarreDepart titre="Autour de" depart={depart} localisation={localisation} onRecherche={onRecherche} onLocaliser={onLocaliser} />
-      <View style={[S.carte, { marginTop: 0, gap: 26 }]}>
-        <Question titre="Quand ?" aide="Les organisateurs publient souvent leur date 3 à 6 mois avant la course.">
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-            <Text style={S.petit}>Du</Text><ChampDate valeur={du} onChange={setDu} etiquette="Courses à partir du" />
-            <Text style={S.petit}>au</Text><ChampDate valeur={au} onChange={setAu} etiquette="Courses jusqu'au" min={du} />
+      <View style={[S.carte, { marginTop: 0, gap: 22, paddingVertical: 20 }]}>
+        <Question premiere titre="Quand ?" aide="Les organisateurs publient souvent leur date 3 à 6 mois avant la course.">
+          <View style={{ flexDirection: "row", gap: 10 }}>
+            <View style={{ flex: 1, gap: 6 }}>
+              <Text style={S.petit}>Du</Text><ChampDate valeur={du} onChange={setDu} etiquette="Courses à partir du" />
+            </View>
+            <View style={{ flex: 1, gap: 6 }}>
+              <Text style={S.petit}>Au</Text><ChampDate valeur={au} onChange={setAu} etiquette="Courses jusqu'au" min={du} />
+            </View>
           </View>
           <Raccourcis options={RACCOURCIS_QUAND} actif={RACCOURCIS_QUAND.find(([, f]) => { const [d, a] = f(); return d === du && a === au; })?.[0]}
                       onChoisir={(f) => { const [d, a] = f(); setDu(d); setAu(a); }} />
@@ -175,10 +197,9 @@ export function EcranTrouverCourse({ depart, localisation, onRecherche, onLocali
           </Pressable>
         )}
       </View>
-      <ObjectifLibre onObjectif={onObjectif} />
       <Text style={S.petit}>
         Courses publiées par les offices de tourisme (DATAtourisme) et les agendas publics (OpenAgenda), mises à jour chaque jour. Toutes
-        les courses n'y sont pas encore : ajoute la tienne dans « Mes courses ».
+        les courses n'y sont pas encore : écris la tienne avec « J'ai déjà ma course en tête », en haut.
       </Text>
     </ScrollView>
   );

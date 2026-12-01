@@ -151,3 +151,38 @@ test("une séance clé manquée se rattrape un jour libre, pas un footing", asyn
   // samedi, veille de la sortie longue : on ne rattrape pas
   assert.equal(seanceDuJour([semaine], 0, "Trail", "2027-04-18", new Date(2026, 10, 21, 9)).cas, "repos");
 });
+
+test("durée choisie, semaine la plus chargée juste avant l'affûtage, conseils de volume (retour du 01/12)", async () => {
+  const { genererPlan, dureeConseillee, conseilVolume } = await import("./plan.ts");
+  const AUJ2 = new Date(2026, 11, 1);
+  const utmb = { nom: "UTMB", distance_km: 171, dplus_m: 10000, date: "2027-08-27" };
+  const base = { niveau: "intermediaire" as const, seances: 5, volume_km: 60, plus_longue_km: 30, objectif: "finir" as const };
+  // plan de 16 semaines choisi : il commence 16 semaines avant la course
+  const p16 = genererPlan(utmb, { ...base, duree_semaines: 16 }, 6, AUJ2);
+  assert.equal(p16.length, 16);
+  assert.equal(p16.at(-1)!.phase, "Course");
+  // la pointe est la dernière semaine avant l'affûtage, et elle dépasse nettement le début du plan
+  const avant = p16.filter((s) => s.phase === "Base" || s.phase === "Spécifique");
+  const sommet = p16.find((s) => s.pointe)!;
+  assert.equal(sommet, avant.at(-1));
+  assert.ok(sommet.km_effort > avant[0].km_effort * 1.25, `${avant[0].km_effort} → ${sommet.km_effort}`);
+  // pas de longue suite de semaines identiques au plafond
+  const pleines = avant.filter((s) => !s.allegee).map((s) => s.km_effort);
+  assert.ok(new Set(pleines).size >= pleines.length - 2, pleines.join(" "));
+  // ultra : 2e sortie longue la veille de la sortie longue en phase spécifique
+  const specifique = genererPlan(utmb, { ...base, duree_semaines: 16, jours: [1, 2, 3, 5, 6], jourLongue: 6 }, 6, AUJ2)
+    .find((s) => s.phase === "Spécifique" && !s.allegee)!;
+  assert.equal(specifique.seances.find((x) => x.enchainement)?.jour, 5);
+  // durée demandée plus longue que le temps restant : on fait ce qui reste
+  assert.equal(genererPlan({ ...utmb, date: "2027-02-28" }, { ...base, duree_semaines: 24 }, 6, AUJ2).length, 13);
+  // durées conseillées : courte pour un 10 km, longue pour un ultra, plus longue pour un débutant peu entraîné
+  assert.equal(dureeConseillee({ nom: "10", distance_km: 10, dplus_m: 0 }, { ...base, volume_km: 30 }).semaines, 8);
+  assert.equal(dureeConseillee(utmb, base).semaines, 24);
+  const debutant = dureeConseillee({ nom: "Marathon", distance_km: 42.2, dplus_m: 0 }, { ...base, niveau: "debutant", volume_km: 15 });
+  assert.ok(debutant.semaines >= 20 && debutant.raisons.length >= 2, JSON.stringify(debutant));
+  // « je veux faire 100 km par semaine » : trop vite depuis 30 km en 10 semaines, cohérent depuis 60 km en 24
+  assert.equal(conseilVolume(utmb, { ...base, volume_km: 30, duree_semaines: 10, volume_vise_km: 100 }, AUJ2).avis, "trop_vite");
+  assert.equal(conseilVolume(utmb, { ...base, volume_vise_km: 100 }, AUJ2).avis, "coherent");
+  assert.equal(conseilVolume({ nom: "10", distance_km: 10, dplus_m: 0 }, { ...base, volume_vise_km: 100 }, AUJ2).avis, "trop_haut");
+  assert.match(conseilVolume(utmb, base, AUJ2).texte, /semaine de pointe autour de \d+ km/);
+});

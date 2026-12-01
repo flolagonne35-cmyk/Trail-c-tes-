@@ -5,18 +5,16 @@
 import { useMemo, useState } from "react";
 import { Linking, Pressable, Text, TextInput, View } from "react-native";
 
-import { coursesAVenir, FILTRES_AGENDA, formatsLisibles } from "../calcul/agenda.ts";
-import type { CourseInscrite } from "../calcul/calendrier.ts";
-import { chercherCourses, type CourseCatalogue } from "../calcul/catalogue.ts";
 import {
-  allures, allureTexte, faisabilite, genererPlan, JOURS, kmEffort, lireFormat, meilleurVdot, NIVEAUX, RECORDS, semainesAffutage,
+  allures, allureTexte, capaciteSemaine, conseilVolume, dureeConseillee, faisabilite, genererPlan, JOURS, kmEffort, meilleurVdot,
+  NIVEAUX, pointeVisee, RECORDS, semainesAffutage, semainesAvant,
   type CleRecord, type CourseCible, type Questionnaire, type Seance, type Semaine,
 } from "../calcul/plan.ts";
 import { lireTemps, tempsLisible } from "../calcul/allures.ts";
-import { dateValide, joursAvant } from "../calcul/calendrier.ts";
-import { Ajusteur, Icone, nombre, Section, Segments } from "../composants/communs.tsx";
+import { joursAvant } from "../calcul/calendrier.ts";
+import { ChampDateLibre, ChampNombre, Raccourcis } from "../composants/Champs.tsx";
+import { Ajusteur, Icone, nombre, Segments } from "../composants/communs.tsx";
 import { C, S } from "../theme.ts";
-import { AGENDA } from "./Agenda.tsx";
 import { partagerFichier } from "../fichiers.ts";
 import { exporterPdf, pageHtml, tableau } from "../pdf.ts";
 import { Repli } from "./RechercheCotes.tsx";
@@ -24,83 +22,6 @@ import { Repli } from "./RechercheCotes.tsx";
 const champ = { backgroundColor: C.blanc, borderRadius: 12, paddingHorizontal: 14, minHeight: 48, fontSize: 16, color: C.encre } as const;
 
 export type PresetSortie = NonNullable<Seance["sortie"]>;
-
-/** Choix de la course : recherche par nom (catalogue + mes courses), format écrit, ou GPX. */
-export function ChoixCourse({ mesCourses, onChoisir, onImporter, onExemple, etatImport }: {
-  mesCourses: CourseInscrite[]; onChoisir: (c: CourseCible) => void; onImporter: () => void; onExemple: () => void;
-  etatImport: React.ReactNode;
-}) {
-  const [q, setQ] = useState("");
-  const [format, setFormat] = useState("");
-  const [date, setDate] = useState("");
-  const trouvees = useMemo(() => chercherCourses(q), [q]);
-  // courses à venir en France (offices de tourisme, agendas publics) dont le nom correspond
-  const aVenir = useMemo(() => (q.trim().length >= 3
-    ? coursesAVenir(AGENDA, { lat: 46.6, lon: 2.4 }, { ...FILTRES_AGENDA, rayonKm: Infinity, moisMax: 12, texte: q }).slice(0, 5) : []), [q]);
-  const miennes = mesCourses.filter((c) => q.trim().length >= 2 && c.nom.toLowerCase().includes(q.trim().toLowerCase()));
-  const lu = lireFormat(format);
-  const choisirCatalogue = (c: CourseCatalogue) => onChoisir({ nom: c.nom, distance_km: c.distance_km, dplus_m: c.dplus_m, site: c.site });
-  return (
-    <View style={{ gap: 6 }}>
-      <Text style={[S.titre, { marginTop: 8 }]} accessibilityRole="header">Quelle est ta course ?</Text>
-      <Text style={S.sousTitre}>L'appli prépare ton plan d'entraînement, tes temps de passage et ta nutrition.</Text>
-
-      <Section titre="Par son nom">
-        <TextInput value={q} onChangeText={setQ} placeholder="ex. Templiers, SaintéLyon, Marathon de Paris" autoCorrect={false}
-                   accessibilityLabel="Nom de la course" style={champ} />
-        {[...miennes.map((c) => ({ cle: `m${c.id}`, titre: c.nom, detail: `Mes courses · ${c.date}`,
-                                    choisir: () => onChoisir({ nom: c.nom, distance_km: c.distance_km, dplus_m: c.dplus_m, date: c.date, site: c.lien || undefined }) })),
-          ...trouvees.map((c) => ({ cle: c.nom, titre: c.nom, detail: `${c.lieu} · ${c.mois} · ${nombre(c.distance_km, c.distance_km % 1 ? 1 : 0)} km, ${nombre(c.dplus_m)} m D+`,
-                                    choisir: () => choisirCatalogue(c) })),
-          ...aVenir.map((c) => ({ cle: c.id, titre: c.nom,
-                                  detail: `${c.commune} · ${new Date(`${c.date}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}${c.distances_km.length ? ` · ${formatsLisibles(c.distances_km)}` : ""}`,
-                                  // sans format connu : on pré-remplit la date, il reste à écrire la distance (et le D+)
-                                  choisir: () => (c.distances_km.length
-                                    ? onChoisir({ nom: c.nom, distance_km: c.distances_km.at(-1)!, dplus_m: c.dplus_m ?? 0, date: c.date, site: c.site || undefined })
-                                    : (setFormat(`${c.type} `), setDate(c.date))) }))].map((x) => (
-          <Pressable key={x.cle} onPress={x.choisir} accessibilityRole="button" style={S.ligne}>
-            <Icone nom="course" couleur={C.montee} taille={20} />
-            <View style={{ flex: 1 }}>
-              <Text style={S.fort}>{x.titre}</Text>
-              <Text style={S.petit}>{x.detail}</Text>
-            </View>
-            <Icone nom="fleche" couleur={C.gris} taille={18} />
-          </Pressable>
-        ))}
-        {q.trim().length >= 2 && !trouvees.length && !miennes.length && !aVenir.length && (
-          <Text style={S.petit}>Pas dans notre liste pour l'instant : décris-la ci-dessous (distance et D+).</Text>
-        )}
-      </Section>
-
-      <Section titre="Ou par son format">
-        <TextInput value={format} onChangeText={setFormat} placeholder="ex. trail 30 km 1500 m" autoCorrect={false}
-                   accessibilityLabel="Format de la course" style={champ} />
-        <TextInput value={date} onChangeText={setDate} placeholder="Date (AAAA-MM-JJ), facultatif" autoCorrect={false}
-                   accessibilityLabel="Date de la course" style={champ} />
-        <Pressable onPress={() => lu && onChoisir({ nom: format.trim(), ...lu, date: dateValide(date) ? date : undefined })}
-                   disabled={!lu} accessibilityRole="button" style={[S.bouton, { opacity: lu ? 1 : 0.45 }]}>
-          <Text style={S.boutonTexte}>
-            {lu ? `Préparer : ${nombre(lu.distance_km, lu.distance_km % 1 ? 1 : 0)} km${lu.dplus_m ? `, ${nombre(lu.dplus_m)} m D+` : ""}` : "Écris la distance (et le D+)"}
-          </Text>
-        </Pressable>
-      </Section>
-
-      <Section titre="Ou avec le parcours exact">
-        <Text style={S.petit}>Le GPX du site de l'organisateur donne le profil découpé et les temps de passage.</Text>
-        <Pressable onPress={onImporter} accessibilityRole="button" style={S.boutonClair}>
-          <Text style={S.boutonClairTexte}>Importer le GPX</Text>
-        </Pressable>
-        <Pressable onPress={onExemple} accessibilityRole="button" style={{ minHeight: 40, justifyContent: "center", alignItems: "center" }}>
-          <Text style={{ fontSize: 14, fontWeight: "700", color: C.montee }}>Voir avec un exemple : l'Alpe d'Huez</Text>
-        </Pressable>
-        {etatImport}
-      </Section>
-      <Text style={[S.petit, { marginTop: 12 }]}>
-        Formats indicatifs, qui changent d'une édition à l'autre : vérifie toujours sur le site officiel de la course.
-      </Text>
-    </View>
-  );
-}
 
 /** Puce à cocher (jours de la semaine). */
 function Puce({ texte, actif, onPress, label }: { texte: string; actif: boolean; onPress: () => void; label?: string }) {
@@ -117,8 +38,8 @@ function Puce({ texte, actif, onPress, label }: { texte: string; actif: boolean;
  * Questionnaire du programme : niveau, séances, volume, plus longue sortie, objectif ; puis, facultatif,
  * records (allures personnelles), jours disponibles, jour de la sortie longue, relief, blessure.
  */
-export function FormulaireQuestionnaire({ initial, course, onValider }: {
-  initial: Questionnaire | null; course: CourseCible; onValider: (q: Questionnaire, date?: string) => void;
+export function FormulaireQuestionnaire({ initial, course, onValider, allureMinKm = 6 }: {
+  initial: Questionnaire | null; course: CourseCible; onValider: (q: Questionnaire, date?: string) => void; allureMinKm?: number;
 }) {
   const [q, setQ] = useState<Questionnaire>(initial ?? { niveau: "intermediaire", seances: 4, volume_km: 25, plus_longue_km: 12, objectif: "finir" });
   const [date, setDate] = useState(course.date ?? "");
@@ -137,6 +58,16 @@ export function FormulaireQuestionnaire({ initial, course, onValider }: {
     maj({ records: Object.keys(records).length ? records : undefined });
   };
   const al = useMemo(() => { const v = meilleurVdot(q.records); return v ? allures(v) : null; }, [q.records]);
+  const conseil = useMemo(() => dureeConseillee(course, q), [course, q]);
+  const duree = q.duree_semaines ?? conseil.semaines;
+  const avecDate = { ...course, date: date || undefined };
+  const reste = date ? semainesAvant(date) : null;
+  const debutPlan = reste !== null && reste > duree
+    ? new Date(Date.now() + (reste - duree) * 7 * 86400000).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) : "";
+  const qAvecDuree = { ...q, duree_semaines: duree };
+  const avis = conseilVolume(avecDate, qAvecDuree);
+  const capacite = capaciteSemaine(course, q, allureMinKm);
+  const pointeTropHaute = pointeVisee(course, q) > capacite * 0.95;
   return (
     <View style={[S.carte, { gap: 14 }]}>
       <Text style={S.h2}>Pour un plan à ta mesure</Text>
@@ -155,9 +86,41 @@ export function FormulaireQuestionnaire({ initial, course, onValider }: {
       </View>
       <View style={{ gap: 6 }}>
         <Text style={S.fort}>Date de la course</Text>
-        <TextInput value={date} onChangeText={setDate} placeholder="AAAA-MM-JJ (sinon plan de 12 semaines)" autoCorrect={false}
-                   accessibilityLabel="Date de la course" style={[champ, { backgroundColor: C.fond }]} />
-        {date !== "" && !dateValide(date) && <Text style={{ fontSize: 12, color: C.monteeFonce }}>Format : 2027-02-14.</Text>}
+        <ChampDateLibre valeur={date} onChange={setDate} etiquette="Date de la course" placeholder="ex. 28/08/2027 (facultatif)" />
+      </View>
+      <View style={{ gap: 8, padding: 12, borderRadius: 14, backgroundColor: C.fond }}>
+        <Text style={S.fort}>Ton plan en combien de semaines ?</Text>
+        <Raccourcis options={[[`Conseillé : ${conseil.semaines}`, conseil.semaines], ...[8, 10, 12, 16, 20, 24].filter((n) => n !== conseil.semaines).map((n) => [`${n} semaines`, n] as [string, number])]}
+                    actif={duree === conseil.semaines ? `Conseillé : ${conseil.semaines}` : `${duree} semaines`}
+                    onChoisir={(n) => maj({ duree_semaines: n })} />
+        <Ajusteur etiquette="Ou ton nombre" valeur={duree} unite="sem." pas={1} min={4} max={30} onChange={(duree_semaines) => maj({ duree_semaines })} />
+        <Text style={[S.petit, { color: C.encre }]}>Pourquoi {conseil.semaines} semaines conseillées :</Text>
+        {conseil.raisons.map((r) => <Text key={r} style={S.petit}>• {r}.</Text>)}
+        {reste !== null && reste < duree && (
+          <Text style={{ fontSize: 13, color: C.monteeFonce }}>
+            Ta course est dans {Math.max(reste, 0)} semaine{reste > 1 ? "s" : ""} : le plan durera {Math.max(2, reste)} semaines{reste < conseil.semaines ? ", moins que conseillé (le plan te dira ce que ça change)" : ""}.
+          </Text>
+        )}
+        {reste !== null && reste > duree && (
+          <Text style={S.petit}>Ta course est dans {reste} semaines : le plan commencera la semaine du {debutPlan}, {duree} semaines avant ; d'ici là, garde ton rythme habituel.</Text>
+        )}
+      </View>
+      <View style={{ gap: 8, padding: 12, borderRadius: 14, backgroundColor: C.fond }}>
+        <Text style={S.fort}>Combien de km par semaine veux-tu atteindre ? (facultatif)</Text>
+        <Text style={S.petit}>Le volume de ta semaine la plus chargée, juste avant l'affûtage. Laisse vide : l'appli le choisit pour toi.</Text>
+        <View style={{ flexDirection: "row" }}>
+          <View style={{ width: 160 }}>
+            <ChampNombre valeur={q.volume_vise_km} onChange={(volume_vise_km) => maj({ volume_vise_km })} unite="km / sem." etiquette="Volume visé par semaine en km" />
+          </View>
+        </View>
+        <Text style={[S.petit, { color: avis.avis === "trop_vite" || avis.avis === "trop_haut" ? C.monteeFonce : C.encre, fontSize: 14, lineHeight: 20 }]}>
+          {avis.texte}
+        </Text>
+        {pointeTropHaute && (
+          <Text style={S.petit}>
+            Avec {q.seances} séances par semaine, ton plan plafonne vers {Math.round(capacite * 0.95)} km-effort : pour aller plus haut, ajoute une séance.
+          </Text>
+        )}
       </View>
       <View style={{ gap: 8, paddingTop: 12, borderTopWidth: 1, borderTopColor: C.aire }}>
         <Text style={S.h2}>Pour aller plus loin (facultatif)</Text>
@@ -236,7 +199,7 @@ export function FormulaireQuestionnaire({ initial, course, onValider }: {
           Ta plus longue sortie est loin de la distance de la course : le plan monte progressivement ; prévois assez de semaines.
         </Text>
       )}
-      <Pressable onPress={() => onValider(q, dateValide(date) ? date : undefined)} accessibilityRole="button" style={S.bouton}>
+      <Pressable onPress={() => onValider(qAvecDuree, date || undefined)} accessibilityRole="button" style={S.bouton}>
         <Text style={S.boutonTexte}>Créer mon plan</Text>
       </Pressable>
     </View>
@@ -264,10 +227,16 @@ const METHODE: [string, string, string][] = [
    "Seiler 2010, International Journal of Sports Physiology and Performance"],
   ["6. Les allures viennent de tes chronos", "Si tu as donné un record (5 km, 10 km, semi, marathon), tes allures facile, seuil et VMA sont calculées avec la méthode VDOT.",
    "Daniels, « Daniels' Running Formula » (tables VDOT)"],
-  ["7. Base, spécifique, affûtage", "D'abord l'endurance et la force en côte, puis le terrain de la course (D+, descentes), puis 1 à 3 semaines où le volume baisse de 40 à 60 % en gardant un peu d'intensité.",
+  ["7. Base, spécifique, affûtage", "D'abord l'endurance et la force en côte, puis le terrain de la course (D+, descentes), puis 1 à 3 semaines où le volume baisse progressivement (de 30 à 50 %, davantage la semaine de course) en gardant un peu d'intensité.",
    "Bosquet et al. 2007 (Medicine & Science in Sports & Exercise) ; Wang et al. 2023, méta-analyses sur l'affûtage"],
   ["8. Renforcement deux fois par semaine", "Deux courtes séances (gainage, squats, mollets) : elles réduisent de près de moitié les blessures de surcharge.",
    "Lauersen et al. 2014, British Journal of Sports Medicine (méta-analyse)"],
+  ["9. Durée du plan", "8 semaines pour un format court, 12 pour un semi ou un trail moyen, 16 pour un marathon ou un trail long, 20 à 24 pour un ultra ; plus quand ton volume actuel est loin de celui de la course. Tu choisis la durée : l'appli te dit ce que ça change.",
+   "Pfitzinger et Douglas, « Advanced Marathoning » ; Koop, « Training Essentials for Ultrarunning »"],
+  ["10. Semaine la plus chargée", "Le volume monte par paliers jusqu'à un sommet placé juste avant l'affûtage (2 à 5 semaines avant la course), puis redescend : pas de longue suite de semaines identiques.",
+   "principe de périodisation (Bompa et Haff, « Periodization ») ; Bosquet et al. 2007 pour l'affûtage"],
+  ["11. Ultra : deux sorties longues enchaînées", "En phase spécifique, une 2e sortie longue la veille de la grande : courir avec de la fatigue dans les jambes, sans une sortie unique trop longue.",
+   "Koop, « Training Essentials for Ultrarunning »"],
 ];
 
 const heuresTexte = (m: number) => `${Math.floor(m / 60) ? `${Math.floor(m / 60)} h ` : ""}${String(Math.round(m % 60)).padStart(2, "0")} min`;
@@ -311,10 +280,12 @@ export function VuePlan({ course, questionnaire, allureMinKm, onModifier, onSean
   const alerte = useMemo(() => faisabilite(course, questionnaire, plan, allureMinKm), [course, questionnaire, plan, allureMinKm]);
   const longue = Math.max(...plan.flatMap((s) => s.seances.filter((x) => x.type === "longue").map((x) => x.minutes)));
   const [methodeOuverte, setMethodeOuverte] = useState(false);
+  const sommet = plan.find((s) => s.pointe);
+  const conseil = useMemo(() => dureeConseillee(course, questionnaire), [course, questionnaire]);
   return (
     <View style={{ marginTop: 12, gap: 10 }}>
       <View style={[S.carte, { marginTop: 0, gap: 6 }]}>
-        <Text style={S.h2}>{plan.length} semaines jusqu'au jour J</Text>
+        <Text style={S.h2}>{plan.length} semaines de préparation</Text>
         {commencePlusTard && (
           <Text style={[S.fort, { color: C.montee }]}>
             Ton plan commence le {new Date(`${plan[0].debut}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })} :
@@ -327,11 +298,21 @@ export function VuePlan({ course, questionnaire, allureMinKm, onModifier, onSean
         )}
         <Text style={[S.petit, { fontSize: 13, lineHeight: 19, color: C.encre }]}>
           Base (endurance, force en côte) → Spécifique (terrain et efforts de la course) → Affûtage ({semainesAffutage(course)} sem.) → Course.
-          Pointe à {pointe} km-effort par semaine, sortie la plus longue {heuresMin(longue)}.
         </Text>
+        {sommet && (
+          <View style={{ backgroundColor: C.monteeClair, borderRadius: 12, padding: 10, gap: 2 }}>
+            <Text style={[S.fort, { color: C.monteeFonce }]}>Semaine la plus chargée : la semaine {sommet.n}</Text>
+            <Text style={[S.petit, { color: C.encre }]}>
+              {sommet.km} km et {nombre(sommet.dplus_m)} m D+ ({pointe} km-effort), sortie la plus longue {heuresMin(longue)}. Les semaines montent par
+              paliers (3 semaines de hausse, 1 allégée) jusqu'à ce sommet, {plan.length - sommet.n} semaines avant la course ; puis l'affûtage fait
+              baisser le volume pour arriver frais.
+            </Text>
+          </View>
+        )}
+        <Text style={S.petit}>{plan.length} semaines : {questionnaire.duree_semaines ? `la durée que tu as choisie${plan.length < questionnaire.duree_semaines ? ", raccourcie au temps qui reste avant la course" : ""}` : "jusqu'à la course, 24 semaines au plus"}. Conseillé pour toi : {conseil.semaines} semaines.</Text>
         <Text style={S.petit}>
           Repères : + 10 % par semaine au plus (volume et sortie longue), une semaine allégée sur 4, 80 % du temps en endurance facile, affûtage en réduisant le
-          volume de 40 à 60 %. km-effort = km + D+/100. Ce plan ne remplace ni un coach ni un avis médical.
+          volume de 30 à 50 %. km-effort = km + D+/100. Ce plan ne remplace ni un coach ni un avis médical.
         </Text>
         <Pressable onPress={onModifier} accessibilityRole="button" hitSlop={8}>
           <Text style={{ fontSize: 14, fontWeight: "700", color: C.montee }}>Modifier mes réponses</Text>
@@ -372,13 +353,17 @@ export function VuePlan({ course, questionnaire, allureMinKm, onModifier, onSean
                   <Text style={{ fontSize: 11, fontWeight: "800", paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, overflow: "hidden",
                                  backgroundColor: COULEUR_PHASE[s.phase], color: fonce ? C.fond : C.encre }}>{s.phase}</Text>
                   {s.allegee && <Text style={S.petit}>semaine allégée</Text>}
+                  {s.pointe && <Text style={{ fontSize: 11, fontWeight: "800", color: C.monteeFonce }}>▲ la plus chargée</Text>}
                 </View>
                 <Text style={[S.petit, { marginTop: 2 }]}>
                   À partir du {new Date(`${s.debut}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}
                   {" "}· {s.km} km · {nombre(s.dplus_m)} m D+
                 </Text>
               </View>
-              <Text style={S.fort}>{s.km_effort}</Text>
+              <View style={{ alignItems: "flex-end" }}>
+                <Text style={S.fort}>{s.km_effort}</Text>
+                <Text style={{ fontSize: 10, color: C.gris }}>km-effort</Text>
+              </View>
               <Icone nom="fleche" couleur={C.gris} taille={16} />
             </Pressable>
             {ouverteIci && (
@@ -412,14 +397,31 @@ export function VuePlan({ course, questionnaire, allureMinKm, onModifier, onSean
 /** En-tête de la course choisie : chiffres, compte à rebours, site officiel. */
 export function EnTeteCourse({ course, onChanger }: { course: CourseCible; onChanger: () => void }) {
   const j = course.date ? joursAvant(course.date) : null;
+  // supprimer demande une confirmation (le plan et les réponses partent avec la course)
+  const [confirmer, setConfirmer] = useState(false);
   return (
     <View style={{ marginTop: 8, gap: 4 }}>
-      <View style={{ flexDirection: "row", alignItems: "center" }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
         <Text style={[S.surtitre, { flex: 1 }]}>Ma course{j !== null && j >= 0 ? ` · J-${j}` : ""}</Text>
-        <Pressable onPress={onChanger} accessibilityRole="button" hitSlop={10}>
-          <Text style={{ fontSize: 14, fontWeight: "700", color: C.montee }}>Changer de course</Text>
+        <Pressable onPress={() => setConfirmer(true)} accessibilityRole="button" hitSlop={10}>
+          <Text style={{ fontSize: 14, fontWeight: "700", color: C.montee }}>Changer ou supprimer</Text>
         </Pressable>
       </View>
+      {confirmer && (
+        <View style={{ backgroundColor: C.blanc, borderRadius: 14, padding: 12, gap: 10, borderWidth: 1, borderColor: C.sable }}>
+          <Text style={S.fort}>Supprimer « {course.nom} » ?</Text>
+          <Text style={S.petit}>La course, son plan et tes réponses sont effacés ; tu pourras en choisir ou en écrire une autre. Tes courses de l'année restent.</Text>
+          <View style={{ flexDirection: "row", gap: 8 }}>
+            <Pressable onPress={() => setConfirmer(false)} accessibilityRole="button" style={[S.boutonClair, { flex: 1, minHeight: 44 }]}>
+              <Text style={S.boutonClairTexte}>Garder</Text>
+            </Pressable>
+            <Pressable onPress={() => { setConfirmer(false); onChanger(); }} accessibilityRole="button"
+                       style={[S.bouton, { flex: 1, minHeight: 44, backgroundColor: C.monteeFonce }]}>
+              <Text style={[S.boutonTexte, { color: C.blanc }]}>Supprimer</Text>
+            </Pressable>
+          </View>
+        </View>
+      )}
       <Text style={S.titre} accessibilityRole="header">{course.nom}</Text>
       <Text style={S.sousTitre}>
         {nombre(course.distance_km, course.distance_km % 1 ? 1 : 0)} km · {nombre(course.dplus_m)} m D+ · {nombre(kmEffort(course.distance_km, course.dplus_m))} km-effort

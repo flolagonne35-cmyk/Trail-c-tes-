@@ -28,6 +28,36 @@ export function joursAvant(date: string, aujourdHui = new Date()): number {
 
 export const dateValide = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 
+const MOIS = ["janv", "fevr", "mars", "avr", "mai", "juin", "juil", "aout", "sept", "oct", "nov", "dec"];
+
+/**
+ * Date écrite n'importe comment → « AAAA-MM-JJ » (null si illisible) : 15/06/2027, 15-06-27,
+ * 15.6.2027, 15 06 2027, 15062027, 2027-06-15, « 15 juin 2027 », « 15 juin » (prochain 15 juin).
+ */
+export function lireDate(texte: string, aujourdHui = new Date()): string | null {
+  const t = texte.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/^(le\s+)?((lun|mar|mer|jeu|ven|sam|dim)[a-z]*\.?\s+)?(le\s+)?(?=\d)/, "");
+  if (!t) return null;
+  let a: number, m: number, j: number;
+  let x: RegExpMatchArray | null;
+  if ((x = t.match(/^(\d{4})\D+(\d{1,2})\D+(\d{1,2})$/))) [a, m, j] = [+x[1], +x[2], +x[3]];
+  else if ((x = t.match(/^(\d{1,2})\D+(\d{1,2})(?:\D+(\d{2,4}))?$/))) [j, m, a] = [+x[1], +x[2], x[3] ? +x[3] : NaN];
+  else if ((x = t.match(/^(\d{2})(\d{2})(\d{4}|\d{2})$/))) [j, m, a] = [+x[1], +x[2], +x[3]];
+  else if ((x = t.match(/^(\d{1,2})(?:er)?\s*([a-z]+)\.?(?:\s+(\d{2,4}))?$/))) {
+    const k = MOIS.findIndex((nom) => x![2].startsWith(nom.slice(0, 3)) && (nom.slice(0, 3) !== "jui" || x![2].startsWith(nom.slice(0, 4))));
+    if (k < 0) return null;
+    [j, m, a] = [+x[1], k + 1, x[3] ? +x[3] : NaN];
+  } else return null;
+  if (Number.isNaN(a)) {
+    // sans année : la prochaine fois que cette date arrive
+    a = aujourdHui.getFullYear();
+    const iciJ = Date.UTC(a, aujourdHui.getMonth(), aujourdHui.getDate());
+    if (Date.UTC(a, m - 1, j) < iciJ) a += 1;
+  } else if (a < 100) a += 2000;
+  const d = new Date(Date.UTC(a, m - 1, j));
+  if (m < 1 || m > 12 || j < 1 || d.getUTCDate() !== j || a < 1990 || a > 2100) return null;
+  return `${a}-${String(m).padStart(2, "0")}-${String(j).padStart(2, "0")}`;
+}
+
 export function trier(courses: CourseInscrite[]): CourseInscrite[] {
   return [...courses].sort((a, b) => a.date.localeCompare(b.date));
 }

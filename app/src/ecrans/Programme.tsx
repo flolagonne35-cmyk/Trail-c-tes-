@@ -27,8 +27,8 @@ export function EcranProgramme({ cible, setCible, questionnaire, setQuestionnair
   if (!course) {
     return (
       <ScrollView style={S.ecran} contentContainerStyle={S.contenu} keyboardShouldPersistTaps="handled">
-        <SansCourse titre="D'abord, ta course" onTrouver={onTrouver}
-                    texte="Ton programme se construit autour d'elle : choisis-la, réponds à quelques questions, et chaque semaine tu sais quoi faire et où." />
+        <SansCourse titre="D'abord, ta course" onTrouver={onTrouver} onDirecte={(c) => { setQuestionnaire(null); setCible(c); }}
+                    texte="Ton programme se construit autour d'elle : écris-la ou cherche-la, réponds à quelques questions, et chaque semaine tu sais quoi faire et où." />
         {etatImport}
       </ScrollView>
     );
@@ -43,7 +43,7 @@ export function EcranProgramme({ cible, setCible, questionnaire, setQuestionnair
         <VuePlan course={course} questionnaire={questionnaire} allureMinKm={allureMinKm} onModifier={() => setEdition(true)}
                  onSeance={onSeance} onSortie={onSortie} />
       ) : (
-        <FormulaireQuestionnaire initial={questionnaire} course={course}
+        <FormulaireQuestionnaire initial={questionnaire} course={course} allureMinKm={allureMinKm}
                                  onValider={(q, date) => { setQuestionnaire(q); if (date) setCible({ ...course, date }); setEdition(false); }} />
       )}
     </ScrollView>
