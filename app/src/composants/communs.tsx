@@ -251,7 +251,7 @@ export function Navigation({ actif, onChange, basSur, laterale = false }: {
     );
   }
   return (
-    <View accessibilityRole="tablist" style={{ flexDirection: "row", backgroundColor: C.blanc, paddingTop: 8,
+    <View accessibilityRole="tablist" style={{ flexDirection: "row", backgroundColor: C.sable, paddingTop: 8,
                                                paddingHorizontal: 6, paddingBottom: Math.max(14, basSur), ...OMBRE }}>
       {(Object.keys(NOMS) as Onglet[]).map((o) => {
         const sel = o === actif;

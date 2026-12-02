@@ -1,5 +1,6 @@
-// Charte Trail-côtes (v2, 23/11) : un fond clair et chaud, une encre vert forêt profond, et une
-// seule couleur signature, l'orange « lever de soleil » des côtes. Beaucoup d'air : marges de
+// Charte Trail-côtes (v2, 23/11 ; v2.1, 02/12) : un fond clair et chaud, une encre vert forêt profond,
+// une seule couleur signature, l'orange « lever de soleil » des côtes, et le Sable #E2DCCE (retenu
+// le 02/12 par Florian) pour les surfaces secondaires : boutons clairs, sélecteurs, puces, barre d'onglets. Beaucoup d'air : marges de
 // 24 px, 28 px entre deux blocs, cartes sans bordure ni bande de couleur, ombre très douce.
 
 import { Platform, StyleSheet } from "react-native";
@@ -8,10 +9,10 @@ export const C = {
   fond: "#F6F4EF",
   encre: "#14231B",
   foret: "#1F3D2E", // fonds sombres (bandeau d'accueil, barre latérale)
-  gris: "#5F6A63",
-  sable: "#ECE8DF",
+  gris: "#535D57", // lisible aussi sur le Sable (contraste ≥ 4,5)
+  sable: "#E2DCCE", // surfaces secondaires (boutons clairs, sélecteurs, puces)
   blanc: "#FFFFFF",
-  aire: "#EFECE5",
+  aire: "#EAE5DA", // filets et fonds de jauges
   montee: "#D9541E",
   monteeDouce: "#E39A2D",
   monteeFonce: "#8A2F08",
