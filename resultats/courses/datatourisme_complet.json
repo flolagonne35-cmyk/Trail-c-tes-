@@ -1,14 +1,14 @@
 {
- "courses_datatourisme": 343,
- "url": "https://static.data.gouv.fr/resources/datatourisme-la-plateforme-nationale-des-donnees-touristiques/20261201-034540/datatourisme.nt.zip",
- "taille_mo": 1926,
+ "courses_datatourisme": 362,
+ "url": "https://static.data.gouv.fr/resources/datatourisme-la-plateforme-nationale-des-donnees-touristiques/20261203-034531/datatourisme.nt.zip",
+ "taille_mo": 1940,
  "statut": "ok",
- "trouvees": 343,
- "noeuds": 7306,
- "completees": 112,
- "avec_prix": 86,
- "avec_reservation": 46,
- "avec_dates_inscription": 172,
+ "trouvees": 362,
+ "noeuds": 7780,
+ "completees": 120,
+ "avec_prix": 94,
+ "avec_reservation": 51,
+ "avec_dates_inscription": 181,
  "predicats": [
   "acceptedPaymentMethod",
   "accessTips",
@@ -127,443 +127,25 @@
   {
    "offers": [
     {
+     "acceptedPaymentMethod": [
+      "https://www.datatourisme.fr/resource/core#Check",
+      "https://www.datatourisme.fr/resource/core#BlueCard",
+      "https://www.datatourisme.fr/resource/core#Cash",
+      "https://www.datatourisme.fr/resource/core#HolidayVouchers",
+      "https://www.datatourisme.fr/resource/core#CreditCards"
+     ],
      "priceSpecification": [
       {
-       "hasEligiblePolicy": [
-        "https://www.datatourisme.fr/resource/core#BaseRateFullRate"
-       ],
-       "hasPricingMode": [
-        "https://www.datatourisme.fr/resource/core#PerPerson"
-       ],
-       "hasPricingOffer": [
-        "https://www.datatourisme.fr/resource/core#Ticket"
-       ],
-       "name": [
-        "Tarif de base",
-        "Normalpreis",
-        "Base rate"
-       ],
        "minPrice": [
-        "10"
+        "8"
        ],
        "maxPrice": [
-        "32"
+        "8"
        ],
        "priceCurrency": [
         "EUR"
        ],
        "type": [
-        "https://www.datatourisme.fr/ontology/core#PriceSpecification",
-        "http://schema.org/PriceSpecification"
-       ]
-      }
-     ],
-     "type": [
-      "https://www.datatourisme.fr/ontology/core#Offer",
-      "http://schema.org/Offer"
-     ]
-    },
-    {}
-   ],
-   "topObjectProperty": [
-    {
-     "hasTranslatedProperty": [
-      {
-       "language": [
-        "es"
-       ],
-       "checksum": [
-        "0c5784bcea91871fbf1e126039fed131-38c641b201066ae8febf04ea8763475f"
-       ],
-       "predicate": [
-        "http://purl.org/dc/elements/1.1/description"
-       ],
-       "contributor": [
-        "https://api.deepl.com/v2/translate"
-       ],
-       "date": [
-        "2026-08-19"
-       ]
-      },
-      {
-       "language": [
-        "nl"
-       ],
-       "checksum": [
-        "0c5784bcea91871fbf1e126039fed131-efda1a6087e28c2d0f28695a6a07e357"
-       ],
-       "predicate": [
-        "http://purl.org/dc/elements/1.1/description"
-       ],
-       "contributor": [
-        "https://api.deepl.com/v2/translate"
-       ],
-       "date": [
-        "2026-08-19"
-       ]
-      },
-      {
-       "language": [
-        "it"
-       ],
-       "checksum": [
-        "0c5784bcea91871fbf1e126039fed131-19d773b6e531acfcbeeaccd0dd22153f"
-       ],
-       "predicate": [
-        "http://purl.org/dc/elements/1.1/description"
-       ],
-       "contributor": [
-        "https://api.deepl.com/v2/translate"
-       ],
-       "date": [
-        "2026-08-19"
-       ]
-      }
-     ],
-     "type": [
-      "https://www.datatourisme.fr/ontology/core#Description"
-     ],
-     "description": [
-      "Una carrera en el corazón de los paisajes del Jura\n\nOrganizada por la EJCA, la Trail de la Maison du Comté es una de las principales carreras por la naturaleza ",
-      "A race through the heart of the Jura countryside\n\nOrganised by the EJCA, the Trail de la Maison du Comté is one of the Jura’s major trail runs. Running through ",
-      "Una corsa nel cuore dei paesaggi del Giura\n\nOrganizzata dall’EJCA, la Trail de la Maison du Comté è una delle principali gare di trail running del Giura. Tra sc",
-      "Une course au cœur des paysages jurassiens\n\nOrganisé par l’EJCA, le Trail de la Maison du Comté est une course nature majeure du Jura. Entre falaises, forêts et",
-      "Een hardloopwedstrijd door het hart van het Jura-landschap\n\nDe Trail de la Maison du Comté, georganiseerd door de EJCA, is een belangrijke natuurloop in de Jura",
-      "Ein Lauf durch die Landschaft des Jura\n\nDer von der EJCA organisierte „Trail de la Maison du Comté“ ist ein bedeutendes Naturlauf-Event im Jura. Zwischen Felsen"
-     ]
-    }
-   ],
-   "availableLanguage": [
-    "fr"
-   ],
-   "hasBeenCreatedBy": [
-    {
-     "address": [
-      {
-       "hasAddressCity": [
-        "https://www.datatourisme.fr/resource/core#39013"
-       ],
-       "addressLocality": [
-        "Arbois"
-       ],
-       "postalCode": [
-        "39600"
-       ],
-       "streetAddress": [
-        "17 Rue de l'Hôtel de ville"
-       ],
-       "type": [
-        "https://www.datatourisme.fr/ontology/core#PostalAddress",
-        "http://schema.org/PostalAddress"
-       ]
-      }
-     ],
-     "email": [
-      "salins@cdj-tourisme.com"
-     ],
-     "legalName": [
-      "OFFICE DE TOURISME ARBOIS-POLIGNY-SALINS CŒUR DU JURA"
-     ],
-     "telephone": [
-      "+33 3 84 66 55 50"
-     ],
-     "type": [
-      "https://www.datatourisme.fr/ontology/core#Agent",
-      "http://schema.org/Organization",
-      "http://xmlns.com/foaf/0.1/Agent"
-     ],
-     "homepage": [
-      "https://www.coeurdujura-tourisme.com/"
-     ],
-     "identifier": [
-      "8329d7ce-aab1-47c2-b1e4-8172ae310db2"
-     ]
-    }
-   ],
-   "hasBeenPublishedBy": [
-    {
-     "email": [
-      "m.boularess@bfctourisme.com"
-     ],
-     "legalName": [
-      "Bourgogne-Franche-Comté Tourisme - Decibelles Data"
-     ],
-     "type": [
-      "https://www.datatourisme.fr/ontology/core#Agent",
-      "http://schema.org/Organization",
-      "http://xmlns.com/foaf/0.1/Agent"
-     ],
-     "homepage": [
-      "https://www.bourgognefranchecomte.com/"
-     ]
-    }
-   ],
-   "hasContact": [
-    {
-     "telephone": [
-      "+33 3 84 73 08 68"
-     ],
-     "type": [
-      "https://www.datatourisme.fr/ontology/core#Agent",
-      "http://xmlns.com/foaf/0.1/Agent"
-     ],
-     "homepage": [
-      "https://courses-pedestres-ejca.com/trail-de-la-maison-du-comte-2026-une-nouvelle-edition-a-noter/"
-     ]
-    },
-    {
-     "email": [
-      "paul.jeandot@wanadoo.fr"
-     ],
-     "telephone": [
-      "+33 3 84 73 08 68"
-     ],
-     "type": [
-      "https://www.datatourisme.fr/ontology/core#Agent",
-      "http://xmlns.com/foaf/0.1/Agent"
-     ],
-     "homepage": [
-      "https://www.facebook.com/trail.poligny.jura/?hc_ref=ARQAt0PbJ26AIFNz1OO2ra5eiX3UgBkU85xPlE06jYnWdnzaTt3NxoQibs6mLDoZ7CI&ref=nf_target&__tn__=kCH-R",
-      "https://youtube.com/playlist?list=PL8gmyhngOK1a37mbfMDxiP3_uaeO0X3h_",
-      "https://courses-pedestres-ejca.com/trail-de-la-maison-du-comte-2026-une-nouvelle-edition-a-noter/"
-     ]
-    }
-   ],
-   "hasDescription": [
-    {}
-   ],
-   "hasTheme": [
-    "https://www.datatourisme.fr/resource/core#Pedestrian",
-    "https://www.datatourisme.fr/resource/core#Hiking",
-    "https://www.datatourisme.fr/resource/core#Running"
-   ],
-   "isLocatedAt": [
-    {
-     "geo": [
-      {
-       "latlon": [
-        "46.83379#5.69925"
-       ],
-       "latitude": [
-        "46.833795"
-       ],
-       "longitude": [
-        "5.699255"
-       ],
-       "type": [
-        "http://schema.org/GeoCoordinates"
-       ]
-      }
-     ],
-     "address": [
-      {
-       "hasAddressCity": [
-        "https://www.datatourisme.fr/resource/core#39434"
-       ],
-       "addressLocality": [
-        "Poligny"
-       ],
-       "postalCode": [
-        "39800"
-       ],
-       "streetAddress": [
-        "Maison du Comté",
-        "Rue de la Maison du Comté"
-       ],
-       "type": [
-        "https://www.datatourisme.fr/ontology/core#PostalAddress",
-        "http://schema.org/PostalAddress"
-       ]
-      }
-     ],
-     "type": [
-      "https://www.datatourisme.fr/ontology/core#Place",
-      "http://schema.org/Place"
-     ]
-    }
-   ],
-   "lastUpdate": [
-    "2026-09-30"
-   ],
-   "lastUpdateDatatourisme": [
-    "2026-10-21T01:22:20.908Z"
-   ],
-   "takesPlaceAt": [
-    {
-     "endDate": [
-      "2027-03-07"
-     ],
-     "startDate": [
-      "2027-03-07"
-     ],
-     "type": [
-      "https://www.datatourisme.fr/ontology/core#Period"
-     ]
-    }
-   ],
-   "fingerprint": [
-    "14fea8911e6ca0c82ed50411d474ca6f"
-   ],
-   "hasFluxIdentifier": [
-    "149"
-   ],
-   "hasOrganizationIdentifier": [
-    "6"
-   ],
-   "sourceChecksum": [
-    "f7263098a0f654433043c11e505d8b39"
-   ],
-   "hasBookingContact": [
-    {}
-   ],
-   "endDate": [
-    "2027-03-07"
-   ],
-   "startDate": [
-    "2027-03-07"
-   ],
-   "type": [
-    "https://www.datatourisme.fr/ontology/core#CulturalEvent",
-    "https://www.datatourisme.fr/ontology/core#EntertainmentAndEvent",
-    "https://www.datatourisme.fr/ontology/core#PointOfInterest",
-    "https://www.datatourisme.fr/ontology/core#ChildrensEvent",
-    "https://www.datatourisme.fr/ontology/core#Rambling",
-    "https://www.datatourisme.fr/ontology/core#SocialEvent",
-    "https://www.datatourisme.fr/ontology/core#SportsCompetition",
-    "https://www.datatourisme.fr/ontology/core#SportsEvent",
-    "https://www.datatourisme.fr/ontology/core#Tour",
-    "https://www.datatourisme.fr/ontology/core#WalkingTour",
-    "http://schema.org/Event",
-    "http://purl.org/ontology/olo/core#OrderedList",
-    "http://schema.org/SocialEvent",
-    "http://schema.org/SportsEvent"
-   ],
-   "label": [
-    "Le Trail de la Maison du Comté",
-    "Le Trail de la Maison du Comté",
-    "Le Trail de la Maison du Comté"
-   ],
-   "identifier": [
-    "FMABFC000V50DUYK"
-   ]
-  },
-  {
-   "offers": [
-    {
-     "priceSpecification": [
-      {
-       "hasTranslatedProperty": [
-        {
-         "language": [
-          "en"
-         ],
-         "checksum": [
-          "1cb9e706a9e53780cdb6a2032ee015ed-5070eaaa95b7b16977213c23cc6a21cb"
-         ],
-         "predicate": [
-          "https://www.datatourisme.fr/ontology/core#additionalInformation"
-         ],
-         "contributor": [
-          "https://api.deepl.com/v2/translate"
-         ],
-         "date": [
-          "2026-10-13"
-         ]
-        },
-        {
-         "language": [
-          "de"
-         ],
-         "checksum": [
-          "1cb9e706a9e53780cdb6a2032ee015ed-cc2fdac7280d1c2a30d4331179074687"
-         ],
-         "predicate": [
-          "https://www.datatourisme.fr/ontology/core#additionalInformation"
-         ],
-         "contributor": [
-          "https://api.deepl.com/v2/translate"
-         ],
-         "date": [
-          "2026-10-13"
-         ]
-        },
-        {
-         "language": [
-          "es"
-         ],
-         "checksum": [
-          "1cb9e706a9e53780cdb6a2032ee015ed-e0818c41769a4a153aca8c25c04b9150"
-         ],
-         "predicate": [
-          "https://www.datatourisme.fr/ontology/core#additionalInformation"
-         ],
-         "contributor": [
-          "https://api.deepl.com/v2/translate"
-         ],
-         "date": [
-          "2026-10-13"
-         ]
-        },
-        {
-         "language": [
-          "nl"
-         ],
-         "checksum": [
-          "1cb9e706a9e53780cdb6a2032ee015ed-f986359685bd96fee8faef9467ae9a90"
-         ],
-         "predicate": [
-          "https://www.datatourisme.fr/ontology/core#additionalInformation"
-         ],
-         "contributor": [
-          "https://api.deepl.com/v2/translate"
-         ],
-         "date": [
-          "2026-10-13"
-         ]
-        },
-        {
-         "language": [
-          "it"
-         ],
-         "checksum": [
-          "1cb9e706a9e53780cdb6a2032ee015ed-8d1d696bfda343d5e6a8481dedd8bd52"
-         ],
-         "predicate": [
-          "https://www.datatourisme.fr/ontology/core#additionalInformation"
-         ],
-         "contributor": [
-          "https://api.deepl.com/v2/translate"
-         ],
-         "date": [
-          "2026-10-13"
-         ]
-        }
-       ],
-       "hasEligiblePolicy": [
-        "https://www.datatourisme.fr/resource/core#BaseRateFullRate"
-       ],
-       "hasPricingMode": [
-        "https://www.datatourisme.fr/resource/core#PerPerson"
-       ],
-       "additionalInformation": [
-        "Inscription chronolap.net 12€pour 13km, 10€ pour 8,5km et 5€ pour la marche",
-        "Registration at chronolap.net: 12? for the 13-km race, 10? for the 8.5-km race, and 5? for the walk",
-        "Inschrijving op chronolap.net: 12? voor 13 km, 10? voor 8,5 km en 5? voor de wandeling",
-        "Anmeldung bei chronolap.net: 12? für 13 km, 10? für 8,5 km und 5? für das Wandern",
-        "Iscrizione su chronolap.net: 12? per i 13 km, 10? per gli 8,5 km e 5? per la camminata",
-        "Inscripción en chronolap.net: 12 € para los 13 km, 10 € para los 8,5 km y 5 € para la marcha"
-       ],
-       "minPrice": [
-        "5"
-       ],
-       "maxPrice": [
-        "12"
-       ],
-       "priceCurrency": [
-        "EUR"
-       ],
-       "type": [
-        "https://www.datatourisme.fr/ontology/core#PriceSpecification",
         "http://schema.org/PriceSpecification"
        ]
       }
@@ -578,66 +160,15 @@
    "topObjectProperty": [
     {
      "topDataProperty": [
-      "Le Trail nocturne vous propose des tracés de 8,5km à 13km à parcourir de nuit.  Rues, sentiers et lieux méconnus de la ville de Vervins…  Un run urbain diversif"
+      "Relevez le défi du Raid Sportif Brûlonnais et enchaînez les épreuves de pleine nature dans une ambiance conviviale. Canoë, VTT, course à pied et tir à l'arc com"
      ],
      "hasTranslatedProperty": [
       {
        "language": [
-        "de"
-       ],
-       "checksum": [
-        "b9c7349a32fa4ae8a9e6bd0ad7aef0b4-0a8dac2d715b8e02ac3d70cc6173dc86"
-       ],
-       "predicate": [
-        "https://www.datatourisme.fr/ontology/core#shortDescription"
-       ],
-       "contributor": [
-        "https://api.deepl.com/v2/translate"
-       ],
-       "date": [
-        "2026-10-13"
-       ]
-      },
-      {
-       "language": [
-        "de"
-       ],
-       "checksum": [
-        "b9c7349a32fa4ae8a9e6bd0ad7aef0b4-0a8dac2d715b8e02ac3d70cc6173dc86"
-       ],
-       "predicate": [
-        "http://purl.org/dc/elements/1.1/description"
-       ],
-       "contributor": [
-        "https://api.deepl.com/v2/translate"
-       ],
-       "date": [
-        "2026-10-13"
-       ]
-      },
-      {
-       "language": [
-        "es"
-       ],
-       "checksum": [
-        "b9c7349a32fa4ae8a9e6bd0ad7aef0b4-778f048004ae3e6d543fedd15ec1f8f7"
-       ],
-       "predicate": [
-        "https://www.datatourisme.fr/ontology/core#shortDescription"
-       ],
-       "contributor": [
-        "https://api.deepl.com/v2/translate"
-       ],
-       "date": [
-        "2026-10-13"
-       ]
-      },
-      {
-       "language": [
         "en"
        ],
        "checksum": [
-        "b9c7349a32fa4ae8a9e6bd0ad7aef0b4-9e1a3df54b936582155c6da1690b6bbf"
+        "0fe4a83cf7fd17646421ef4df66e432a-eb67ee94a3f9417350112e1a40664865"
        ],
        "predicate": [
         "https://www.datatourisme.fr/ontology/core#shortDescription"
@@ -646,41 +177,7 @@
         "https://api.deepl.com/v2/translate"
        ],
        "date": [
-        "2026-10-13"
-       ]
-      },
-      {
-       "language": [
-        "it"
-       ],
-       "checksum": [
-        "b9c7349a32fa4ae8a9e6bd0ad7aef0b4-d0370023549456a899cc3fd0efbf19a3"
-       ],
-       "predicate": [
-        "https://www.datatourisme.fr/ontology/core#shortDescription"
-       ],
-       "contributor": [
-        "https://api.deepl.com/v2/translate"
-       ],
-       "date": [
-        "2026-10-13"
-       ]
-      },
-      {
-       "language": [
-        "it"
-       ],
-       "checksum": [
-        "b9c7349a32fa4ae8a9e6bd0ad7aef0b4-d0370023549456a899cc3fd0efbf19a3"
-       ],
-       "predicate": [
-        "http://purl.org/dc/elements/1.1/description"
-       ],
-       "contributor": [
-        "https://api.deepl.com/v2/translate"
-       ],
-       "date": [
-        "2026-10-13"
+        "2026-12-02"
        ]
       },
       {
@@ -688,7 +185,7 @@
         "nl"
        ],
        "checksum": [
-        "b9c7349a32fa4ae8a9e6bd0ad7aef0b4-8bd98c756087d82d8123947a49ce2b9f"
+        "8d6ab22fbb22ce5422d38741e892b1cd-ac42ae4e2a999b7d76dc476387ed30db"
        ],
        "predicate": [
         "http://purl.org/dc/elements/1.1/description"
@@ -697,7 +194,7 @@
         "https://api.deepl.com/v2/translate"
        ],
        "date": [
-        "2026-10-13"
+        "2026-12-02"
        ]
       },
       {
@@ -705,7 +202,7 @@
         "en"
        ],
        "checksum": [
-        "b9c7349a32fa4ae8a9e6bd0ad7aef0b4-9e1a3df54b936582155c6da1690b6bbf"
+        "8d6ab22fbb22ce5422d38741e892b1cd-c0c8d569e2617ae99b1c5dcce7a98e42"
        ],
        "predicate": [
         "http://purl.org/dc/elements/1.1/description"
@@ -714,15 +211,32 @@
         "https://api.deepl.com/v2/translate"
        ],
        "date": [
-        "2026-10-13"
+        "2026-12-02"
        ]
       },
       {
        "language": [
-        "nl"
+        "de"
        ],
        "checksum": [
-        "b9c7349a32fa4ae8a9e6bd0ad7aef0b4-8bd98c756087d82d8123947a49ce2b9f"
+        "8d6ab22fbb22ce5422d38741e892b1cd-ff7c618ccd401bc2280220f0afda5781"
+       ],
+       "predicate": [
+        "http://purl.org/dc/elements/1.1/description"
+       ],
+       "contributor": [
+        "https://api.deepl.com/v2/translate"
+       ],
+       "date": [
+        "2026-12-02"
+       ]
+      },
+      {
+       "language": [
+        "es"
+       ],
+       "checksum": [
+        "0fe4a83cf7fd17646421ef4df66e432a-7c4337ed64c25431e7241fa4f560e228"
        ],
        "predicate": [
         "https://www.datatourisme.fr/ontology/core#shortDescription"
@@ -731,15 +245,15 @@
         "https://api.deepl.com/v2/translate"
        ],
        "date": [
-        "2026-10-13"
+        "2026-12-02"
        ]
       },
       {
        "language": [
-        "es"
+        "it"
        ],
        "checksum": [
-        "b9c7349a32fa4ae8a9e6bd0ad7aef0b4-778f048004ae3e6d543fedd15ec1f8f7"
+        "8d6ab22fbb22ce5422d38741e892b1cd-bf5d150de92fd7da11f086b9b8005a92"
        ],
        "predicate": [
         "http://purl.org/dc/elements/1.1/description"
@@ -748,60 +262,106 @@
         "https://api.deepl.com/v2/translate"
        ],
        "date": [
-        "2026-10-13"
+        "2026-12-02"
+       ]
+      },
+      {
+       "language": [
+        "nl"
+       ],
+       "checksum": [
+        "0fe4a83cf7fd17646421ef4df66e432a-bf5ce2abb8803441ae3b833724122082"
+       ],
+       "predicate": [
+        "https://www.datatourisme.fr/ontology/core#shortDescription"
+       ],
+       "contributor": [
+        "https://api.deepl.com/v2/translate"
+       ],
+       "date": [
+        "2026-12-02"
+       ]
+      },
+      {
+       "language": [
+        "de"
+       ],
+       "checksum": [
+        "0fe4a83cf7fd17646421ef4df66e432a-b75b908c8378e640bb120cdfbbfd9802"
+       ],
+       "predicate": [
+        "https://www.datatourisme.fr/ontology/core#shortDescription"
+       ],
+       "contributor": [
+        "https://api.deepl.com/v2/translate"
+       ],
+       "date": [
+        "2026-12-02"
+       ]
+      },
+      {
+       "language": [
+        "es"
+       ],
+       "checksum": [
+        "8d6ab22fbb22ce5422d38741e892b1cd-3967326dbc22cea7e21de11e1194302c"
+       ],
+       "predicate": [
+        "http://purl.org/dc/elements/1.1/description"
+       ],
+       "contributor": [
+        "https://api.deepl.com/v2/translate"
+       ],
+       "date": [
+        "2026-12-02"
+       ]
+      },
+      {
+       "language": [
+        "it"
+       ],
+       "checksum": [
+        "0fe4a83cf7fd17646421ef4df66e432a-46fc6f58da75cdc5699a25ce626ecbff"
+       ],
+       "predicate": [
+        "https://www.datatourisme.fr/ontology/core#shortDescription"
+       ],
+       "contributor": [
+        "https://api.deepl.com/v2/translate"
+       ],
+       "date": [
+        "2026-12-02"
        ]
       }
      ],
      "shortDescription": [
-      "Le Trail nocturne vous propose des tracés de 8,5km à 13km à parcourir de nuit.  Rues, sentiers et lieux méconnus de la ville de Vervins…  Un run urbain diversif",
-      "The Night Trail offers 8.5 km and 13 km routes to run at night. Streets, trails, and little-known spots in the town of Vervins?  A varied, fun urban run with a ",
-      "De Nachttrail biedt routes van 8,5 km tot 13 km die je ’s nachts kunt afleggen.  Straten, paden en onbekende plekjes in de stad Vervins?  Een afwisselende, spee",
-      "El Trail nocturno te ofrece recorridos de 8,5 km y 13 km para recorrer de noche. ¿Calles, senderos y rincones desconocidos de la ciudad de Vervins?  Una carrera",
-      "Der Nacht-Trail bietet Ihnen Strecken von 8,5 km bis 13 km, die Sie nachts zurücklegen können. Straßen, Wege und unbekannte Orte der Stadt Vervins?  Ein abwechs",
-      "Il Trail notturno propone percorsi da 8,5 km a 13 km da percorrere di notte. Strade, sentieri e luoghi poco conosciuti della città di Vervins?  Una corsa urbana"
+      "Relevez le défi du Raid Sportif Brûlonnais et enchaînez les épreuves de pleine nature dans une ambiance conviviale. Canoë, VTT, course à pied et tir à l'arc com",
+      "Take on the challenge of the Br%FBlonnais Sports Raid and tackle a series of outdoor challenges in a friendly atmosphere. Canoeing, mountain biking, running, an",
+      "Accetta la sfida del Raid Sportivo di Br%FBlon e affronta una serie di prove all’aria aperta in un’atmosfera conviviale. Canoa, mountain bike, corsa a piedi e t",
+      "Acepta el reto del Raid Deportivo de Brest y encadena las pruebas en plena naturaleza en un ambiente agradable. Piragüismo, bicicleta de montaña, carrera a pie ",
+      "Ga de uitdaging van de Raid Sportif Br%FBlonnais aan en leg de verschillende natuurproeven achter elkaar af in een gezellige sfeer. Kanoën, mountainbiken, hardl",
+      "Stellen Sie sich der Herausforderung des „Raid Sportif Br%FBlonnais“ und absolvieren Sie die verschiedenen Outdoor-Disziplinen in geselliger Atmosphäre. Kanu, M"
      ],
      "type": [
       "https://www.datatourisme.fr/ontology/core#Description"
      ],
      "description": [
-      "Le Trail nocturne vous propose des tracés de 8,5km à 13km à parcourir de nuit.  Rues, sentiers et lieux méconnus de la ville de Vervins…  Un run urbain diversif",
-      "The Night Trail offers 8.5 km and 13 km routes to run at night. Streets, trails, and little-known spots in the town of Vervins?  A varied, fun urban run with a ",
-      "De Nachttrail biedt routes van 8,5 km tot 13 km die je ’s nachts kunt afleggen.  Straten, paden en onbekende plekjes in de stad Vervins?  Een afwisselende, spee",
-      "El Trail nocturno te ofrece recorridos de 8,5 km y 13 km para recorrer de noche. ¿Calles, senderos y rincones desconocidos de la ciudad de Vervins?  Una carrera",
-      "Der Nacht-Trail bietet Ihnen Strecken von 8,5 km bis 13 km, die Sie nachts zurücklegen können. Straßen, Wege und unbekannte Orte der Stadt Vervins?  Ein abwechs",
-      "Il Trail notturno propone percorsi da 8,5 km a 13 km da percorrere di notte. Strade, sentieri e luoghi poco conosciuti della città di Vervins?  Una corsa urbana"
+      "Venez vivre une expérience sportive et conviviale lors du Raid Sportif Brûlonnais ! En équipe de deux, en famille ou entre amis, enchaînez plusieurs disciplines",
+      "Erleben Sie beim „Raid Sportif Br%FBlonnais“ ein sportliches und geselliges Abenteuer! Ob zu zweit, mit der Familie oder mit Freunden – absolvieren Sie verschie",
+      "Venite a vivere un’esperienza sportiva e conviviale al Raid Sportivo di Br%FBlon! In coppia, in famiglia o con gli amici, affrontate diverse discipline nel cuor",
+      "Come enjoy a fun and friendly sporting experience at the Br%FBlonnais Sports Raid! In teams of two, with family, or with friends, tackle a variety of discipline",
+      "Kom een sportieve en gezellige ervaring beleven tijdens de Raid Sportif Br%FBlonnais! In teams van twee, met het gezin of met vrienden, leg je verschillende dis",
+      "¡Ven a vivir una experiencia deportiva y distendida en el Raid Sportif Br%FBlonnais! En equipos de dos, en familia o con amigos, encadena varias disciplinas en "
      ]
     }
    ],
-   "availableLanguage": [
-    "fr"
-   ],
-   "hasAudience": [
-    "https://www.datatourisme.fr/resource/core#Regional"
-   ],
    "hasBeenCreatedBy": [
     {
-     "address": [
-      {
-       "postalCode": [
-        "02140"
-       ],
-       "streetAddress": [
-        "7 avenue du préau"
-       ],
-       "type": [
-        "http://schema.org/PostalAddress"
-       ]
-      }
-     ],
      "email": [
-      "accueil@tourisme-thierache.fr"
+      "marianne.marteau@valleedelasarthe.fr"
      ],
      "legalName": [
-      "OT du Pays de Thiérache"
-     ],
-     "telephone": [
-      "+33 3 23 91 30 10"
+      "OT Vallée de la Sarthe"
      ],
      "type": [
       "https://www.datatourisme.fr/ontology/core#Agent",
@@ -809,74 +369,58 @@
       "http://xmlns.com/foaf/0.1/Agent"
      ],
      "homepage": [
-      "https://www.tourisme-thierache.fr/"
-     ],
-     "identifier": [
-      "ac6db5ce-a2d6-4b5b-a9d8-cfe296b393cb"
+      "https://www.vallee-de-la-sarthe.com/"
      ]
     }
    ],
    "hasBeenPublishedBy": [
-    {}
+    {
+     "email": [
+      "b.paulmyer@solutions-eco.fr"
+     ],
+     "legalName": [
+      "eSPRIT Pays de la Loire"
+     ],
+     "type": [
+      "https://www.datatourisme.fr/ontology/core#Agent",
+      "http://schema.org/Organization",
+      "http://xmlns.com/foaf/0.1/Agent"
+     ],
+     "homepage": [
+      "https://www.solutions-pro-tourisme-paysdelaloire.fr/"
+     ]
+    }
    ],
    "hasContact": [
     {
      "email": [
-      "sport-detente-nature@laposte.net"
-     ],
-     "familyName": [
-      "SPORT DÉTENTE NATURE"
+      "basedepleinair@gmail.com"
      ],
      "telephone": [
-      "+33 6 28 90 28 44",
-      "+33 9 87 67 94 32"
+      "+33 6 77 89 49 18"
      ],
      "type": [
       "https://www.datatourisme.fr/ontology/core#Agent",
-      "https://www.datatourisme.fr/ontology/core#Person",
-      "http://schema.org/Person",
-      "http://xmlns.com/foaf/0.1/Agent",
-      "http://xmlns.com/foaf/0.1/Person"
-     ],
-     "title": [
-      "Société/Asso."
+      "http://xmlns.com/foaf/0.1/Agent"
      ]
     }
    ],
    "hasDescription": [
     {}
    ],
-   "hasFeature": [
-    {
-     "features": [
-      "https://www.datatourisme.fr/resource/core#Bar",
-      "https://www.datatourisme.fr/resource/core#CarPark",
-      "https://www.datatourisme.fr/resource/core#FoodGrocery",
-      "https://www.datatourisme.fr/resource/core#ProjectionRoom",
-      "https://www.datatourisme.fr/resource/core#Toilet",
-      "https://www.datatourisme.fr/resource/core#CateringOnSite",
-      "https://www.datatourisme.fr/resource/core#MarkedTrails"
-     ],
-     "petsAllowed": [
-      "false"
-     ],
-     "type": [
-      "https://www.datatourisme.fr/ontology/core#FeatureSpecification",
-      "http://schema.org/PropertyValue"
-     ]
-    }
-   ],
    "hasTheme": [
-    "https://www.datatourisme.fr/resource/core#Hiking",
-    "https://www.datatourisme.fr/resource/core#Running"
+    "https://www.datatourisme.fr/resource/core#Bike",
+    "https://www.datatourisme.fr/resource/core#Nautisme",
+    "https://www.datatourisme.fr/resource/core#Running",
+    "https://www.datatourisme.fr/resource/core#TeamSports"
    ],
    "hasTranslatedProperty": [
     {
      "language": [
-      "nl"
+      "it"
      ],
      "checksum": [
-      "b9c7349a32fa4ae8a9e6bd0ad7aef0b4-8bd98c756087d82d8123947a49ce2b9f"
+      "0fe4a83cf7fd17646421ef4df66e432a-46fc6f58da75cdc5699a25ce626ecbff"
      ],
      "predicate": [
       "http://www.w3.org/2000/01/rdf-schema#comment"
@@ -885,7 +429,24 @@
       "https://api.deepl.com/v2/translate"
      ],
      "date": [
-      "2026-10-13"
+      "2026-12-02"
+     ]
+    },
+    {
+     "language": [
+      "nl"
+     ],
+     "checksum": [
+      "0fe4a83cf7fd17646421ef4df66e432a-bf5ce2abb8803441ae3b833724122082"
+     ],
+     "predicate": [
+      "http://www.w3.org/2000/01/rdf-schema#comment"
+     ],
+     "contributor": [
+      "https://api.deepl.com/v2/translate"
+     ],
+     "date": [
+      "2026-12-02"
      ]
     },
     {
@@ -893,7 +454,7 @@
       "es"
      ],
      "checksum": [
-      "b9c7349a32fa4ae8a9e6bd0ad7aef0b4-778f048004ae3e6d543fedd15ec1f8f7"
+      "0fe4a83cf7fd17646421ef4df66e432a-7c4337ed64c25431e7241fa4f560e228"
      ],
      "predicate": [
       "http://www.w3.org/2000/01/rdf-schema#comment"
@@ -902,24 +463,7 @@
       "https://api.deepl.com/v2/translate"
      ],
      "date": [
-      "2026-10-13"
-     ]
-    },
-    {
-     "language": [
-      "it"
-     ],
-     "checksum": [
-      "b9c7349a32fa4ae8a9e6bd0ad7aef0b4-d0370023549456a899cc3fd0efbf19a3"
-     ],
-     "predicate": [
-      "http://www.w3.org/2000/01/rdf-schema#comment"
-     ],
-     "contributor": [
-      "https://api.deepl.com/v2/translate"
-     ],
-     "date": [
-      "2026-10-13"
+      "2026-12-02"
      ]
     },
     {
@@ -927,7 +471,7 @@
       "en"
      ],
      "checksum": [
-      "b9c7349a32fa4ae8a9e6bd0ad7aef0b4-9e1a3df54b936582155c6da1690b6bbf"
+      "0fe4a83cf7fd17646421ef4df66e432a-eb67ee94a3f9417350112e1a40664865"
      ],
      "predicate": [
       "http://www.w3.org/2000/01/rdf-schema#comment"
@@ -936,7 +480,7 @@
       "https://api.deepl.com/v2/translate"
      ],
      "date": [
-      "2026-10-13"
+      "2026-12-02"
      ]
     },
     {
@@ -944,7 +488,7 @@
       "de"
      ],
      "checksum": [
-      "b9c7349a32fa4ae8a9e6bd0ad7aef0b4-0a8dac2d715b8e02ac3d70cc6173dc86"
+      "0fe4a83cf7fd17646421ef4df66e432a-b75b908c8378e640bb120cdfbbfd9802"
      ],
      "predicate": [
       "http://www.w3.org/2000/01/rdf-schema#comment"
@@ -953,50 +497,22 @@
       "https://api.deepl.com/v2/translate"
      ],
      "date": [
-      "2026-10-13"
+      "2026-12-02"
      ]
     }
    ],
-   "isEquippedWith": [
-    "https://www.datatourisme.fr/resource/core#Bar",
-    "https://www.datatourisme.fr/resource/core#CarPark",
-    "https://www.datatourisme.fr/resource/core#FoodGrocery",
-    "https://www.datatourisme.fr/resource/core#ProjectionRoom",
-    "https://www.datatourisme.fr/resource/core#Toilet",
-    "https://www.datatourisme.fr/resource/core#CateringOnSite",
-    "https://www.datatourisme.fr/resource/core#MarkedTrails"
-   ],
    "isLocatedAt": [
     {
-     "openingHoursSpecification": [
-      {
-       "opens": [
-        "19:30:00"
-       ],
-       "validFrom": [
-        "2026-12-19T00:00:00+01:00"
-       ],
-       "validThrough": [
-        "2026-12-19T00:00:00+01:00"
-       ],
-       "type": [
-        "http://schema.org/OpeningHoursSpecification"
-       ]
-      }
-     ],
-     "petsAllowed": [
-      "false"
-     ],
      "geo": [
       {
        "latlon": [
-        "49.82979#3.8956"
+        "47.96792#-0.22951"
        ],
        "latitude": [
-        "49.8297983"
+        "47.9679252"
        ],
        "longitude": [
-        "3.89560714"
+        "-0.2295177"
        ],
        "type": [
         "http://schema.org/GeoCoordinates"
@@ -1006,16 +522,16 @@
      "address": [
       {
        "hasAddressCity": [
-        "https://www.datatourisme.fr/resource/core#02789"
+        "https://www.datatourisme.fr/resource/core#72050"
        ],
        "addressLocality": [
-        "Vervins"
+        "Brûlon"
        ],
        "postalCode": [
-        "02140"
+        "72350"
        ],
        "streetAddress": [
-        "Place du Général de Gaulle"
+        "Rue de Buet"
        ],
        "type": [
         "https://www.datatourisme.fr/ontology/core#PostalAddress",
@@ -1030,21 +546,24 @@
     }
    ],
    "lastUpdate": [
-    "2018-09-18"
+    "2026-12-01"
    ],
    "lastUpdateDatatourisme": [
-    "2026-10-21T03:52:37.436Z"
+    "2026-12-02T07:15:22.467Z"
    ],
    "takesPlaceAt": [
     {
      "endDate": [
-      "2026-12-19"
+      "2027-06-20"
+     ],
+     "endTime": [
+      "13:30:00"
      ],
      "startDate": [
-      "2026-12-19"
+      "2027-06-20"
      ],
      "startTime": [
-      "19:30:00"
+      "09:00:00"
      ],
      "type": [
       "https://www.datatourisme.fr/ontology/core#Period"
@@ -1052,57 +571,685 @@
     }
    ],
    "fingerprint": [
-    "97e719f071c7fe989ca4fe3a6c0efc5b"
+    "b78d7733bf0c6a191644fef69b22c6f2"
    ],
    "hasFluxIdentifier": [
-    "1184"
+    "812"
    ],
    "hasOrganizationIdentifier": [
-    "28"
+    "49"
    ],
    "sourceChecksum": [
-    "6c8d09262191352724392b5371ed0653"
+    "17cb74e82fa59cfbddcd6038c5172601"
    ],
    "creationDate": [
-    "2018-09-18"
-   ],
-   "hasBookingContact": [
-    {}
-   ],
-   "hasGeographicReach": [
-    "https://www.datatourisme.fr/resource/core#Regional"
-   ],
-   "isOwnedBy": [
-    {}
+    "2018-04-17"
    ],
    "endDate": [
-    "2026-12-19"
+    "2027-06-20"
    ],
    "startDate": [
-    "2026-12-19"
+    "2027-06-20"
    ],
    "type": [
     "https://www.datatourisme.fr/ontology/core#EntertainmentAndEvent",
     "https://www.datatourisme.fr/ontology/core#PointOfInterest",
-    "https://www.datatourisme.fr/ontology/core#Rambling",
     "https://www.datatourisme.fr/ontology/core#SportsCompetition",
     "https://www.datatourisme.fr/ontology/core#SportsEvent",
-    "http://schema.org/Event",
-    "http://schema.org/SportsEvent"
+    "http://schema.org/Event"
    ],
    "comment": [
-    "Le Trail nocturne vous propose des tracés de 8,5km à 13km à parcourir de nuit.  Rues, sentiers et lieux méconnus de la ville de Vervins…  Un run urbain diversif",
-    "The Night Trail offers 8.5 km and 13 km routes to run at night. Streets, trails, and little-known spots in the town of Vervins?  A varied, fun urban run with a ",
-    "De Nachttrail biedt routes van 8,5 km tot 13 km die je ’s nachts kunt afleggen.  Straten, paden en onbekende plekjes in de stad Vervins?  Een afwisselende, spee",
-    "El Trail nocturno te ofrece recorridos de 8,5 km y 13 km para recorrer de noche. ¿Calles, senderos y rincones desconocidos de la ciudad de Vervins?  Una carrera",
-    "Der Nacht-Trail bietet Ihnen Strecken von 8,5 km bis 13 km, die Sie nachts zurücklegen können. Straßen, Wege und unbekannte Orte der Stadt Vervins?  Ein abwechs",
-    "Il Trail notturno propone percorsi da 8,5 km a 13 km da percorrere di notte. Strade, sentieri e luoghi poco conosciuti della città di Vervins?  Una corsa urbana"
+    "Relevez le défi du Raid Sportif Brûlonnais et enchaînez les épreuves de pleine nature dans une ambiance conviviale. Canoë, VTT, course à pied et tir à l'arc com",
+    "Take on the challenge of the Br%FBlonnais Sports Raid and tackle a series of outdoor challenges in a friendly atmosphere. Canoeing, mountain biking, running, an",
+    "Accetta la sfida del Raid Sportivo di Br%FBlon e affronta una serie di prove all’aria aperta in un’atmosfera conviviale. Canoa, mountain bike, corsa a piedi e t",
+    "Acepta el reto del Raid Deportivo de Brest y encadena las pruebas en plena naturaleza en un ambiente agradable. Piragüismo, bicicleta de montaña, carrera a pie ",
+    "Ga de uitdaging van de Raid Sportif Br%FBlonnais aan en leg de verschillende natuurproeven achter elkaar af in een gezellige sfeer. Kanoën, mountainbiken, hardl",
+    "Stellen Sie sich der Herausforderung des „Raid Sportif Br%FBlonnais“ und absolvieren Sie die verschiedenen Outdoor-Disziplinen in geselliger Atmosphäre. Kanu, M"
    ],
    "label": [
-    "9ème trail nocturne des remparts de Vervins"
+    "Raid Sportif Brûlonnais"
    ],
    "identifier": [
-    "FMAPIC002V50SYND"
+    "FMAPDL049V509ASE"
+   ]
+  },
+  {
+   "offers": [
+    {
+     "priceSpecification": [
+      {
+       "hasTranslatedProperty": [
+        {
+         "language": [
+          "de"
+         ],
+         "checksum": [
+          "1d1f508068f38e4a1996f51e56a4e0eb-c450b33e34bcbacaedf19b6d39bd55c0"
+         ],
+         "predicate": [
+          "https://www.datatourisme.fr/ontology/core#additionalInformation"
+         ],
+         "contributor": [
+          "https://api.deepl.com/v2/translate"
+         ],
+         "date": [
+          "2026-12-02"
+         ]
+        },
+        {
+         "language": [
+          "en"
+         ],
+         "checksum": [
+          "1d1f508068f38e4a1996f51e56a4e0eb-c6cbd70b8f4806bc84e82d4a049b2891"
+         ],
+         "predicate": [
+          "https://www.datatourisme.fr/ontology/core#additionalInformation"
+         ],
+         "contributor": [
+          "https://api.deepl.com/v2/translate"
+         ],
+         "date": [
+          "2026-12-02"
+         ]
+        },
+        {
+         "language": [
+          "nl"
+         ],
+         "checksum": [
+          "1d1f508068f38e4a1996f51e56a4e0eb-652d6aeb99b61ae8394c5358bdeb4f7d"
+         ],
+         "predicate": [
+          "https://www.datatourisme.fr/ontology/core#additionalInformation"
+         ],
+         "contributor": [
+          "https://api.deepl.com/v2/translate"
+         ],
+         "date": [
+          "2026-12-02"
+         ]
+        },
+        {
+         "language": [
+          "it"
+         ],
+         "checksum": [
+          "1d1f508068f38e4a1996f51e56a4e0eb-33c55d7be9fc633f6e76ef595162080a"
+         ],
+         "predicate": [
+          "https://www.datatourisme.fr/ontology/core#additionalInformation"
+         ],
+         "contributor": [
+          "https://api.deepl.com/v2/translate"
+         ],
+         "date": [
+          "2026-12-02"
+         ]
+        },
+        {
+         "language": [
+          "es"
+         ],
+         "checksum": [
+          "1d1f508068f38e4a1996f51e56a4e0eb-44203f3861b6fd824f4235eb0ea51cfa"
+         ],
+         "predicate": [
+          "https://www.datatourisme.fr/ontology/core#additionalInformation"
+         ],
+         "contributor": [
+          "https://api.deepl.com/v2/translate"
+         ],
+         "date": [
+          "2026-12-02"
+         ]
+        }
+       ],
+       "additionalInformation": [
+        "See details on the website",
+        "Siehe Details auf der Website",
+        "Zie details op de website",
+        "Vedere i dettagli sul sito web",
+        "Voir détails sur le site internet",
+        "Consulte los detalles en el sitio web"
+       ],
+       "name": [
+        "Général"
+       ],
+       "minPrice": [
+        "5"
+       ],
+       "maxPrice": [
+        "105"
+       ],
+       "priceCurrency": [
+        "EUR"
+       ],
+       "type": [
+        "http://schema.org/PriceSpecification"
+       ]
+      }
+     ],
+     "type": [
+      "https://www.datatourisme.fr/ontology/core#Offer",
+      "http://schema.org/Offer"
+     ]
+    },
+    {}
+   ],
+   "topObjectProperty": [
+    {
+     "topDataProperty": [
+      "<p><span style=\"font-size: 17px; font-family: &quot;Nunito Sans&quot;, Helvetica, Arial, Verdana, sans-serif; color: rgb(37, 47, 55);\">L’UTDF 2027 vous accueill"
+     ],
+     "hasTranslatedProperty": [
+      {
+       "language": [
+        "es"
+       ],
+       "checksum": [
+        "c09980cf1d037a2b7998d203685cd6ba-f6a0298ed6ad3af366f2434fe02cae4b"
+       ],
+       "predicate": [
+        "https://www.datatourisme.fr/ontology/core#shortDescription"
+       ],
+       "contributor": [
+        "https://api.deepl.com/v2/translate"
+       ],
+       "date": [
+        "2026-12-02"
+       ]
+      },
+      {
+       "language": [
+        "it"
+       ],
+       "checksum": [
+        "4c881560455b33b9cf22370defde2c6b-f34a563dc636b02c8a9c96a3a1d87ed5"
+       ],
+       "predicate": [
+        "http://purl.org/dc/elements/1.1/description"
+       ],
+       "contributor": [
+        "https://api.deepl.com/v2/translate"
+       ],
+       "date": [
+        "2026-12-02"
+       ]
+      },
+      {
+       "language": [
+        "de"
+       ],
+       "checksum": [
+        "c09980cf1d037a2b7998d203685cd6ba-2fd7dee4df8fce243f1a9864afd2b1d1"
+       ],
+       "predicate": [
+        "https://www.datatourisme.fr/ontology/core#shortDescription"
+       ],
+       "contributor": [
+        "https://api.deepl.com/v2/translate"
+       ],
+       "date": [
+        "2026-12-02"
+       ]
+      },
+      {
+       "language": [
+        "de"
+       ],
+       "checksum": [
+        "4c881560455b33b9cf22370defde2c6b-d45f8252802798e5c9fba0ea3ce95722"
+       ],
+       "predicate": [
+        "http://purl.org/dc/elements/1.1/description"
+       ],
+       "contributor": [
+        "https://api.deepl.com/v2/translate"
+       ],
+       "date": [
+        "2026-12-02"
+       ]
+      },
+      {
+       "language": [
+        "nl"
+       ],
+       "checksum": [
+        "c09980cf1d037a2b7998d203685cd6ba-efc5126c17308a8f4b0bd3c38caaeead"
+       ],
+       "predicate": [
+        "https://www.datatourisme.fr/ontology/core#shortDescription"
+       ],
+       "contributor": [
+        "https://api.deepl.com/v2/translate"
+       ],
+       "date": [
+        "2026-12-02"
+       ]
+      },
+      {
+       "language": [
+        "nl"
+       ],
+       "checksum": [
+        "4c881560455b33b9cf22370defde2c6b-a82cf4a1faaa40d7d38db6c895cbc7a3"
+       ],
+       "predicate": [
+        "http://purl.org/dc/elements/1.1/description"
+       ],
+       "contributor": [
+        "https://api.deepl.com/v2/translate"
+       ],
+       "date": [
+        "2026-12-02"
+       ]
+      },
+      {
+       "language": [
+        "en"
+       ],
+       "checksum": [
+        "c09980cf1d037a2b7998d203685cd6ba-f47977a7bda6b1bb4a3fb5e77d0c877a"
+       ],
+       "predicate": [
+        "https://www.datatourisme.fr/ontology/core#shortDescription"
+       ],
+       "contributor": [
+        "https://api.deepl.com/v2/translate"
+       ],
+       "date": [
+        "2026-12-02"
+       ]
+      },
+      {
+       "language": [
+        "it"
+       ],
+       "checksum": [
+        "c09980cf1d037a2b7998d203685cd6ba-2616e6e6aaaab6fb7b548a1bda038e24"
+       ],
+       "predicate": [
+        "https://www.datatourisme.fr/ontology/core#shortDescription"
+       ],
+       "contributor": [
+        "https://api.deepl.com/v2/translate"
+       ],
+       "date": [
+        "2026-12-02"
+       ]
+      },
+      {
+       "language": [
+        "en"
+       ],
+       "checksum": [
+        "4c881560455b33b9cf22370defde2c6b-b338cfeb3ce0277a6f5547898a8c2c4b"
+       ],
+       "predicate": [
+        "http://purl.org/dc/elements/1.1/description"
+       ],
+       "contributor": [
+        "https://api.deepl.com/v2/translate"
+       ],
+       "date": [
+        "2026-12-02"
+       ]
+      },
+      {
+       "language": [
+        "es"
+       ],
+       "checksum": [
+        "4c881560455b33b9cf22370defde2c6b-de4bda534269ae4a108978daaeafac53"
+       ],
+       "predicate": [
+        "http://purl.org/dc/elements/1.1/description"
+       ],
+       "contributor": [
+        "https://api.deepl.com/v2/translate"
+       ],
+       "date": [
+        "2026-12-02"
+       ]
+      }
+     ],
+     "shortDescription": [
+      "<p><span style=\"font-size: 17px; font-family: &quot;Nunito Sans&quot;, Helvetica, Arial, Verdana, sans-serif; color: rgb(37, 47, 55);\">L’UTDF 2027 vous accueill",
+      "<p><span style=\"font-size: 17px; font-family: &quot;Nunito Sans&quot;, Helvetica, Arial, Verdana, sans-serif; color: rgb(37, 47, 55);\">L’UTDF 2027 vi dà il benv",
+      "<p><span style=\"font-size: 17px; font-family: &quot;Nunito Sans&quot;, Helvetica, Arial, Verdana, sans-serif; color: rgb(37, 47, 55);\">The UTDF 2027 welcomes yo",
+      "<p><span style=\"font-size: 17px; font-family: &quot;Nunito Sans&quot;, Helvetica, Arial, Verdana, sans-serif; color: rgb(37, 47, 55);\">La UTDF 2027 te da la bie",
+      "<p><span style=\"font-size: 17px; font-family: &quot;Nunito Sans&quot;, Helvetica, Arial, Verdana, sans-serif; color: rgb(37, 47, 55);\">De UTDF 2027 heet u begin",
+      "<p><span style=\"font-size: 17px; font-family: &quot;Nunito Sans&quot;, Helvetica, Arial, Verdana, sans-serif; color: rgb(37, 47, 55);\">Der UTDF 2027 heißt Sie A"
+     ],
+     "type": [
+      "https://www.datatourisme.fr/ontology/core#Description"
+     ],
+     "description": [
+      "<p><span style=\"font-size: 17px; font-family: &quot;Nunito Sans&quot;, Helvetica, Arial, Verdana, sans-serif; color: rgb(37, 47, 55);\">L’UTDF 2027 vi dà il benv",
+      "<p><span style=\"font-size: 17px; font-family: &quot;Nunito Sans&quot;, Helvetica, Arial, Verdana, sans-serif; color: rgb(37, 47, 55);\">L’UTDF 2027 vous accueill",
+      "<p><span style=\"font-size: 17px; font-family: &quot;Nunito Sans&quot;, Helvetica, Arial, Verdana, sans-serif; color: rgb(37, 47, 55);\">The UTDF 2027 welcomes yo",
+      "<p><span style=\"font-size: 17px; font-family: &quot;Nunito Sans&quot;, Helvetica, Arial, Verdana, sans-serif; color: rgb(37, 47, 55);\">Der UTDF 2027 heißt Sie A",
+      "<p><span style=\"font-size: 17px; font-family: &quot;Nunito Sans&quot;, Helvetica, Arial, Verdana, sans-serif; color: rgb(37, 47, 55);\">De UTDF 2027 verwelkomt u",
+      "<p><span style=\"font-size: 17px; font-family: &quot;Nunito Sans&quot;, Helvetica, Arial, Verdana, sans-serif; color: rgb(37, 47, 55);\">La UTDF 2027 te da la bie"
+     ]
+    }
+   ],
+   "hasBeenCreatedBy": [
+    {
+     "legalName": [
+      "ADT46"
+     ],
+     "type": [
+      "https://www.datatourisme.fr/ontology/core#Agent",
+      "http://schema.org/Organization",
+      "http://xmlns.com/foaf/0.1/Agent"
+     ],
+     "homepage": [
+      "http://www.tourisme-lot.com/"
+     ]
+    }
+   ],
+   "hasBeenPublishedBy": [
+    {
+     "legalName": [
+      "Lot Tourisme - Agence de Développement Touristique du Lot"
+     ],
+     "type": [
+      "https://www.datatourisme.fr/ontology/core#Agent",
+      "http://schema.org/Organization",
+      "http://xmlns.com/foaf/0.1/Agent"
+     ],
+     "homepage": [
+      "https://www.tourisme-lot.com/"
+     ]
+    }
+   ],
+   "hasContact": [
+    {
+     "email": [
+      "contact@traildesfontaines.com"
+     ],
+     "telephone": [
+      "+33 6 13 45 46 04"
+     ],
+     "type": [
+      "https://www.datatourisme.fr/ontology/core#Agent",
+      "http://xmlns.com/foaf/0.1/Agent"
+     ],
+     "homepage": [
+      "https://www.montathlon.com/"
+     ]
+    },
+    {
+     "type": [
+      "https://www.datatourisme.fr/ontology/core#Agent",
+      "http://xmlns.com/foaf/0.1/Agent"
+     ],
+     "homepage": [
+      "https://chrono-start.com/events/trail-des-fontaines/"
+     ]
+    }
+   ],
+   "hasDescription": [
+    {}
+   ],
+   "hasFeature": [
+    {
+     "internetAccess": [
+      "false"
+     ],
+     "petsAllowed": [
+      "false"
+     ],
+     "type": [
+      "https://www.datatourisme.fr/ontology/core#FeatureSpecification",
+      "http://schema.org/PropertyValue"
+     ]
+    }
+   ],
+   "hasMainRepresentation": [
+    {
+     "hasAnnotation": [
+      {
+       "credits": [
+        "©UTDF27"
+       ],
+       "title": [
+        "Inscriptions ouvertes 103km - 42km - 31km"
+       ],
+       "type": [
+        "http://www.ebu.ch/metadata/ontologies/ebucore/ebucore#Annotation"
+       ]
+      }
+     ],
+     "hasRelatedResource": [
+      {
+       "hasMimeType": [
+        "https://www.datatourisme.fr/resource/core#JPEG"
+       ],
+       "locator": [
+        "https://cdt46.media.tourinsoft.eu/upload/affiche-utdf-271265197216721975167217216373.jpg"
+       ],
+       "type": [
+        "http://www.ebu.ch/metadata/ontologies/ebucore/ebucore#Resource"
+       ]
+      }
+     ],
+     "type": [
+      "http://www.ebu.ch/metadata/ontologies/ebucore/ebucore#EditorialObject"
+     ]
+    }
+   ],
+   "hasRepresentation": [
+    {},
+    {
+     "hasAnnotation": [
+      {}
+     ],
+     "hasRelatedResource": [
+      {
+       "locator": [
+        "https://cdt46.media.tourinsoft.eu/upload/affiche-utdf-271265197216721975167217216373.jpg"
+       ],
+       "type": [
+        "http://www.ebu.ch/metadata/ontologies/ebucore/ebucore#Resource"
+       ]
+      }
+     ],
+     "type": [
+      "http://www.ebu.ch/metadata/ontologies/ebucore/ebucore#EditorialObject"
+     ]
+    }
+   ],
+   "hasTranslatedProperty": [
+    {
+     "language": [
+      "es"
+     ],
+     "checksum": [
+      "c09980cf1d037a2b7998d203685cd6ba-f6a0298ed6ad3af366f2434fe02cae4b"
+     ],
+     "predicate": [
+      "http://www.w3.org/2000/01/rdf-schema#comment"
+     ],
+     "contributor": [
+      "https://api.deepl.com/v2/translate"
+     ],
+     "date": [
+      "2026-12-02"
+     ]
+    },
+    {
+     "language": [
+      "de"
+     ],
+     "checksum": [
+      "c09980cf1d037a2b7998d203685cd6ba-2fd7dee4df8fce243f1a9864afd2b1d1"
+     ],
+     "predicate": [
+      "http://www.w3.org/2000/01/rdf-schema#comment"
+     ],
+     "contributor": [
+      "https://api.deepl.com/v2/translate"
+     ],
+     "date": [
+      "2026-12-02"
+     ]
+    },
+    {
+     "language": [
+      "en"
+     ],
+     "checksum": [
+      "c09980cf1d037a2b7998d203685cd6ba-f47977a7bda6b1bb4a3fb5e77d0c877a"
+     ],
+     "predicate": [
+      "http://www.w3.org/2000/01/rdf-schema#comment"
+     ],
+     "contributor": [
+      "https://api.deepl.com/v2/translate"
+     ],
+     "date": [
+      "2026-12-02"
+     ]
+    },
+    {
+     "language": [
+      "it"
+     ],
+     "checksum": [
+      "c09980cf1d037a2b7998d203685cd6ba-2616e6e6aaaab6fb7b548a1bda038e24"
+     ],
+     "predicate": [
+      "http://www.w3.org/2000/01/rdf-schema#comment"
+     ],
+     "contributor": [
+      "https://api.deepl.com/v2/translate"
+     ],
+     "date": [
+      "2026-12-02"
+     ]
+    },
+    {
+     "language": [
+      "nl"
+     ],
+     "checksum": [
+      "c09980cf1d037a2b7998d203685cd6ba-efc5126c17308a8f4b0bd3c38caaeead"
+     ],
+     "predicate": [
+      "http://www.w3.org/2000/01/rdf-schema#comment"
+     ],
+     "contributor": [
+      "https://api.deepl.com/v2/translate"
+     ],
+     "date": [
+      "2026-12-02"
+     ]
+    }
+   ],
+   "isLocatedAt": [
+    {
+     "geo": [
+      {
+       "latlon": [
+        "44.37968#1.44681"
+       ],
+       "latitude": [
+        "44.379682"
+       ],
+       "longitude": [
+        "1.446816"
+       ],
+       "type": [
+        "http://schema.org/GeoCoordinates"
+       ]
+      }
+     ],
+     "address": [
+      {
+       "hasAddressCity": [
+        "https://www.datatourisme.fr/resource/core#46197"
+       ],
+       "addressLocality": [
+        "Le Montat"
+       ],
+       "postalCode": [
+        "46090"
+       ],
+       "type": [
+        "https://www.datatourisme.fr/ontology/core#PostalAddress",
+        "http://schema.org/PostalAddress"
+       ]
+      }
+     ],
+     "type": [
+      "https://www.datatourisme.fr/ontology/core#Place",
+      "http://schema.org/Place"
+     ]
+    }
+   ],
+   "lastUpdate": [
+    "2026-12-01"
+   ],
+   "lastUpdateDatatourisme": [
+    "2026-12-02T15:00:55.513Z"
+   ],
+   "takesPlaceAt": [
+    {
+     "endDate": [
+      "2027-02-07"
+     ],
+     "startDate": [
+      "2027-02-06"
+     ],
+     "type": [
+      "https://www.datatourisme.fr/ontology/core#Period"
+     ]
+    }
+   ],
+   "fingerprint": [
+    "b3afaa222db052d93338cb2fd18eb4df"
+   ],
+   "hasFluxIdentifier": [
+    "1174"
+   ],
+   "hasOrganizationIdentifier": [
+    "22"
+   ],
+   "sourceChecksum": [
+    "13c505dfbbe861d358424fa3b6a2dc08"
+   ],
+   "hasBookingContact": [
+    {}
+   ],
+   "endDate": [
+    "2027-02-07"
+   ],
+   "startDate": [
+    "2027-02-06"
+   ],
+   "type": [
+    "https://www.datatourisme.fr/ontology/core#EntertainmentAndEvent",
+    "https://www.datatourisme.fr/ontology/core#PointOfInterest",
+    "https://www.datatourisme.fr/ontology/core#SportsCompetition",
+    "https://www.datatourisme.fr/ontology/core#SportsEvent",
+    "http://schema.org/Event"
+   ],
+   "comment": [
+    "<p><span style=\"font-size: 17px; font-family: &quot;Nunito Sans&quot;, Helvetica, Arial, Verdana, sans-serif; color: rgb(37, 47, 55);\">L’UTDF 2027 vous accueill",
+    "<p><span style=\"font-size: 17px; font-family: &quot;Nunito Sans&quot;, Helvetica, Arial, Verdana, sans-serif; color: rgb(37, 47, 55);\">L’UTDF 2027 vi dà il benv",
+    "<p><span style=\"font-size: 17px; font-family: &quot;Nunito Sans&quot;, Helvetica, Arial, Verdana, sans-serif; color: rgb(37, 47, 55);\">The UTDF 2027 welcomes yo",
+    "<p><span style=\"font-size: 17px; font-family: &quot;Nunito Sans&quot;, Helvetica, Arial, Verdana, sans-serif; color: rgb(37, 47, 55);\">La UTDF 2027 te da la bie",
+    "<p><span style=\"font-size: 17px; font-family: &quot;Nunito Sans&quot;, Helvetica, Arial, Verdana, sans-serif; color: rgb(37, 47, 55);\">De UTDF 2027 heet u begin",
+    "<p><span style=\"font-size: 17px; font-family: &quot;Nunito Sans&quot;, Helvetica, Arial, Verdana, sans-serif; color: rgb(37, 47, 55);\">Der UTDF 2027 heißt Sie A"
+   ],
+   "label": [
+    "Trail des Fontaines du Montat"
+   ],
+   "identifier": [
+    "FMAMIP046V518WU0"
    ]
   }
  ]
