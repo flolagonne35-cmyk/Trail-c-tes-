@@ -213,12 +213,12 @@ Ce qui manque encore, et comment l'obtenir :
   minimales expliquées en français.
 - **iPhone et stores** : workflow EAS prêt, attend les comptes (2.1 et 2.2). Identifiant choisi :
   `fr.trailcotes.app` (à changer avant la première publication si le nom change).
-- ✅ **Couverture** : Rennes Métropole (848 côtes) et Nantes Métropole dont Couëron (1 470 côtes),
-  calculées le 21/10 (`scripts/zones.json`) ; boucles et séances vérifiées depuis Couëron.
-  Ensuite Ille-et-Vilaine puis Loire-Atlantique entières. Mesuré sur Nantes : 64 s par carré de
-  4 × 4 km (48 carrés en 51 min), soit ≈ 7 h 30 pour l'Ille-et-Vilaine (6 800 km²), en deux
-  passages de 5 h sur GitHub. Pour la France entière (≈ 34 000 carrés, ≈ 25 jours de calcul),
-  il faudra plusieurs machines en parallèle ou un petit serveur.
+- ✅ **Couverture : toute la France** (métropole, Corse et outre-mer) : 36 805 carrés de 4 × 4 km,
+  2 066 485 côtes et le réseau des boucles (20 millions de tronçons), calculés par les workflows
+  « Précalcul des côtes (France) » et « Réseau des boucles (France) » (16 machines GitHub en
+  parallèle, reprise automatique) ; rangés par département dans les releases « donnees-cotes » et
+  « donnees-reseau », l'appli ne charge que le département utile. Relancer ces workflows pour
+  mettre à jour les données (BD TOPO change chaque trimestre).
 - **Base géographique** : les côtes et le réseau dans une base (PostgreSQL + PostGIS, ou
   Supabase hébergé en Europe) ; l'appli ne télécharge que la zone utile et la garde pour le hors
   ligne.
