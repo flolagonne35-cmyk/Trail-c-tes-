@@ -33,6 +33,10 @@ import unicodedata
 from datetime import date, datetime, timezone
 from pathlib import Path
 
+# certaines fiches DATAtourisme ont des descriptions énormes (> 131 072 caractères, la limite par
+# défaut du module csv) : sans ça, tout le calendrier échouait (runs du 04/12 au 08/12)
+csv.field_size_limit(2**31 - 1)
+
 RACINE = Path(__file__).resolve().parents[1]
 # lien permanent data.gouv.fr vers la dernière version du CSV « événements » (FMA) de DATAtourisme
 URL_DATATOURISME = "https://www.data.gouv.fr/api/1/datasets/r/2c6023f2-ffce-4c1a-9728-bdc020e463b5"
@@ -253,7 +257,12 @@ def main(argv=None) -> int:
     r = telecharger(URL_DATATOURISME)
     if r is not None:
         r.encoding = "utf-8"
-        lignes = list(csv.DictReader(io.StringIO(r.text)))
+        try:
+            lignes = list(csv.DictReader(io.StringIO(r.text)))
+        except csv.Error as e:  # une fiche illisible ne doit pas bloquer tout le calendrier
+            print(f"DATAtourisme : CSV illisible ({e})", file=sys.stderr)
+            rapport["sources"]["DATAtourisme_erreur"] = str(e)[:300]
+            lignes = []
         trouvees = extraire_datatourisme(lignes, aujourdhui)
         courses += trouvees
         sport = [l for l in lignes if "SportsEvent" in (l.get("Categories_de_POI") or "")]

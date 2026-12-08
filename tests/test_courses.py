@@ -107,3 +107,15 @@ def test_prix_et_inscriptions_lus_dans_la_description():
     assert co.prix_dans("Repas des bénévoles 15 € le soir.") == []
     f = co.fiche("Trail du test", "2027-03-20", "2027-03-20", 48.1, -1.6, "Rennes", "35000", texte + " Course complète !", "", "test", "", "", "x")
     assert f["prix_eur"] == [3.0, 12.0, 18.5] and f["complet"] is True
+
+
+def test_csv_avec_une_description_geante():
+    """Une fiche de plus de 131 072 caractères ne fait plus échouer la lecture (runs du 04/12 au 08/12)."""
+    import csv
+    import io
+
+    import courses_ouvertes  # noqa: F401  (relève la limite du module csv)
+
+    texte = "Nom_du_POI,Description\nTrail,\"" + "x" * 300_000 + "\"\n"
+    lignes = list(csv.DictReader(io.StringIO(texte)))
+    assert len(lignes[0]["Description"]) == 300_000
