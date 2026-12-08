@@ -14,7 +14,8 @@
 
 export type Sexe = "femme" | "homme";
 export type Morpho = "fine" | "athletique" | "puissante";
-export type Coupe = "courts" | "attaches" | "chignon" | "longs" | "rases";
+/** « chignon » : affichée « Mi-longs » depuis les vraies coiffures (valeur gardée pour les profils enregistrés) */
+export type Coupe = "courts" | "attaches" | "chignon" | "carre" | "tresse" | "longs" | "afro" | "rases";
 export type Barbe = "aucune" | "courte" | "fournie";
 export type Haut = "tshirt" | "debardeur" | "brassiere";
 export type Bas = "short" | "cuissard" | "collant";

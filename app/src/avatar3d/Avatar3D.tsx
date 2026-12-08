@@ -7,8 +7,9 @@ import { ActivityIndicator, PanResponder, Platform, Text, View } from "react-nat
 import * as THREE from "three";
 
 import { C } from "../theme.ts";
-import { chargerCorps } from "./charger.ts";
+import { chargerCorps, chargerPieces, piecesChargees } from "./charger.ts";
 import type { Corps, DonneesCorps } from "./corps.ts";
+import { piecesDe } from "./pieces.ts";
 import type { Pose } from "./pose.ts";
 import { creerScene, type Rendu } from "./scene.ts";
 
@@ -20,7 +21,13 @@ export function Avatar3D({ corps, hauteur = 420, tourne = false, pose = "debout"
   const touche = useRef(false);
   const corpsRef = useRef(corps);
   corpsRef.current = corps;
-  useEffect(() => { rendu.current?.regler(corps); }, [corps]);
+  useEffect(() => {
+    rendu.current?.regler(corps);
+    // vrais vêtements et cheveux : chargés à la demande, puis le coureur est rhabillé
+    let actif = true;
+    chargerPieces(piecesDe(corps)).then(() => { if (actif) rendu.current?.regler(corpsRef.current); });
+    return () => { actif = false; };
+  }, [corps]);
   const poseRef = useRef(pose);
   poseRef.current = pose;
   useEffect(() => { rendu.current?.poser(pose); }, [pose]);
@@ -51,7 +58,7 @@ export function Avatar3D({ corps, hauteur = 420, tourne = false, pose = "debout"
     moteur.toneMapping = THREE.ACESFilmicToneMapping;
     moteur.toneMappingExposure = 1.25;
     moteur.outputColorSpace = THREE.SRGBColorSpace;
-    const r = creerScene(donnees, corpsRef.current, largeur / haut);
+    const r = creerScene(donnees, corpsRef.current, largeur / haut, piecesChargees);
     rendu.current = r;
     r.poser(poseRef.current);
     let actif = true;

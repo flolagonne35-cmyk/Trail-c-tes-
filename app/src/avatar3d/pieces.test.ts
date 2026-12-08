@@ -1,0 +1,68 @@
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import test from "node:test";
+
+import * as THREE from "three";
+
+import { CORPS_DEFAUT, corpsPour, lireCorps, morphoser, poidsCibles } from "./corps.ts";
+import { lirePiece, piecesDe, pixelsRGBA, placerPiece, trianglesVisibles } from "./pieces.ts";
+import { matricesOs, rotationsPose } from "./pose.ts";
+
+const lire = (f: string) => { const b = readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
+const d = lireCorps(lire("public/avatar/corps.bin"));
+const piece = (nom: string) => lirePiece(lire(`public/avatar/pieces/${nom}.bin`));
+
+test("chaque pièce portable existe et se lit", () => {
+  const fichiers = new Set(readdirSync("public/avatar/pieces").map((f) => f.replace(/\.bin$/, "")));
+  for (const coupe of ["courts", "attaches", "chignon", "carre", "tresse", "longs", "afro"] as const) {
+    for (const haut of ["tshirt", "debardeur", "brassiere"] as const) {
+      for (const bas of ["short", "cuissard", "collant"] as const) {
+        for (const nom of piecesDe({ ...CORPS_DEFAUT, coupe, haut, bas })) assert.ok(fichiers.has(nom), nom);
+      }
+    }
+  }
+  assert.ok(!piecesDe({ ...CORPS_DEFAUT, coupe: "rases" }).some((n) => n.startsWith("cheveux")));
+  for (const nom of fichiers) {
+    const p = piece(nom);
+    assert.equal(p.indices.length, p.triangles * 3);
+    assert.ok(Math.max(...p.ancres) < d.sommets, nom);
+    assert.ok(Math.max(...p.indices) < p.sommets, nom);
+    assert.equal(pixelsRGBA(p.texture).length, p.texture.cote ** 2 * 4);
+  }
+});
+
+test("le vêtement tient sur le corps, suit la morphologie et la pose", () => {
+  const t = piece("tshirt");
+  const repos = morphoser(d, poidsCibles(corpsPour("homme"), d.nomsCibles));
+  const auRepos = placerPiece(d, repos, t, null, new Float32Array(t.sommets * 3));
+  // chaque sommet reste près de ses accroches (moins de 1,5 cm : le tissu est posé sur la peau)
+  for (let i = 0; i < t.sommets; i++) {
+    const a = t.ancres[i * 3];
+    const ecart = Math.hypot(auRepos[i * 3] - repos[a * 3], auRepos[i * 3 + 1] - repos[a * 3 + 1], auRepos[i * 3 + 2] - repos[a * 3 + 2]);
+    assert.ok(ecart < 1.5, `sommet ${i} : ${ecart.toFixed(2)} dm`);
+  }
+  // matrices identité : même résultat qu'au repos
+  const id = d.os.map(() => new THREE.Matrix4());
+  const pose0 = placerPiece(d, repos, t, id, new Float32Array(t.sommets * 3));
+  for (let i = 0; i < auRepos.length; i++) assert.ok(Math.abs(pose0[i] - auRepos[i]) < 1e-3);
+  // bras le long du corps : les manches descendent, le col ne bouge presque pas
+  const m = matricesOs(d, d.pivots, rotationsPose(d, d.pivots, "debout"));
+  const pose = placerPiece(d, repos, t, m, new Float32Array(t.sommets * 3));
+  let bougeMax = 0;
+  for (let i = 0; i < t.sommets; i++) bougeMax = Math.max(bougeMax, Math.abs(pose[i * 3 + 1] - auRepos[i * 3 + 1]));
+  assert.ok(bougeMax > 0.3, "les manches suivent les bras");
+  // un coureur plus lourd : le t-shirt s'élargit avec lui
+  const lourd = morphoser(d, poidsCibles({ ...corpsPour("homme"), poidsKg: 95 }, d.nomsCibles));
+  const large = (p: Float32Array) => { let min = Infinity, max = -Infinity; for (let i = 0; i < t.sommets; i++) { min = Math.min(min, p[i * 3 + 2]); max = Math.max(max, p[i * 3 + 2]); } return max - min; };
+  assert.ok(large(placerPiece(d, lourd, t, null, new Float32Array(t.sommets * 3))) > large(auRepos) * 1.05);
+});
+
+test("la peau sous les vêtements n'est pas dessinée", () => {
+  const portes = ["tshirt", "short", "chaussures"].map(piece);
+  const visibles = trianglesVisibles(d, portes);
+  assert.ok(visibles.length < d.indices.length * 0.8);
+  assert.ok(visibles.length > d.indices.length * 0.3);
+  assert.equal(trianglesVisibles(d, []).length, d.indices.length);
+  // le cuissard (collant coupé au genou) laisse les mollets visibles
+  assert.ok(piece("cuissard").caches.length < piece("collant").caches.length);
+});

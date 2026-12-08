@@ -1,12 +1,15 @@
-// Scène three.js de l'avatar : le corps MakeHuman habillé par zones (couleurs par sommet), et les
-// accessoires construits en géométrie simple, placés sur le corps déformé : casquette, visière ou
+// Scène three.js de l'avatar : le corps MakeHuman, ses vrais vêtements, chaussures et cheveux
+// (objets MakeHuman, voir pieces.ts) ; tant qu'ils ne sont pas chargés (ou sans réseau sur le
+// téléphone), le corps est habillé par zones (couleurs par sommet). Les accessoires sont
+// construits en géométrie simple, placés sur le corps déformé : casquette, visière ou
 // bandeau, coiffures (queue de cheval, chignon, cheveux longs), lunettes, bâtons, frontale,
 // flasques du gilet, montre. Chaque accessoire est accroché à un os : il suit la pose de course.
 // Commun au web et au téléphone (le rendu passe par expo-gl dans Avatar3D.tsx).
 
 import * as THREE from "three";
 
-import { CHEVEUX, couleurZone, morphoser, pivotsMorphoses, poidsCibles, TISSUS, type Corps, type DonneesCorps } from "./corps.ts";
+import { CHEVEUX, couleurZone, melange, morphoser, PEAUX, pivotsMorphoses, poidsCibles, TISSUS, type Corps, type DonneesCorps } from "./corps.ts";
+import { estCheveux, piecesDe, pixelsRGBA, placerPiece, trianglesVisibles, type Piece } from "./pieces.ts";
 import { matricesOs, poser, rotationsPose, type Pose } from "./pose.ts";
 import { vetementsDe } from "./vetements.ts";
 
@@ -52,7 +55,7 @@ const matiere = (couleur: string, rugosite = 0.7, metal = 0) => new THREE.MeshSt
 
 /** Accessoires selon la tenue et l'équipement porté. */
 type Accroche = "tete" | "poitrine" | "mainG" | "mainD" | "avantbrasG";
-function accessoires(c: Corps, r: Reperes): [Accroche, THREE.Object3D][] {
+function accessoires(c: Corps, r: Reperes, reel: boolean): [Accroche, THREE.Object3D][] {
   const liste: [Accroche, THREE.Object3D][] = [];
   const sur = (os: Accroche) => ({ push: (...o: THREE.Object3D[]) => o.forEach((x) => liste.push([os, x])) });
   const objets = sur("tete");
@@ -79,7 +82,9 @@ function accessoires(c: Corps, r: Reperes): [Accroche, THREE.Object3D][] {
     objets.push(bande);
   }
   const couleurCheveux = CHEVEUX[c.cheveux]?.[0] ?? CHEVEUX[1][0];
-  if (c.coupe === "attaches") {
+  if (reel) {
+    // les vrais cheveux sont des pièces (pieces.ts)
+  } else if (c.coupe === "attaches") {
     const queue = new THREE.Mesh(new THREE.CapsuleGeometry(R * 0.2, R * 0.95, 6, 14), matiere(couleurCheveux, 0.6));
     queue.position.set(r.tete.x, r.tete.y - R * 0.15, r.tete.z - R * 1.05);
     queue.rotation.x = 0.35;
@@ -87,11 +92,11 @@ function accessoires(c: Corps, r: Reperes): [Accroche, THREE.Object3D][] {
     elastique.position.set(r.tete.x, r.tete.y + R * 0.38, r.tete.z - R * 0.88);
     elastique.rotation.x = Math.PI / 2 + 0.35;
     objets.push(queue, elastique);
-  } else if (c.coupe === "chignon") {
+  } else if (c.coupe === "chignon" || c.coupe === "tresse") {
     const chignon = new THREE.Mesh(new THREE.SphereGeometry(R * 0.36, 20, 14), matiere(couleurCheveux, 0.65));
     chignon.position.set(r.tete.x, r.tete.y + R * 0.45, r.tete.z - R * 1.02);
     objets.push(chignon);
-  } else if (c.coupe === "longs") {
+  } else if (c.coupe === "longs" || c.coupe === "carre" || c.coupe === "afro") {
     // cheveux longs : une nappe derrière la tête qui descend jusqu'aux épaules
     // (three.js : l'angle phi part de -x et tourne vers +z ; l'arrière de la tête est autour de phi = 1,5 π)
     const nappe = new THREE.Mesh(new THREE.SphereGeometry(R * 1.04, 28, 18, Math.PI * 0.92, Math.PI * 1.16, 0.08 * Math.PI, 0.6 * Math.PI),
@@ -169,7 +174,7 @@ export type Rendu = {
 };
 
 /** Construit la scène pour un coureur ; `regler` la met à jour quand un réglage change. */
-export function creerScene(d: DonneesCorps, c0: Corps, aspect: number): Rendu {
+export function creerScene(d: DonneesCorps, c0: Corps, aspect: number, pieces: Map<string, Piece> = new Map()): Rendu {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(26, aspect, 0.05, 20);
   scene.add(new THREE.HemisphereLight("#FFFFFF", "#5A5048", 1.1));
@@ -225,16 +230,44 @@ export function creerScene(d: DonneesCorps, c0: Corps, aspect: number): Rendu {
     }
   };
 
+  // pièces portées (vêtements, chaussures, cheveux) : géométrie recalculée à chaque réglage et pose
+  type Portee = { piece: Piece; geo: THREE.BufferGeometry; mesh: THREE.Mesh };
+  let portees: Portee[] = [];
+  const textures = new Map<string, THREE.DataTexture>();
+  const textureDe = (p: Piece) => {
+    let t = textures.get(p.nom);
+    if (!t) {
+      t = new THREE.DataTexture(pixelsRGBA(p.texture), p.texture.cote, p.texture.cote, THREE.RGBAFormat);
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.magFilter = THREE.LinearFilter;
+      t.minFilter = THREE.LinearMipmapLinearFilter;
+      t.generateMipmaps = true;
+      t.anisotropy = 4;
+      t.needsUpdate = true;
+      textures.set(p.nom, t);
+    }
+    return t;
+  };
+  const majPieces = (m: THREE.Matrix4[] | null) => {
+    for (const p of portees) {
+      placerPiece(d, repos, p.piece, m, p.geo.attributes.position.array as Float32Array);
+      p.geo.attributes.position.needsUpdate = true;
+      p.geo.computeVertexNormals();
+      p.geo.computeBoundingSphere();
+    }
+  };
+
   let hauteur = 1.7;
   const poserCorps = (pose: Pose, phase = phaseActuelle) => {
     poseActuelle = pose;
     phaseActuelle = phase;
-    if (!d.os.length) { positions.set(repos); geo.computeVertexNormals(); majHabits(); return; }
+    if (!d.os.length) { positions.set(repos); geo.computeVertexNormals(); majHabits(); majPieces(null); return; }
     const m = matricesOs(d, pivotsOs, rotationsPose(d, pivotsOs, pose, phase));
     const bas = poser(d, repos, m, positions);
     geo.attributes.position.needsUpdate = true;
     geo.computeVertexNormals();
     majHabits();
+    majPieces(m);
     for (const [nom, g] of accroches) {
       const i = d.os.findIndex((o) => o.nom === nom);
       if (i >= 0) g.matrix.copy(echelle).multiply(m[i]).multiply(echelleInv);
@@ -243,6 +276,9 @@ export function creerScene(d: DonneesCorps, c0: Corps, aspect: number): Rendu {
   };
 
   const regler = (c: Corps) => {
+    // vrais vêtements dès que toutes les pièces portées sont chargées (sinon, l'habillage par zones)
+    const portes = piecesDe(c).map((n) => pieces.get(n));
+    const reel = portes.every((p) => p !== undefined);
     const poids = poidsCibles(c, d.nomsCibles);
     morphoser(d, poids, repos);
     if (d.os.length) pivotsOs = pivotsMorphoses(d, poids);
@@ -255,7 +291,7 @@ export function creerScene(d: DonneesCorps, c0: Corps, aspect: number): Rendu {
     const epaisseurBarbe = c.barbe === "fournie" ? 0.05 : c.barbe === "courte" ? 0.015 : 0;
     const normales = geo.attributes.normal.array as Float32Array;
     for (let i = 0; i < d.sommets; i++) {
-      const e = d.zoneDe[i] === pied ? 0.11 : d.zoneDe[i] === barbe ? epaisseurBarbe : 0; // 1 cm de chaussure
+      const e = d.zoneDe[i] === pied && !reel ? 0.11 : d.zoneDe[i] === barbe ? epaisseurBarbe : 0; // 1 cm de chaussure
       if (!e) continue;
       for (let k = 0; k < 3; k++) repos[i * 3 + k] += normales[i * 3 + k] * e;
     }
@@ -263,7 +299,10 @@ export function creerScene(d: DonneesCorps, c0: Corps, aspect: number): Rendu {
     geo.computeVertexNormals();
     // couleurs par zone (semelle plus sombre : les sommets les plus bas du pied)
     const couleurs = geo.attributes.color.array as Float32Array;
-    const parZone = d.zones.map((z) => new THREE.Color(couleurZone(z, c)).convertSRGBToLinear());
+    // avec les vrais vêtements, le corps dessous est de la peau (il ne se voit qu'aux bords)
+    const habille = new Set(["torse_haut", "torse_bas", "bras_haut", "hanches", "cuisse_haut", "cuisse_bas", "mollet_haut", "mollet_bas", "pied"]);
+    const peau = PEAUX[c.peau] ?? PEAUX[1];
+    const parZone = d.zones.map((z) => new THREE.Color(reel && habille.has(z) ? peau : couleurZone(z, c)).convertSRGBToLinear());
     let sol = Infinity;
     for (let i = 1; i < positions.length; i += 3) sol = Math.min(sol, positions[i]);
     const semelle = new THREE.Color("#F2F0EB").convertSRGBToLinear();
@@ -272,7 +311,7 @@ export function creerScene(d: DonneesCorps, c0: Corps, aspect: number): Rendu {
     const bande = new THREE.Color(c.couleurChaussures === 4 ? "#E8572A" : "#F2F0EB").convertSRGBToLinear();
     for (let i = 0; i < d.sommets; i++) {
       const y = positions[i * 3 + 1];
-      const col = d.zoneDe[i] === pied && y < sol + 0.22 ? semelle
+      const col = reel ? parZone[d.zoneDe[i]] : d.zoneDe[i] === pied && y < sol + 0.22 ? semelle
         : d.zoneDe[i] === pied && Math.abs(nChaussure[i * 3]) > 0.7 && y < sol + 0.55 ? bande : parZone[d.zoneDe[i]];
       couleurs[i * 3] = col.r; couleurs[i * 3 + 1] = col.g; couleurs[i * 3 + 2] = col.b;
     }
@@ -285,7 +324,7 @@ export function creerScene(d: DonneesCorps, c0: Corps, aspect: number): Rendu {
     const torseHaut = d.zones.indexOf("torse_haut");
     let yMin = Infinity, yMax = -Infinity;
     for (let i = 0; i < d.sommets; i++) if (d.zoneDe[i] === torseHaut) { yMin = Math.min(yMin, repos[i * 3 + 1]); yMax = Math.max(yMax, repos[i * 3 + 1]); }
-    for (const v of vetementsDe(c)) {
+    for (const v of vetementsDe(c).filter((x) => !reel || x.nom === "gilet")) {
       const zonesV = new Set(v.zones.map((z) => d.zones.indexOf(z)));
       const dans = new Uint8Array(d.sommets);
       for (let i = 0; i < d.sommets; i++) {
@@ -326,11 +365,43 @@ export function creerScene(d: DonneesCorps, c0: Corps, aspect: number): Rendu {
       pivot.add(mesh);
       habits.push({ geo: g, mesh, membres: Int32Array.from(membres), epaisseur: v.epaisseur });
     }
+    // pièces portées : corps caché dessous, géométrie, matière teintée par la couleur choisie
+    for (const p of portees) { pivot.remove(p.mesh); p.geo.dispose(); (p.mesh.material as THREE.Material[]).forEach((m) => m.dispose()); }
+    portees = [];
+    geo.setIndex(new THREE.BufferAttribute(reel ? trianglesVisibles(d, portes as Piece[]) : d.indices, 1));
+    if (reel) {
+      const cheveux = CHEVEUX[c.cheveux]?.[0] ?? CHEVEUX[1][0];
+      const couleurDe = (nom: string) => nom === c.haut ? TISSUS[c.couleurHaut]?.[0] ?? TISSUS[0][0]
+        : nom === c.bas ? TISSUS[c.couleurBas]?.[0] ?? TISSUS[3][0]
+        : nom === "chaussures" ? TISSUS[c.couleurChaussures]?.[0] ?? TISSUS[1][0]
+        : nom === "cils" ? "#1A1411" : nom === "sourcils" ? melange(cheveux, "#000000", 0.25) : cheveux;
+      for (const p of portes as Piece[]) {
+        const g = new THREE.BufferGeometry();
+        g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(p.sommets * 3), 3));
+        g.setAttribute("uv", new THREE.BufferAttribute(p.uv, 2));
+        g.setIndex(new THREE.BufferAttribute(p.indices, 1));
+        const teints = (p.triangles - p.trianglesFixes) * 3;
+        g.addGroup(0, teints, 0);
+        if (p.trianglesFixes) g.addGroup(teints, p.trianglesFixes * 3, 1); // chaussettes : blanches
+        const meche = estCheveux(p.nom);
+        const matieres = [couleurDe(p.nom), "#F4F2EE"].map((couleur) => new THREE.MeshStandardMaterial({
+          map: textureDe(p), color: couleur, side: THREE.DoubleSide, metalness: 0,
+          roughness: meche ? 0.55 : p.nom === "collant" || p.nom === "cuissard" || p.nom === "brassiere" ? 0.6 : 0.85,
+          // mèches : on ne garde que les pixels assez opaques (pas de tri des transparences, rendu net)
+          alphaTest: meche ? 0.45 : 0, transparent: false,
+        }));
+        const mesh = new THREE.Mesh(g, matieres);
+        mesh.scale.setScalar(DM);
+        mesh.renderOrder = meche ? 2 : 1;
+        pivot.add(mesh);
+        portees.push({ piece: p, geo: g, mesh });
+      }
+    }
     const r = reperes(repos, d);
     for (const g of accroches.values()) {
       for (const o of [...g.children]) { g.remove(o); (o as THREE.Mesh).geometry?.dispose(); }
     }
-    for (const [os, o] of accessoires(c, r)) accroches.get(os)!.add(o);
+    for (const [os, o] of accessoires(c, r, reel)) accroches.get(os)!.add(o);
     // le coureur posé au sol, centré ; la caméra cadre tout le corps
     pivot.position.y = -r.sol;
     poserCorps(poseActuelle);

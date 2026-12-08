@@ -42,7 +42,7 @@ et la boutique, l'avatar, la météo, la boussole, les gadgets, et l'ordre de co
 | Y aller et dormir | ✅ sur chaque course du calendrier : voiture (itinéraire IGN, coût du carburant du jour, partage à plusieurs), covoiturage (BlaBlaCar pré-rempli), gare la plus proche, trains directs de la veille et du jour J avec leurs horaires (TGV, OUIGO, Intercités, TER : GTFS SNCF chaque jour) et leur prix (sauf TER), logements à 8 km (OpenStreetMap), liens Booking / Airbnb pour la veille |
 | Course connue | ✅ badge « Course connue » / « renommée internationale » d'après Wikipédia (Wikidata, CC0), mis à jour chaque jour |
 | Prix, places, dates d'inscription, toutes les courses | ✅ prix, lien d'inscription et « complet » depuis la base complète DATAtourisme (sans clé, chaque jour) ; 🔜 places restantes et calendrier exhaustif : partenariat FFA ou plateformes d'inscription |
-| Avatar 3D (taille, poids, morphologie, tenue, équipement) | ✅ corps et squelette MakeHuman CC0, three.js, foulée animée, coiffures, barbe ; reste : essai sur un vrai téléphone (toi) |
+| Avatar 3D (taille, poids, morphologie, tenue, équipement) | ✅ corps et squelette MakeHuman CC0, three.js, vrais vêtements (t-shirt, débardeur, brassière, short, cuissard, collant), chaussures, 7 coiffures en mèches, sourcils et cils (objets MakeHuman CC0, `scripts/avatar_tenues.py`), barbe ; pose fixe, on le tourne au doigt ; reste : essai sur un vrai téléphone (toi) |
 | Avis, météo | 🔜 voir `docs/refonte.md` § 11 (serveur, clés et partenaires à fournir par toi) |
 
 ### Coach (17/11) — sans clé, sans abonnement

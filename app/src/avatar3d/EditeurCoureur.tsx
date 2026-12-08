@@ -134,7 +134,7 @@ export function EditeurCoureur({ prenomInitial, corpsInitial, achats, titre, act
         <Pastilles etiquette="Peau" couleurs={PEAUX} valeur={c.peau} onChange={(peau) => maj({ peau })} />
         <Pastilles etiquette="Yeux" couleurs={YEUX} valeur={c.yeux} onChange={(yeux) => maj({ yeux })} />
         <Pastilles etiquette="Cheveux" couleurs={CHEVEUX} valeur={c.cheveux} onChange={(cheveux) => maj({ cheveux })} />
-        <Choix etiquette="Coiffure" options={[["courts", "Courts"], ["attaches", "Queue de cheval"], ["chignon", "Chignon"], ["longs", "Longs détachés"], ["rases", "Rasés"]] as [Coupe, string][]}
+        <Choix etiquette="Coiffure" options={[["courts", "Courts"], ["attaches", "Queue de cheval"], ["chignon", "Mi-longs"], ["carre", "Carré"], ["tresse", "Tresse"], ["longs", "Longs détachés"], ["afro", "Afro"], ["rases", "Rasés"]] as [Coupe, string][]}
                valeur={c.coupe} onChange={(coupe) => maj({ coupe })} />
         <Choix etiquette="Barbe" options={[["aucune", "Sans"], ["courte", "Courte"], ["fournie", "Fournie"]] as [Barbe, string][]}
                valeur={c.barbe ?? "aucune"} onChange={(barbe) => maj({ barbe })} />
