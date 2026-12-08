@@ -51,7 +51,7 @@ export type Tri = { cle: CleTri; croissant: boolean };
 
 /** Sol de la côte : goudronné (route, piste) ou non (terre, gravier, herbe…), d'après BD TOPO et OSM. */
 export type Sol = "goudronne" | "terre";
-export const solDe = (c: Cote): Sol => (c.revetement.startsWith("goudronné") || c.revetement === "pavé" ? "goudronne" : "terre");
+export const solDe = (c: Cote): Sol => (c.revetement.startsWith("goudronné") || c.revetement.startsWith("pav") ? "goudronne" : "terre");
 
 /** Ordres de tri des résultats. */
 export type CleTri = "distance" | "pente" | "raide" | "longueur" | "dplus";

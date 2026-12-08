@@ -4,11 +4,10 @@
 import { useState } from "react";
 import { Linking, Pressable, Text, TextInput, View } from "react-native";
 
-import { formatsLisibles, type CourseProche } from "../calcul/agenda.ts";
+import { resumeFormats, type CourseProche } from "../calcul/agenda.ts";
 import { normaliser } from "../calcul/communes.ts";
 import { kmLisibles } from "../calcul/cotes.ts";
 import { DEPARTEMENTS, REGIONS } from "../calcul/regions.ts";
-import { nombre } from "../composants/communs.tsx";
 import { C, S } from "../theme.ts";
 
 export const champ = { backgroundColor: C.blanc, borderRadius: 12, paddingHorizontal: 14, minHeight: 48, fontSize: 16, color: C.encre } as const;
@@ -41,8 +40,7 @@ export function LigneCourse({ c, numero, deja, onAjouter, onPreparer, onVoyage }
             {c.commune}{c.cp ? ` (${c.cp.slice(0, 2)})` : ""} · à {kmLisibles(c.distance_m)}{plusieurs ? ` · jusqu'au ${jour(c.fin).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}` : ""}
           </Text>
           <Text style={[S.petit, { color: C.encre }]}>
-            {c.type === "trail" ? "Trail" : "Route"}{c.distances_km.length ? ` · ${formatsLisibles(c.distances_km)}` : " · formats sur le site officiel"}
-            {c.dplus_m ? ` · ${nombre(c.dplus_m)} m D+` : ""}
+            {c.type === "trail" ? "Trail" : "Route"}{c.distances_km.length ? ` · ${resumeFormats(c)}` : c.dplus_m ? ` · ${resumeFormats(c)}` : " · formats sur le site officiel"}
           </Text>
         </View>
       </View>

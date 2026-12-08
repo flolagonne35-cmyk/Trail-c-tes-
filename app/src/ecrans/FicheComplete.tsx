@@ -4,7 +4,7 @@
 
 import { Linking, Pressable, Text, View } from "react-native";
 
-import { periodeInscription, type CourseProche } from "../calcul/agenda.ts";
+import { dplusDuFormat, periodeInscription, type CourseProche } from "../calcul/agenda.ts";
 import { kmLisibles } from "../calcul/cotes.ts";
 import type { CourseCible } from "../calcul/plan.ts";
 import type { PointDepart } from "../composants/BarreDepart.tsx";
@@ -33,7 +33,9 @@ export function EcranFicheComplete({ course: c, depart, deja, onRetour, onAjoute
   const periode = periodeInscription(c, new Date().toISOString().slice(0, 10));
   const preparer = (km: number | null) => onPreparer({
     nom: c.distances_km.length > 1 && km ? `${c.nom} (${String(km).replace(".", ",")} km)` : c.nom,
-    distance_km: km ?? c.distances_km.at(-1) ?? 10, dplus_m: c.dplus_m ?? 0, date: c.date, site: c.site || undefined,
+    // D+ du format choisi (pas celui du plus long format de la course)
+    distance_km: km ?? c.distances_km.at(-1) ?? 10, dplus_m: dplusDuFormat(c, km ?? c.distances_km.at(-1) ?? null)?.dplus ?? 0,
+    date: c.date, site: c.site || undefined,
   });
   const entete = (
     <View>
@@ -68,7 +70,10 @@ export function EcranFicheComplete({ course: c, depart, deja, onRetour, onAjoute
           <View key={km} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
             <View style={{ flex: 1 }}>
               <Text style={S.fort}>{String(km).replace(".", ",")} km</Text>
-              {c.dplus_m && km === c.distances_km.at(-1) ? <Text style={S.petit}>{nombre(c.dplus_m)} m de dénivelé positif</Text> : null}
+              {(() => {
+                const d = dplusDuFormat(c, km);
+                return d ? <Text style={S.petit}>{d.estime ? `≈ ${nombre(d.dplus)} m de dénivelé positif (estimé d'après le plus long format, à vérifier sur le site)` : `${nombre(d.dplus)} m de dénivelé positif`}</Text> : null;
+              })()}
             </View>
             <Pressable onPress={() => preparer(km)} accessibilityRole="button" accessibilityLabel={`Préparer le ${km} km`}
                        style={[S.bouton, { minHeight: 46, paddingHorizontal: 16 }]}>

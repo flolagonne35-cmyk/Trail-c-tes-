@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { coursesAVenir, FILTRES_AGENDA, formatsLisibles, type CourseAVenir } from "./agenda.ts";
+import { coursesAVenir, dplusDuFormat, FILTRES_AGENDA, formatQuiCorrespond, formatsDe, formatsLisibles, resumeFormats, type CourseAVenir } from "./agenda.ts";
 
 const c = (id: string, date: string, lat: number, d: number[], type: "trail" | "route" = "trail", nom = `Course ${id}`): CourseAVenir => ({
   id, nom, date, fin: date, lat, lon: -1.68, commune: "Rennes", cp: "35000", distances_km: d, dplus_m: null, type,
@@ -71,4 +71,26 @@ test("période d'inscription (base complète DATAtourisme)", async () => {
                "Inscriptions à partir du 5 janvier, jusqu'au 10 mars");
   assert.equal(periodeInscription({ inscription_fin: "2027-03-10" }, "2026-11-24"), "Inscriptions ouvertes jusqu'au 10 mars");
   assert.equal(periodeInscription({}, "2026-11-24"), "");
+});
+
+test("distance et D+ sur le même format (retour du 08/12)", () => {
+  const base: CourseAVenir = { id: "x", nom: "Luchon Aneto Trail", date: "2027-07-10", fin: "2027-07-10", lat: 42.8, lon: 0.6, commune: "Luchon", cp: "31110",
+    distances_km: [10, 21, 85], dplus_m: 5300, type: "trail", site: "", source: "", auteur: "", maj: "" };
+  // un seul D+ dans l'annonce : celui du plus long format
+  assert.deepEqual(formatsDe(base).map((f) => f.dplus), [null, null, 5300]);
+  assert.equal(formatQuiCorrespond(base, { kmMax: 12, dplusMin: 2000 }), null); // le 10 km n'a pas 2 000 m
+  assert.equal(formatQuiCorrespond(base, { kmMin: 60, dplusMin: 2000 })?.km, 85);
+  assert.equal(formatQuiCorrespond(base, { kmMax: 12 })?.km, 10);
+  // D+ par format connu
+  const c = { ...base, dplus_formats: [[10, 400], [85, 5300]] as [number, number][] };
+  assert.equal(formatQuiCorrespond(c, { kmMax: 12, dplusMax: 500 })?.km, 10);
+  assert.equal(formatQuiCorrespond(c, { kmMin: 15, kmMax: 30, dplusMin: 100 }), null); // D+ du 21 km inconnu
+  assert.equal(resumeFormats(c), "10, 21 et 85 km · 400 m D+ sur le 10 km, 5 300 m D+ sur le 85 km");
+  // préparer le 21 km : D+ estimé au prorata du 85 km, arrondi à 50 m
+  assert.deepEqual(dplusDuFormat(c, 21), { dplus: 1300, estime: true });
+  assert.deepEqual(dplusDuFormat(c, 10), { dplus: 400, estime: false });
+  // route sans D+ annoncé : gardée avec un D+ maximum, écartée avec un minimum
+  const route = { ...base, type: "route" as const, distances_km: [10], dplus_m: null };
+  assert.ok(formatQuiCorrespond(route, { dplusMax: 200 }));
+  assert.equal(formatQuiCorrespond(route, { dplusMin: 100 }), null);
 });

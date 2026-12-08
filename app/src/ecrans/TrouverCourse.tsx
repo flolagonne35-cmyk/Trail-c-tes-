@@ -6,7 +6,7 @@ import type React from "react";
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
-import { coursesAVenir, FILTRES_AGENDA, type CourseProche } from "../calcul/agenda.ts";
+import { coursesAVenir, FILTRES_AGENDA, formatQuiCorrespond, resumeFormats, type CourseProche } from "../calcul/agenda.ts";
 import { kmLisibles } from "../calcul/cotes.ts";
 import { BarreDepart, estInconnu, type Localisation, type PointDepart } from "../composants/BarreDepart.tsx";
 import { ChampDate, ChampNombre, Raccourcis } from "../composants/Champs.tsx";
@@ -63,8 +63,7 @@ function CarteCourse({ c, ici, onOuvrir }: { c: CourseProche; ici: string; onOuv
         <Text style={S.fort} numberOfLines={2}>{c.nom}</Text>
         <Text style={S.petit} numberOfLines={1}>{c.commune} · {kmLisibles(c.distance_m)} de {ici}</Text>
         <Text style={[S.petit, { color: C.encre }]} numberOfLines={1}>
-          {c.type === "trail" ? "Trail" : "Route"}{c.distances_km.length ? ` · ${c.distances_km.map((k) => `${String(k).replace(".", ",")} km`).join(", ")}` : ""}
-          {c.dplus_m ? ` · ${nombre(c.dplus_m)} m D+` : ""}{prix ? ` · ${prix}` : ""}
+          {c.type === "trail" ? "Trail" : "Route"}{resumeFormats(c) ? ` · ${resumeFormats(c)}` : ""}{prix ? ` · ${prix}` : ""}
         </Text>
         {(c.connue || c.complet) && (
           <View style={{ flexDirection: "row", gap: 6, marginTop: 2 }}>
@@ -96,11 +95,10 @@ export function EcranTrouverCourse({ depart, localisation, onRecherche, onLocali
   const ici = depart.gps ? "toi" : depart.nom.split(",")[0];
 
   const resultats = useMemo(() => coursesAVenir(AGENDA, depart.position, {
-    ...FILTRES_AGENDA, rayonKm: rayon ?? Infinity, moisMax: 36, type, tri: "date", kmMin: km[0], kmMax: km[1],
+    ...FILTRES_AGENDA, rayonKm: rayon ?? Infinity, moisMax: 36, type, tri: "date",
   }).filter((c) => c.date >= (du || "0") && (!au || c.date <= au)
-    && (dplus[0] === undefined && dplus[1] === undefined ? true
-      : c.dplus_m === null ? !dplus[0] && c.type === "route"
-      : c.dplus_m >= (dplus[0] ?? 0) && c.dplus_m <= (dplus[1] ?? Infinity))),
+    // distance et D+ sur le même format de la course (un 10 km plat ne vaut pas pour le D+ du 85 km)
+    && formatQuiCorrespond(c, { kmMin: km[0], kmMax: km[1], dplusMin: dplus[0], dplusMax: dplus[1] }) !== null),
   [depart.position, du, au, km, dplus, type, rayon]);
   const nomRaccourci = <T,>(liste: [string, T][], v: T) => liste.find(([, x]) => JSON.stringify(x) === JSON.stringify(v))?.[0];
 

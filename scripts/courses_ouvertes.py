@@ -116,6 +116,30 @@ def denivele(texte: str) -> int | None:
     return max(valeurs) if valeurs else None
 
 
+KM_SEUL = re.compile(r"(\d{1,3}(?:[.,]\d{1,3})?)\s?(?:km|kms|kilom[eè]tres?)\b", re.I)
+
+
+def dplus_par_format(texte: str, distances_km: list[float]) -> list[list[float]]:
+    """D+ rattaché à son format quand l'annonce les écrit ensemble (« 42 km / 2 600 m D+ »,
+    « 85 km et 5300 m de dénivelé ») : la distance écrite juste avant le D+ (60 caractères au plus,
+    sans autre D+ entre les deux). Retour du 08/12 : un seul D+ (le plus grand) valait pour tous
+    les formats, et les filtres « distance + D+ » mélangeaient les formats."""
+    paires: dict[float, int] = {}
+    texte = texte or ""
+    for m in DPLUS.finditer(texte):
+        v = int(re.sub(r"[ .\u202f\u00a0]", "", m.group(1)))
+        if not 20 <= v <= 12000:
+            continue
+        avant = texte[max(0, m.start() - 60):m.start()]
+        kms = list(KM_SEUL.finditer(avant))
+        if not kms:
+            continue
+        km = round(float(kms[-1].group(1).replace(",", ".")), 1)
+        if km in distances_km and km not in paires:
+            paires[km] = v
+    return [[k, paires[k]] for k in sorted(paires)]
+
+
 def prochaine_periode(periodes: str, aujourdhui: date) -> tuple[str, str] | None:
     """« 2027-06-12<->2027-06-12|… » → la première période qui n'est pas finie."""
     for p in sorted((periodes or "").split("|")):
@@ -171,7 +195,7 @@ def fiche(nom, debut, fin, lat, lon, commune, cp, texte, site, source, auteur, m
     return {
         "id": ident, "nom": re.sub(r"\s+", " ", nom).strip(), "date": debut, "fin": fin,
         "lat": round(float(lat), 5), "lon": round(float(lon), 5), "commune": commune, "cp": cp,
-        "distances_km": d, "dplus_m": dplus,
+        "distances_km": d, "dplus_m": dplus, "dplus_formats": dplus_par_format(texte, d),
         "type": "trail" if TRAIL.search(sans_accents(nom)) or (dplus and d and dplus / max(d) > 15) else "route",
         "site": site, "source": source, "auteur": auteur, "maj": maj,
         "prix_eur": prix_dans(texte or ""), "inscription": inscription_dans(texte or ""),

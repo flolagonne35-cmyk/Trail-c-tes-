@@ -7,7 +7,7 @@ import { useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
 import {
-  coursesAVenir, departementDe, FILTRES_AGENDA, grouperCourses, nomZone, prochainsMois, RAYON_VILLE_KM,
+  coursesAVenir, departementDe, dplusDuFormat, FILTRES_AGENDA, grouperCourses, nomZone, prochainsMois, RAYON_VILLE_KM,
   type CourseAVenir, type CourseProche, type FiltresAgenda, type Zone,
 } from "../calcul/agenda.ts";
 import { departementPres, indexCommunes } from "../calcul/communes.ts";
@@ -88,7 +88,7 @@ export function EcranAgenda({ depart, localisation, onRecherche, onLocaliser, me
   const nbFiltres = Number(f.type !== "toutes") + Number(f.moisMax !== 12) + Number(resumeFormat !== "tous formats") + Number(f.tri !== "date") + Number(!!f.texte);
 
   const ajouter = (c: CourseProche) => setMesCourses([...mesCourses, {
-    id: `agenda-${c.id}`, nom: c.nom, date: c.date, lieu: c.commune, distance_km: c.distances_km.at(-1) ?? 0, dplus_m: c.dplus_m ?? 0,
+    id: `agenda-${c.id}`, nom: c.nom, date: c.date, lieu: c.commune, distance_km: c.distances_km.at(-1) ?? 0, dplus_m: dplusDuFormat(c, c.distances_km.at(-1) ?? null)?.dplus ?? 0,
     dossard_eur: 0, logement_eur: 0, lien: c.site, statut: "envisagee", objectif: "", temps: "",
   }]);
   const ligne = (c: CourseProche) => (

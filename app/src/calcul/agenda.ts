@@ -8,6 +8,8 @@ import { DEPARTEMENTS, dansRegion, departementDeCp, nomRegion, REGIONS, regionDe
 export type CourseAVenir = {
   id: string; nom: string; date: string; fin: string; lat: number; lon: number; commune: string; cp: string;
   distances_km: number[]; dplus_m: number | null; type: "trail" | "route";
+  /** D+ de chaque format quand l'annonce l'associe à sa distance : [[km, D+], …] (scripts/courses_ouvertes.py) */
+  dplus_formats?: [number, number][];
   site: string; source: string; auteur: string; maj: string;
   connue?: number; // nombre d'articles Wikipédia (Wikidata) : course connue du grand public
   prix_eur?: number[]; // montants relevés dans la description de l'organisateur
@@ -43,11 +45,70 @@ export type CourseProche = CourseAVenir & { distance_m: number };
 
 export const FILTRES_AGENDA: FiltresAgenda = { rayonKm: 50, moisMax: 6, type: "toutes", tri: "date" };
 
-/** Formats de la course dans la plage voulue (sans distance connue : gardée, faute de mieux). */
+export type Format = { km: number | null; dplus: number | null };
+
+/**
+ * Formats d'une course, chacun avec son D+ quand on le connaît. L'annonce donne souvent un seul D+
+ * pour plusieurs formats : c'est celui du plus long (le D+ relevé est le plus grand de l'annonce).
+ * Retour du 08/12 (« les filtres ne correspondent pas ») : avant, « 10 km » + « D+ ≥ 2 000 m »
+ * affichait une course dont seul le 85 km avait 2 000 m.
+ */
+export function formatsDe(c: CourseAVenir): Format[] {
+  if (!c.distances_km.length) return [{ km: null, dplus: c.dplus_m }];
+  const connus = new Map((c.dplus_formats ?? []).map(([km, d]) => [km, d]));
+  const plusLong = Math.max(...c.distances_km);
+  return c.distances_km.map((km) => ({
+    km, dplus: connus.get(km) ?? (c.distances_km.length === 1 || (km === plusLong && !connus.size) ? c.dplus_m : null),
+  }));
+}
+
+/**
+ * D+ d'un format pour préparer la course : connu, sinon estimé au prorata du format dont on connaît le
+ * D+ (même terrain, même massif), arrondi à 50 m ; null si l'annonce n'en donne aucun.
+ */
+export function dplusDuFormat(c: CourseAVenir, km: number | null): { dplus: number; estime: boolean } | null {
+  const formats = formatsDe(c);
+  const exact = formats.find((x) => x.km === km)?.dplus;
+  if (exact != null) return { dplus: exact, estime: false };
+  const ref = formats.filter((x) => x.km && x.dplus).sort((a, b) => b.km! - a.km!)[0];
+  if (!ref || !km) return null;
+  return { dplus: Math.round((ref.dplus! * km) / ref.km! / 50) * 50, estime: true };
+}
+
+/** « 10, 21 et 85 km · 5 300 m D+ sur le 85 km » (le D+ rattaché à son format quand il y en a plusieurs). */
+export function resumeFormats(c: CourseAVenir): string {
+  const f = formatsDe(c);
+  const km = c.distances_km.length ? formatsLisibles(c.distances_km) : "";
+  const avecDplus = f.filter((x) => x.dplus);
+  const fr = (v: number) => String(v).replace(".", ",");
+  const nb = (v: number) => (v >= 1000 ? `${Math.floor(v / 1000)}\u202f${String(v % 1000).padStart(3, "0")}` : String(v));
+  const dplus = !avecDplus.length ? ""
+    : c.distances_km.length <= 1 ? `${nb(avecDplus[0].dplus!)} m D+`
+    : avecDplus.map((x) => `${nb(x.dplus!)} m D+ sur le ${fr(x.km!)} km`).join(", ");
+  return [km, dplus].filter(Boolean).join(" · ");
+}
+
+export type CriteresFormat = { kmMin?: number; kmMax?: number; dplusMin?: number; dplusMax?: number };
+
+/**
+ * Le format de la course qui répond à la fois à la distance et au D+ demandés (null : aucun).
+ * D+ inconnu : accepté seulement sans D+ minimum, et pour la route (souvent plate, rarement annoncé).
+ */
+export function formatQuiCorrespond(c: CourseAVenir, f: CriteresFormat): Format | null {
+  const filtreKm = f.kmMin !== undefined || f.kmMax !== undefined;
+  const filtreDplus = f.dplusMin !== undefined || f.dplusMax !== undefined;
+  for (const x of formatsDe(c)) {
+    if (filtreKm && (x.km === null || x.km < (f.kmMin ?? 0) || x.km > (f.kmMax ?? Infinity))) continue;
+    if (filtreDplus && (x.dplus === null ? !!f.dplusMin || c.type !== "route"
+                                          : x.dplus < (f.dplusMin ?? 0) || x.dplus > (f.dplusMax ?? Infinity))) continue;
+    return x;
+  }
+  return null;
+}
+
+/** Formats de la course dans la plage voulue. */
 function formatOk(c: CourseAVenir, min?: number, max?: number): boolean {
-  if (min === undefined && max === undefined) return true;
-  if (!c.distances_km.length) return false;
-  return c.distances_km.some((d) => d >= (min ?? 0) && d <= (max ?? Infinity));
+  return formatQuiCorrespond(c, { kmMin: min, kmMax: max }) !== null;
 }
 
 export function coursesAVenir(courses: CourseAVenir[], position: Position, f: FiltresAgenda, aujourdHui = new Date()): CourseProche[] {

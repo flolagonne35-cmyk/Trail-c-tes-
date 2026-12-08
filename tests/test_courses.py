@@ -119,3 +119,13 @@ def test_csv_avec_une_description_geante():
     texte = "Nom_du_POI,Description\nTrail,\"" + "x" * 300_000 + "\"\n"
     lignes = list(csv.DictReader(io.StringIO(texte)))
     assert len(lignes[0]["Description"]) == 300_000
+
+
+def test_dplus_rattache_a_son_format():
+    """Retour du 08/12 : le D+ du 85 km ne doit pas valoir pour le 10 km (filtres « distance + D+ »)."""
+    from courses_ouvertes import distances, dplus_par_format
+    t = "Trois parcours : 10 km (300 m D+), 21 km / 900 m de dénivelé et 42 km - 2 600 m D+."
+    assert dplus_par_format(t, distances(t)) == [[10.0, 300], [21.0, 900], [42.0, 2600]]
+    t = "Le grand parcours de 85 km propose 5300 m D+, le 10 km est roulant."
+    assert dplus_par_format(t, distances(t)) == [[85.0, 5300]]
+    assert dplus_par_format("Course nature de 12 km.", [12.0]) == []
