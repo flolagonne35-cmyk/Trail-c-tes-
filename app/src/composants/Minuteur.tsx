@@ -18,9 +18,9 @@ function vibrer(motif: number[]) {
 
 type Phase = { nom: "pret" } | { nom: "montee"; n: number; debut: number } | { nom: "recup"; n: number; fin: number } | { nom: "fini" };
 
-export function Minuteur({ repetitionsInitiales = 8 }: { repetitionsInitiales?: number }) {
+export function Minuteur({ repetitionsInitiales = 8, recupInitiale = 90 }: { repetitionsInitiales?: number; recupInitiale?: number }) {
   const [repetitions, setRepetitions] = useState(repetitionsInitiales);
-  const [recup, setRecup] = useState(90);
+  const [recup, setRecup] = useState(recupInitiale);
   const [phase, setPhase] = useState<Phase>({ nom: "pret" });
   const [temps, setTemps] = useState<number[]>([]);
   const [maintenant, setMaintenant] = useState(Date.now());

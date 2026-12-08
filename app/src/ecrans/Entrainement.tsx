@@ -15,7 +15,6 @@ import { C, S } from "../theme.ts";
 import { VueBoucle } from "./Boucle.tsx";
 import { HorsZone } from "./Cotes.tsx";
 import { Convertisseur } from "../composants/Convertisseur.tsx";
-import { Minuteur } from "../composants/Minuteur.tsx";
 import type { PresetSortie } from "./Plan.tsx";
 import { VueSeance } from "./Seance.tsx";
 
@@ -30,7 +29,8 @@ function MonAllure({ modele }: { modele: Modele | null }) {
         {!modele ? (
           <Text style={S.petit}>
             Ajoute des sorties GPX horodatées : l'appli mesure ton allure réelle par tranche de pente (au moins 500 m courus
-            dans une tranche) et s'en sert pour prévoir tes temps de course.
+            dans une tranche) et s'en sert partout pour prévoir tes temps (côtes, séances, boucles, plan, Jour J). En attendant,
+            elle compte 5:30/km sur le plat.
           </Text>
         ) : (
           <>
@@ -45,7 +45,9 @@ function MonAllure({ modele }: { modele: Modele | null }) {
             </View>
             <Text style={S.petit}>
               min/km. En couleur : mesuré sur tes sorties ; le reste est estimé (coût énergétique de la pente, Minetti 2002),
-              recalé sur toi. {nombre(modele.metres / 1000, 0)} km analysés.
+              recalé sur toi. {nombre(modele.metres / 1000, 0)} km analysés. Cette allure sert partout : temps des côtes, longueur et
+              durée des séances, boucles, plan, prévision du Jour J ; et chaque sortie de « Mes sorties » montre l'écart entre la
+              prévision et ton temps.
             </Text>
           </>
         )}
@@ -125,8 +127,7 @@ export function EcranEntrainement({ mode, toutes, depart, localisation, onRecher
       ) : mode === "seance" ? (
         <>
           <VueSeance key={demandeSeance?.n ?? 0} texteInitial={demandeSeance?.texte} toutes={toutes} position={position} filtres={filtres}
-                     allurePlat={allurePlat} onChoisir={onChoisir} />
-          <Minuteur key={`m${demandeSeance?.n ?? 0}`} repetitionsInitiales={Number(demandeSeance?.texte.match(/^(\d+)/)?.[1]) || 8} />
+                     allurePlat={allurePlat} modele={modele} onChoisir={onChoisir} />
         </>
       ) : mode === "boucle" ? (
         <>

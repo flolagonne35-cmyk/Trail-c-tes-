@@ -115,3 +115,32 @@ test("filtres en plages (min et max), sol, et tri des résultats", async () => {
   assert.equal(resumeFiltres({ ...f, penteMin: 6, longueurMin: 300, dplusMax: 60, sols: ["terre"] }),
                "à 5 km max · pente ≥ 6 % · longueur ≥ 300 m · D+ ≤ 60 m · non goudronné · route");
 });
+
+test("séances en temps, récupération, nature de la séance", async () => {
+  const { allureMinetti, longueurAMonAllure, natureSeance } = await import("./seances.ts");
+  assert.deepEqual(lireSeance("6 × 2 min à 8 %")?.dureeS, 120);
+  assert.equal(lireSeance("10 x 30 s")?.dureeS, 30);
+  assert.equal(lireSeance("5 x 1'30 à 6 %")?.dureeS, 90);
+  assert.equal(lireSeance("5 × 1 min 30 à 6%")?.dureeS, 90);
+  assert.equal(lireSeance("8 × 400 m à 10 % r 1'30")?.recupS, 90);
+  assert.equal(lireSeance("6 × 3 min récup 2 min")?.recupS, 120);
+  assert.equal(lireSeance("6 × 3 min récup 2 min")?.dureeS, 180);
+  assert.equal(lireSeance("8 × 400 m à 10 %")?.dureeS, undefined);
+  // 2 min à 8 % : à 5:30/km sur le plat, effort ≈ 15 % plus vite (4:40), mais 8 % coûte ≈ 1,5 fois plus (Minetti) : ≈ 280 m
+  const s = longueurAMonAllure(lireSeance("6 × 2 min à 8 %")!, allureMinetti(5.5));
+  assert.ok(s.longueurM >= 240 && s.longueurM <= 340, String(s.longueurM));
+  // un coureur plus rapide couvre plus de terrain dans le même temps
+  assert.ok(longueurAMonAllure(lireSeance("6 × 2 min à 8 %")!, allureMinetti(4.5)).longueurM > s.longueurM);
+  assert.match(natureSeance(30, "montee").nom, /courtes/);
+  assert.match(natureSeance(120, "montee").nom, /VMA/);
+  assert.match(natureSeance(400, "montee").nom, /longues/);
+  assert.match(natureSeance(60, "descente").nom, /Descentes/);
+});
+
+test("« le plus raide possible » : la plus raide du rayon, pas la plus proche", () => {
+  const filtres = { rayonM: 20000, penteMin: 0, types: ["route", "chemin", "sentier"] as Cote["type_voie"][] };
+  const douce: Cote = { ...base, id: 7, profil: { d: profilD, z: profilD.map((d) => d * 0.04) } };
+  const raide: Cote = { ...base, id: 8, lat: 48.15, geometrie: geometrie.map(([lo, la]) => [lo, la + 0.05]) };
+  const r = chercherSeance([douce, raide], { lat: 48.1, lon: -1.68 }, { repetitions: 10, longueurM: 100, pente: null }, "montee", filtres);
+  assert.equal(r[0].cote.id, 8);
+});

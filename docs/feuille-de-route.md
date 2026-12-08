@@ -234,9 +234,9 @@ Ce qui manque encore, et comment l'obtenir :
 
 ### 3.2 Étape 2 — ce qui fait revenir chaque semaine
 
-- **Prévisions à mon allure** : à partir de mes GPX, mon allure réelle par tranche de pente
-  (−20 % … +25 %), puis temps de passage et durées de séance calculés avec elle. Indiquer
-  l'écart quand une course est importée après coup.
+- ✅ **Prévisions à mon allure** : allure réelle par tranche de pente (−20 % … +25 %) apprise des GPX,
+  utilisée partout (côtes, séances, boucles, plan, Jour J) ; écart prévu / couru sur chaque sortie importée
+  (voir `docs/retours-08-12.md`).
 - ✅ **Points d'eau** : fontaines et robinets d'eau potable OpenStreetMap (toute la France, mis à
   jour chaque mois) sur la carte de la boucle, avec le km de passage, le caractère saisonnier et la
   date de dernière vérification ; ajoutés au GPX pour la montre ; sur la carte des côtes, ceux à

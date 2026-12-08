@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { allureLisible, alluresDeTrace, fusionner, modeleAllure, tempsPrevu } from "./allure.ts";
+import { allureLisible, alluresDeTrace, ecartLisible, ecartPrevision, fusionner, modeleAllure, tempsPrevu } from "./allure.ts";
 import { projection } from "./geo.ts";
 import type { Parcours } from "./profil.ts";
 
@@ -46,4 +46,17 @@ test("modèle : tranches mesurées telles quelles, les autres par Minetti recal�
   const parcours = { distance_km: 3, profil: { d_km: [0, 2, 3], z_m: [0, 0, 100] } } as unknown as Parcours;
   assert.ok(Math.abs(tempsPrevu(parcours, m) * 60 - 18) < 0.5, String(tempsPrevu(parcours, m) * 60));
   assert.equal(modeleAllure({}), null);
+});
+
+test("écart entre la prévision et le temps couru, sur une sortie importée après coup", () => {
+  // entraînement : 5:00/km sur le plat, 7:00/km à +10 %
+  const modele = modeleAllure({ "0": [10000, 3000], "10": [2000, 840] })!;
+  // la course : 8 km plats en 38 min (4:45/km) et 1 km à +10 % en 6:30
+  const e = ecartPrevision({ "0": [8000, 2280], "10": [1000, 390] }, modele)!;
+  assert.equal(Math.round(e.prevuS), 8 * 300 + 420);
+  assert.equal(e.reelS, 2670);
+  assert.ok(e.ecartPct < -5 && e.ecartPct > -6); // ≈ 5,3 % plus vite
+  assert.equal(ecartLisible(e.ecartPct), "5 % plus vite que prévu");
+  assert.equal(ecartLisible(2), "pile dans la prévision (± 3 %)");
+  assert.equal(ecartPrevision({ "0": [500, 150] }, modele), null);
 });

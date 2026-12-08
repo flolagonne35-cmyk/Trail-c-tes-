@@ -7,6 +7,8 @@ import { Avatar3D } from "../avatar3d/Avatar3D.tsx";
 import { Monogramme } from "../composants/Monogramme.tsx";
 import { corpsPour } from "../avatar3d/corps.ts";
 import type { Cote } from "../calcul/cotes.ts";
+import { ecartLisible, ecartPrevision, fusionner, modeleAllure } from "../calcul/allure.ts";
+import { dureeLisible } from "../calcul/trajets.ts";
 import { activiteDepuisGpx, activiteDepuisPhoto, BAREME, pointsDe, score, type Activite } from "../calcul/points.ts";
 import { palier, PALIERS } from "../calcul/monde.ts";
 import { choisirImage, lireCapture } from "../capture.ts";
@@ -89,6 +91,17 @@ export function EcranProfil({ profil, setProfil, cotes, onPersonnaliser, onDonne
   const [periode, setPeriode] = useState<"semaine" | "mois" | "annee">("mois");
   const [decalage, setDecalage] = useState(0);
   const recap = useMemo(() => recapitulatif(profil.activites, periode, decalage), [profil.activites, periode, decalage]);
+  // pour chaque sortie GPX : ce que l'appli aurait prévu avec ton allure apprise des autres sorties
+  const ecarts = useMemo(() => {
+    const res = new Map<string, ReturnType<typeof ecartPrevision>>();
+    const validees = profil.activites.filter((a) => a.statut === "validee" && a.allures);
+    for (const a of recap.sorties) {
+      if (!a.allures) continue;
+      const m = modeleAllure(fusionner(validees.filter((x) => x.id !== a.id).map((x) => x.allures)));
+      if (m) res.set(a.id, ecartPrevision(a.allures, m));
+    }
+    return res;
+  }, [profil.activites, recap.sorties]);
 
   return (
     <ScrollView style={S.ecran} contentContainerStyle={S.contenu} keyboardShouldPersistTaps="handled">
@@ -189,6 +202,14 @@ export function EcranProfil({ profil, setProfil, cotes, onPersonnaliser, onDonne
                   <Text style={S.petit}>{a.source === "gpx" ? "GPX" : "Capture d'écran"}
                     {a.repetitions.map((r) => ` · ${r.n} × ${r.nom || `côte de ${Math.round(r.longueur_m)} m`}`).join("")}
                     {a.motif ? ` · ${a.motif}` : ""}</Text>
+                  {(() => {
+                    const e = ecarts.get(a.id);
+                    return e ? (
+                      <Text style={[S.petit, { color: C.encre }]}>
+                        Prévu {dureeLisible(e.prevuS / 60)} à ton allure, couru en {dureeLisible(e.reelS / 60)} (en mouvement) : {ecartLisible(e.ecartPct)}
+                      </Text>
+                    ) : null;
+                  })()}
                 </View>
                 <View style={{ alignItems: "flex-end", gap: 4 }}>
                   <Text style={S.fort}>{a.statut === "refusee" ? "0" : `+${nombre(pointsDe(a))}`}</Text>

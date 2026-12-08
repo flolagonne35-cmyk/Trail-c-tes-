@@ -1,17 +1,21 @@
-// Programme → Séance : on écrit la séance du coach (« 8 × 400 m à 10 % ») et l'appli propose les
-// trois endroits les plus proches qui collent, avec départ, arrivée, durée et export GPX.
+// Programme → Séance : on écrit la séance du coach (« 8 × 400 m à 10 % », « 6 × 2 min à 8 % r 1'30 »)
+// et l'appli dit ce qu'elle travaille et comment la courir, puis propose les trois endroits les plus
+// proches qui collent, avec départ, arrivée, échauffement, durée totale, export GPX et minuteur.
 
 import { useMemo, useState } from "react";
+
+import type { Modele } from "../calcul/allure.ts";
 import { Pressable, Text, TextInput, View } from "react-native";
 
 import { kmLisibles, type Cote, type CoteProche, type Filtres, type Sens } from "../calcul/cotes.ts";
 import type { Position } from "../calcul/geo.ts";
 import { ecrireGpx } from "../calcul/gpx.ts";
-import { chercherSeance, EXEMPLES_SEANCES, lireSeance, pointA, type Proposition } from "../calcul/seances.ts";
+import { allureMinetti, chercherSeance, EXEMPLES_SEANCES, lireSeance, longueurAMonAllure, natureSeance, pointA, type Proposition, type Seance } from "../calcul/seances.ts";
 import { dureeLisible } from "../calcul/trajets.ts";
 import { centreDe, zoomAjuste } from "../calcul/tuiles.ts";
 import { Carte, couleurPente } from "../composants/Carte.tsx";
 import { nombre, Puce, Segments } from "../composants/communs.tsx";
+import { Minuteur } from "../composants/Minuteur.tsx";
 import { partagerFichier } from "../fichiers.ts";
 import { C, S } from "../theme.ts";
 
@@ -27,7 +31,7 @@ function exporterSeance(p: Proposition, reps: number) {
   return partagerFichier(`seance-${p.cote.id}.gpx`, ecrireGpx(nom, tracePortion(p)));
 }
 
-function CarteProposition({ p, rang, reps, onOuvrir }: { p: Proposition; rang: number; reps: number; onOuvrir: () => void }) {
+function CarteProposition({ p, rang, reps, allurePlat, onOuvrir }: { p: Proposition; rang: number; reps: number; allurePlat: number; onOuvrir: () => void }) {
   const trace = tracePortion(p);
   const descente = p.sens === "descente";
   return (
@@ -59,8 +63,13 @@ function CarteProposition({ p, rang, reps, onOuvrir }: { p: Proposition; rang: n
         {" "}{descente ? "−" : "+"}{nombre(p.dplusM)} m par répétition · {reps} × ≈ {dureeLisible(p.minutesEffort)} d'effort
       </Text>
       <Text style={S.petit}>
-        Séance ≈ {dureeLisible(p.minutesTotal)} avec les retours en trottinant (hors échauffement) ·
-        {" "}{descente ? "D−" : "D+"} total {nombre(reps * p.dplusM)} m
+        Répétitions ≈ {dureeLisible(p.minutesTotal)} avec les récupérations · {descente ? "D−" : "D+"} total {nombre(reps * p.dplusM)} m
+      </Text>
+      <Text style={[S.petit, { color: C.encre }]}>
+        {p.distance_m <= 4000
+          ? `Échauffement : rejoins-la en footing (${kmLisibles(p.distance_m)}, ≈ ${dureeLisible(p.distance_m / 1000 * allurePlat)})${p.distance_m / 1000 * allurePlat < 15 ? " et complète jusqu'à 15 min" : ""}, puis 3 lignes droites. `
+          : "Échauffement : 15 à 20 min de footing sur place, puis 3 lignes droites. "}
+        Séance complète ≈ {dureeLisible(Math.max(15, p.distance_m <= 4000 ? p.distance_m / 1000 * allurePlat : 18) + p.minutesTotal + 10)} avec 10 min de retour au calme.
       </Text>
       <View style={{ flexDirection: "row", gap: 8 }}>
         <Pressable onPress={onOuvrir} accessibilityRole="button" style={[S.boutonClair, { flex: 1 }]}>
@@ -74,21 +83,36 @@ function CarteProposition({ p, rang, reps, onOuvrir }: { p: Proposition; rang: n
   );
 }
 
-export function VueSeance({ toutes, position, filtres, allurePlat, onChoisir, texteInitial }: {
-  toutes: Cote[]; position: Position; filtres: Filtres; allurePlat: number; onChoisir: (c: CoteProche, rang: number) => void;
+/** « 6 × 2 min à 8 % » ou « 8 × 400 m à 10 % », avec la récupération du coach. */
+function titreSeance(s: Seance, sens: "montee" | "descente"): string {
+  const corps = s.dureeS ? (s.dureeS >= 60 ? `${Math.floor(s.dureeS / 60)} min${s.dureeS % 60 ? ` ${s.dureeS % 60}` : ""}` : `${s.dureeS} s`) : `${nombre(s.longueurM)} m`;
+  const pente = s.pente !== null ? `à ${sens === "descente" ? "−" : ""}${nombre(s.pente, 1)} %` : "le plus raide possible";
+  return `${s.repetitions} × ${corps} ${pente}${s.recupS ? `, récup ${s.recupS >= 60 ? `${Math.floor(s.recupS / 60)} min${s.recupS % 60 ? ` ${s.recupS % 60}` : ""}` : `${s.recupS} s`}` : ""}`;
+}
+
+export function VueSeance({ toutes, position, filtres, allurePlat, modele, onChoisir, texteInitial }: {
+  toutes: Cote[]; position: Position; filtres: Filtres; allurePlat: number; modele?: Modele | null; onChoisir: (c: CoteProche, rang: number) => void;
   texteInitial?: string;
 }) {
   const [texte, setTexte] = useState(texteInitial ?? "8 × 400 m à 10 %");
   const [sens, setSens] = useState<Sens>("montee");
-  const seance = lireSeance(texte);
+  // ton allure selon la pente : mesurée sur tes sorties GPX, sinon estimée (Minetti) depuis l'allure du plat
+  const allure = useMemo(() => modele ? modele.secondesParMetre : allureMinetti(allurePlat), [modele, allurePlat]);
+  const allurePlatPerso = modele ? (modele.secondesParMetre(0) * 1000) / 60 : allurePlat;
+  const lue = lireSeance(texte);
+  const seance = lue && longueurAMonAllure(lue, allure);
   const propositions = useMemo(
-    () => (seance ? chercherSeance(toutes, position, seance, sens, filtres, allurePlat) : []),
-    [toutes, position, seance?.repetitions, seance?.longueurM, seance?.pente, sens, filtres, allurePlat], // eslint-disable-line react-hooks/exhaustive-deps
+    () => (seance ? chercherSeance(toutes, position, seance, sens, filtres, allurePlatPerso, 3, 1.5, allure) : []),
+    [toutes, position, seance?.repetitions, seance?.longueurM, seance?.pente, seance?.dureeS, seance?.recupS, sens, filtres, allure], // eslint-disable-line react-hooks/exhaustive-deps
   );
+  const dureeRep = seance ? (seance.dureeS ?? (propositions[0]?.minutesEffort ?? seance.longueurM * allure(seance.pente ?? 8) * 0.85 / 60) * 60) : 0;
+  const nature = seance ? natureSeance(dureeRep, sens) : null;
+  // minuteur : la récupération du coach, sinon le temps estimé pour redescendre en trottinant (au quart de minute)
+  const recupMinuteur = seance?.recupS ?? (seance ? Math.max(30, Math.round((seance.longueurM * allure(0) * 1.3) / 15) * 15) : 90);
   return (
     <View style={{ marginTop: 14, gap: 10 }}>
-      <Text style={S.petit}>Écris la séance de ton coach : nombre de répétitions, longueur et pente visée.</Text>
-      <TextInput value={texte} onChangeText={setTexte} placeholder="ex. 8 × 400 m à 10 %" accessibilityLabel="Séance"
+      <Text style={S.petit}>Écris la séance de ton coach : nombre de répétitions, longueur ou durée, pente visée, et la récup si elle est donnée.</Text>
+      <TextInput value={texte} onChangeText={setTexte} placeholder="ex. 8 × 400 m à 10 %, 6 × 2 min à 8 % r 1'30" accessibilityLabel="Séance"
                  autoCorrect={false}
                  style={{ backgroundColor: C.blanc, borderRadius: 14, paddingHorizontal: 14, minHeight: 52, fontSize: 18,
                           fontWeight: "700", color: C.encre, borderWidth: 2, borderColor: seance ? C.encre : C.montee }} />
@@ -98,22 +122,39 @@ export function VueSeance({ toutes, position, filtres, allurePlat, onChoisir, te
       <Segments options={[["montee", "En montée"], ["descente", "En descente"]]} valeur={sens} onChange={setSens} />
       {!seance ? (
         <Text style={{ color: C.monteeFonce, fontWeight: "600" }}>
-          Format attendu : « 8 × 400 m à 10 % », « 6 x 1 km à 6 % » ou « 10 × 200 m » (sans pente : la plus raide).
+          Format attendu : « 8 × 400 m à 10 % », « 6 × 2 min à 8 % », « 10 × 30 s » (sans pente : la plus raide), et si tu veux la récup : « r 1'30 ».
         </Text>
       ) : (
-        <Text style={S.fort}>
-          {seance.repetitions} × {nombre(seance.longueurM)} m {seance.pente !== null ? `à ${sens === "descente" ? "−" : ""}${nombre(seance.pente, 1)} %` : "le plus raide possible"} :
-          {" "}{propositions.length ? `${propositions.length} endroit${propositions.length > 1 ? "s" : ""}` : "aucun endroit assez long"}
-        </Text>
+        <>
+          <Text style={S.fort}>
+            {titreSeance(seance, sens)} :
+            {" "}{propositions.length ? `${propositions.length} endroit${propositions.length > 1 ? "s" : ""}` : "aucun endroit assez long"}
+          </Text>
+          {seance.dureeS && (
+            <Text style={S.petit}>
+              ≈ {nombre(seance.longueurM)} m par répétition à ton allure d'effort{modele ? " (mesurée sur tes sorties GPX)" : " (estimée : ajoute des sorties GPX pour qu'elle soit la tienne)"}.
+            </Text>
+          )}
+          {nature && (
+            <View style={[S.carte, { gap: 6, marginTop: 0 }]} accessibilityLabel={`Ce que travaille la séance : ${nature.nom}`}>
+              <Text style={S.fort}>{nature.nom}</Text>
+              <Text style={S.petit}><Text style={{ fontWeight: "700", color: C.encre }}>Pourquoi : </Text>{nature.but}</Text>
+              <Text style={S.petit}><Text style={{ fontWeight: "700", color: C.encre }}>Intensité : </Text>{nature.intensite}</Text>
+              <Text style={S.petit}><Text style={{ fontWeight: "700", color: C.encre }}>Récupération : </Text>{seance.recupS ? `celle de ton coach (${titreSeance(seance, sens).split("récup ")[1]}) : redescends en trottinant ou en marchant pendant ce temps.` : nature.recup}</Text>
+            </View>
+          )}
+        </>
       )}
-      {propositions.map((p, i) => (
-        <CarteProposition key={`${p.cote.id}-${p.debutM}`} p={p} rang={i + 1} reps={seance!.repetitions}
+      {seance && propositions.map((p, i) => (
+        <CarteProposition key={`${p.cote.id}-${p.debutM}`} p={p} rang={i + 1} reps={seance.repetitions} allurePlat={allurePlatPerso}
                           onOuvrir={() => onChoisir({ ...p.cote, distance_m: p.distance_m }, i + 1)} />
       ))}
       <Text style={S.petit}>
         On cherche dans chaque {sens === "descente" ? "descente" : "côte"} la portion de la bonne longueur dont la pente est la plus
         proche de la cible (± 1,5 point), puis la plus proche de toi. Les filtres de voie, de sol et de trafic de la recherche d'Explorer s'appliquent.
+        Repères : Barnes et al. 2013 (côtes et économie de course), Ferley et al. 2013 (répétitions en pente).
       </Text>
+      <Minuteur key={`${seance?.repetitions ?? 8}-${recupMinuteur}`} repetitionsInitiales={seance?.repetitions ?? 8} recupInitiale={recupMinuteur} />
     </View>
   );
 }

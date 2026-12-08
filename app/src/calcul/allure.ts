@@ -108,3 +108,24 @@ export function allureLisible(sParM: number): string {
   const s = Math.round(sParM * 1000);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
+
+/**
+ * Sortie importée après coup (une course, une séance) : le temps que prévoyait l'appli sur ce même
+ * terrain avec ton allure apprise des AUTRES sorties, comparé au temps couru (en mouvement, arrêts
+ * exclus). Écart positif : plus lent que prévu. null si la sortie est trop courte (< 1 km mesuré).
+ */
+export function ecartPrevision(sortie: Allures, modele: Modele): { prevuS: number; reelS: number; ecartPct: number } | null {
+  let metres = 0, prevuS = 0, reelS = 0;
+  for (const [t, [m, s]] of Object.entries(sortie)) {
+    metres += m; reelS += s;
+    prevuS += m * modele.secondesParMetre(Number(t));
+  }
+  if (metres < 1000 || prevuS <= 0) return null;
+  return { prevuS, reelS, ecartPct: ((reelS - prevuS) / prevuS) * 100 };
+}
+
+/** « 6 % plus vite que prévu », « 4 % plus lent que prévu », « pile dans la prévision (± 3 %) ». */
+export function ecartLisible(ecartPct: number): string {
+  const v = Math.round(Math.abs(ecartPct));
+  return Math.abs(ecartPct) < 3 ? "pile dans la prévision (± 3 %)" : `${v} % plus ${ecartPct < 0 ? "vite" : "lent"} que prévu`;
+}

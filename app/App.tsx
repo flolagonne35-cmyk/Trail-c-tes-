@@ -221,6 +221,9 @@ function Contenu() {
   // mon allure selon la pente, apprise de mes sorties GPX validées
   const modele = useMemo(() => (profil ? modeleAllure(fusionner(profil.activites.filter((a) => a.statut === "validee").map((a) => a.allures))) : null),
                          [profil]);
+  // allure du plat utilisée partout (temps des côtes, séances, accueil, coach) : la tienne, mesurée sur
+  // tes sorties GPX ; à défaut, 5:30/km (allure d'endurance d'un coureur loisir entraîné)
+  const allurePerso = modele ? Math.max(3, Math.min(10, (modele.secondesParMetre(0) * 1000) / 60)) : ALLURE_PLAT_MIN_KM;
 
 
   useEffect(() => { setRavitos([]); setReglagesJourJ(JOURJ_DEFAUT); }, [parcours]);
@@ -329,12 +332,12 @@ function Contenu() {
   if (!profil) return null;
 
   const commun = { toutes: COTES, depart, localisation, onLocaliser: localiser, onRecherche: () => setRecherche(true),
-                   onLieu: choisirLieu, chargement, allurePlat: ALLURE_PLAT_MIN_KM, onChoisir: ouvrirCote };
+                   onLieu: choisirLieu, chargement, allurePlat: allurePerso, onChoisir: ouvrirCote };
   // fiche d'une côte ou d'une course : posée PAR-DESSUS l'écran d'où l'on vient, qui reste en place
   // (filtres, défilement) pour y revenir tel quel
   let dessus = null;
   if (detail) {
-    dessus = <EcranDetail cote={detail.cote} rang={detail.rang} allurePlat={ALLURE_PLAT_MIN_KM} depart={depart.position}
+    dessus = <EcranDetail cote={detail.cote} rang={detail.rang} allurePlat={allurePerso} depart={depart.position}
                           nomDepart={depart.nom} retour={retour}
                           passages={mesPassages(profil.activites, detail.cote)} />;
   } else if (page === "courses" && modeCourses === "trouver" && ficheCourse) {
@@ -349,7 +352,7 @@ function Contenu() {
   }
   let ecran;
   if (page === "accueil") {
-    ecran = <EcranAccueil profil={profil} aller={aller} monPlan={monPlan} allurePlat={ALLURE_PLAT_MIN_KM} mesCourses={courses} position={depart.position}
+    ecran = <EcranAccueil profil={profil} aller={aller} monPlan={monPlan} allurePlat={allurePerso} mesCourses={courses} position={depart.position}
                           onSeance={versSeance} onSortie={versSortie} onMaCourse={versMaCourse} onPreparer={preparer} />;
   } else if (page === "cotes" && modeExplorer === "cotes") {
     ecran = <EcranCotes {...commun} filtres={filtres} setFiltres={setFiltres} mode={modeCotes} setMode={setModeCotes}
@@ -358,9 +361,9 @@ function Contenu() {
     ecran = <EcranProgramme cible={monPlan.cible} setCible={(cible) => majPlan({ cible })}
                             questionnaire={monPlan.questionnaire} setQuestionnaire={(questionnaire) => majPlan({ questionnaire })}
                             parcours={parcours} onParcours={setParcours} onTrouver={() => setModeCourses("trouver")}
-                            modele={modele} allurePlat={ALLURE_PLAT_MIN_KM} onSeance={versSeance} onSortie={versSortie} />;
+                            modele={modele} allurePlat={allurePerso} onSeance={versSeance} onSortie={versSortie} />;
   } else if (page === "courses" && modeCourses === "coach") {
-    ecran = <EcranCoach profil={profil} monPlan={monPlan} allurePlat={ALLURE_PLAT_MIN_KM} />;
+    ecran = <EcranCoach profil={profil} monPlan={monPlan} allurePlat={allurePerso} />;
   } else if (page === "cotes" || (page === "monde" && modeMonde === "progres")) {
     ecran = <EcranEntrainement {...commun} mode={page === "monde" ? "progres" : modeExplorer === "sorties" ? "boucle" : "seance"}
                                filtres={filtres} activites={profil.activites} modele={modele}
