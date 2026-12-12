@@ -1,14 +1,14 @@
 {
- "courses_datatourisme": 368,
- "url": "https://static.data.gouv.fr/resources/datatourisme-la-plateforme-nationale-des-donnees-touristiques/0c413c07-ce81-40d4-a36b-ef17db23894d/20261211-034602/datatourisme.nt.zip",
+ "courses_datatourisme": 366,
+ "url": "https://static.data.gouv.fr/resources/datatourisme-la-plateforme-nationale-des-donnees-touristiques/0c413c07-ce81-40d4-a36b-ef17db23894d/20261212-034544/datatourisme.nt.zip",
  "taille_mo": 1952,
  "statut": "ok",
- "trouvees": 368,
- "noeuds": 8148,
- "completees": 133,
- "avec_prix": 105,
+ "trouvees": 366,
+ "noeuds": 8118,
+ "completees": 132,
+ "avec_prix": 104,
  "avec_reservation": 56,
- "avec_dates_inscription": 178,
+ "avec_dates_inscription": 177,
  "predicats": [
   "acceptedPaymentMethod",
   "accessTips",
@@ -853,7 +853,7 @@
     "22"
    ],
    "sourceChecksum": [
-    "5dca20887c47a9c062fbb97a7b10630b"
+    "360957218b61c5d3407d9b3dfda29c9b"
    ],
    "hasBookingContact": [
     {}
@@ -1342,7 +1342,7 @@
     "49"
    ],
    "sourceChecksum": [
-    "9d9e614fb540ba1fdc5fbb9d0bfaec66"
+    "d12e20376f4bf6e317d7b7cc32ec81d5"
    ],
    "creationDate": [
     "2018-04-17"
