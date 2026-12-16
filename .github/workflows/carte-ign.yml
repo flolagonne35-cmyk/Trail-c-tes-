@@ -1,0 +1,43 @@
+name: Carte Plan IGN vectorielle (échantillon)
+
+# Télécharge un échantillon réel de la carte vectorielle Plan IGN autour de Rennes (style officiel,
+# pictogrammes, polices, tuiles) dans resultats/carte_ign/, pour tester le style de l'appli sans
+# accès à data.geopf.fr (voir scripts/carte_ign_echantillon.py).
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "scripts/carte_ign_echantillon.py"
+      - ".github/workflows/carte-ign.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: carte-ign
+  cancel-in-progress: false
+
+jobs:
+  echantillon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Échantillon
+        run: python scripts/carte_ign_echantillon.py --sortie resultats/carte_ign
+      - name: Résultats dans le dépôt
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add resultats/carte_ign
+          git diff --cached --quiet && exit 0
+          git commit -m "Échantillon carte Plan IGN vectorielle (run ${{ github.run_id }})"
+          for i in 1 2 3 4; do git pull --rebase -q && git push -q && exit 0; sleep $((i * 5)); done
+          exit 1
