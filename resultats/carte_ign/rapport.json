@@ -1,0 +1,29 @@
+{
+ "date": "2026-12-16 13:40",
+ "fichiers": 119,
+ "octets": 8295122,
+ "erreurs": [],
+ "style": {
+  "sources": {
+   "plan_ign": {
+    "type": "vector",
+    "tiles": [
+     "https://data.geopf.fr/tms/1.0.0/PLAN.IGN/{z}/{x}/{y}.pbf"
+    ],
+    "url": "https://data.geopf.fr/tms/1.0.0/PLAN.IGN/metadata.json",
+    "scheme": "xyz"
+   }
+  },
+  "glyphs": "https://data.geopf.fr/annexes/ressources/vectorTiles/fonts/{fontstack}/{range}.pbf",
+  "sprite": "https://data.geopf.fr/annexes/ressources/vectorTiles/styles/PLAN.IGN/sprite/PlanIgn",
+  "couches": 434
+ },
+ "polices": [
+  "Source Sans Pro",
+  "Source Sans Pro Bold",
+  "Source Sans Pro Italic",
+  "Source Sans Pro Regular",
+  "Source Sans Pro Semibold"
+ ],
+ "tuiles": 104
+}
