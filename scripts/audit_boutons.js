@@ -123,6 +123,18 @@ async function nouvellePage(nav) {
       page.on("download", (d) => effets.push(`téléchargement ${d.suggestedFilename()}`));
       page.on("filechooser", () => effets.push("sélecteur de fichier"));
       page.on("popup", () => effets.push("lien ouvert"));
+      // liens tel:, sms:, mailto: (Appeler le 112, SMS…) : pas de fenêtre, on note l'ouverture demandée
+      await page.evaluate(() => {
+        window.__liens = [];
+        const ouvrir = window.open.bind(window);
+        window.open = (u, ...r) => { window.__liens.push(String(u)); return /^(tel|sms|mailto):/.test(String(u)) ? null : ouvrir(u, ...r); };
+      }).catch(() => {});
+      // tel: (« Appeler le 112 ») passe par window.location : seul le protocole du navigateur le voit
+      const cdp = await page.context().newCDPSession(page).catch(() => null);
+      if (cdp) {
+        await cdp.send("Page.enable").catch(() => {});
+        cdp.on("Page.frameRequestedNavigation", (e) => { if (/^(tel|sms|mailto):/.test(e.url)) effets.push(`ouvre ${e.url.split(/[?&]/)[0]}`); });
+      }
       let statut = "ok";
       try {
         await el.scrollIntoViewIfNeeded({ timeout: 2000 }).catch(() => {});
@@ -143,6 +155,9 @@ async function nouvellePage(nav) {
         await attendre(page, 600);
         const apres = await page.evaluate(() => document.body.innerHTML);
         if (avant !== apres) effets.push("page modifiée");
+        for (const u of await page.evaluate(() => window.__liens || []).catch(() => [])) {
+          if (/^(tel|sms|mailto):/.test(u)) effets.push(`ouvre ${u.split(/[?&]/)[0]}`);
+        }
         if (desactive) statut = "désactivé";
         else if (dejaActif && !effets.length) statut = "déjà actif";
         else if (!effets.length) statut = "SANS EFFET";

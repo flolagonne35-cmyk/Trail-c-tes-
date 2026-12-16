@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { joursRestants, lundiDe, messageDepart, petitMot, seanceDuJour } from "./jour.ts";
+import { coordonneesLisibles, joursRestants, lundiDe, messageAide, messageDepart, petitMot, seanceDuJour } from "./jour.ts";
 import type { Seance, Semaine } from "./plan.ts";
 
 const s = (titre: string, type: Seance["type"] = "footing"): Seance => ({ type, titre, detail: "", minutes: 45 });
@@ -43,4 +43,14 @@ test("message « Je pars courir » : départ, retour prévu, alerte 30 min aprè
   assert.match(m, /^Je pars courir à 17 h 05, retour prévu vers 18 h 35\./);
   assert.match(m, /Départ : Couëron https:\/\/www\.openstreetmap\.org\/\?mlat=47\.23910&mlon=-1\.74720/);
   assert.match(m, /pas de nouvelles à 19 h 05/);
+});
+
+test("message « J'ai besoin d'aide » : lien, coordonnées en clair, précision et heure", () => {
+  assert.equal(coordonneesLisibles(48.1113, -1.68), "48,11130° N, 1,68000° O");
+  assert.equal(coordonneesLisibles(-21.1151, 55.5364), "21,11510° S, 55,53640° E");
+  const m = messageAide({ lat: 48.1113, lon: -1.68, precisionM: 7.6 }, new Date(2026, 11, 16, 18, 4));
+  assert.match(m, /^J'ai besoin d'aide pendant ma sortie\. Je suis ici à 18 h 04 \(à 8 m près\)/);
+  assert.match(m, /mlat=48\.11130&mlon=-1\.68000/);
+  assert.match(m, /48,11130° N, 1,68000° O \(48\.11130, -1\.68000\)/);
+  assert.doesNotMatch(messageAide({ lat: 48, lon: -1, precisionM: null }), /près/);
 });

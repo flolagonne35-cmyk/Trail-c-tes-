@@ -100,17 +100,16 @@ mois, puis 0,011 $ par 1 000 neurones au-delà du quota gratuit), à décider à
 | Trouver sa course, plan personnalisé | ✅ | Course : par nom (catalogue de référence), par format (« trail 30 km 1500 m ») ou GPX ; questionnaire (niveau, séances, volume, objectif, date) ; plan semaine par semaine dont chaque séance ouvre l'endroit où la faire |
 | Sortie sur mesure (« 2 h sur du plat ») | ✅ | S'entraîner → Sortie : durée ou distance, plat / vallonné / avec côtes, chemins, GPX |
 | Côtes seulement après la recherche | ✅ | Côtes : « Que cherches-tu ? » puis les résultats |
-| Points d'eau, position partagée, état des sentiers | 🔜 | voir 3.2 |
+| Points d'eau, position partagée, état des sentiers | ✅ points d'eau ; ✅ prévenir un proche, position en cas de problème (SMS, 112, 114) ; 🔜 état des sentiers | voir 3.2 et `docs/retours-16-12.md` |
 | Ponts, tunnels, autoroutes | ✅ | exclus du calcul des pentes depuis le début (BD TOPO `position_par_rapport_au_sol`, natures) |
 | Données qui partent sans le savoir | ✅ aujourd'hui | tout reste sur le téléphone ; à garder avec les comptes (voir 2.4) |
 
-### Appli web en ligne (PWA) — à faire par toi
+### Appli web en ligne (PWA)
 
-Workflow « Appli web en ligne » prêt : à chaque changement de l'appli, GitHub publie la version
-web sur Cloudflare Pages (https://trail-cotes.pages.dev), installable sur l'écran d'accueil.
-Il manque deux secrets du dépôt (Settings → Secrets and variables → Actions) :
-`CLOUDFLARE_API_TOKEN` (jeton avec la permission « Cloudflare Pages : Edit ») et
-`CLOUDFLARE_ACCOUNT_ID`. Le projet « trail-cotes » cohabite avec tes autres projets Cloudflare.
+En ligne sur https://trail-cotes.pages.dev, publiée par GitHub à chaque changement et chaque jour
+(workflow « Appli web en ligne », secrets Cloudflare en place). Installable sur l'écran d'accueil ;
+s'ouvre sans réseau, et « Garder cette zone » met côtes, boucles, points d'eau et carte de côté
+(vérifié par `scripts/audit_hors_ligne.js`, serveur coupé).
 
 ### Ce qui limite encore
 
@@ -120,6 +119,8 @@ Il manque deux secrets du dépôt (Settings → Secrets and variables → Action
   (France) », mêmes tuiles, publié par blocs de 12 km dans /reseau/). L'appli charge seulement les
   blocs à la distance utile pour la boucle demandée. Les données de Rennes et Nantes embarquées ont
   été retirées le 03/11 (appli deux fois plus légère) : il faut une connexion pour charger une zone.
+- **Hors réseau** : tout marche dans une zone gardée, sauf le profil d'altitude des boucles (service
+  d'altitude IGN en direct). Piste : tuiles d'altitude ouvertes gardées avec la zone.
 - **Pas de serveur** : pas de compte, pas de classement entre coureurs, pas de sauvegarde si on
   change de téléphone.
 - **Pas encore sur un vrai téléphone** : on teste la version web. Il faut une version installable.
@@ -241,8 +242,11 @@ Ce qui manque encore, et comment l'obtenir :
   jour chaque mois) sur la carte de la boucle, avec le km de passage, le caractère saisonnier et la
   date de dernière vérification ; ajoutés au GPX pour la montre ; sur la carte des côtes, ceux à
   moins de 300 m du pied ou du sommet (pour les répétitions).
-- **Sécurité** : partage de position en direct avec un proche, alerte si arrêt prolongé (demande
-  la localisation en arrière-plan : à justifier auprès d'Apple et Google).
+- ✅ **Sécurité sans serveur** : prévenir un proche (heure de retour), suivi en direct par WhatsApp,
+  Localiser ou la montre, position exacte en un geste par SMS en cas de problème, 112 et 114,
+  retour au départ sans réseau (voir `docs/retours-16-12.md`).
+- **Sécurité avec l'appli installée** : alerte si arrêt prolongé (demande la localisation en
+  arrière-plan : à justifier auprès d'Apple et Google).
 - **Signalements** des coureurs : boue, arbre tombé, chemin fermé, technicité réelle ; validés
   par les signalements suivants.
 - **Calendrier des courses** : sans recopier d'autres sites (interdit) ; inscription des

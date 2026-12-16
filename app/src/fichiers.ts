@@ -40,7 +40,7 @@ export async function partagerTexte(titre: string, texte: string) {
       return;
     }
     if (/Android|iPhone|iPad/i.test(nav?.userAgent ?? "")) {
-      await Linking.openURL(`sms:?&body=${encodeURIComponent(texte)}`);
+      await (Linking.openURL as (u: string, cible?: string) => Promise<void>)(`sms:?&body=${encodeURIComponent(texte)}`, "_self");
       return;
     }
     await partagerFichier(`${titre}.txt`, texte, "text/plain");

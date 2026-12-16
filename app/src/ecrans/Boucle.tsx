@@ -304,7 +304,7 @@ export function VueBoucle({ toutes, position, nomDepart, allurePlat, onChoisir, 
           <View style={[S.carte, { marginTop: 0, gap: 10 }]}>
             <Text style={S.fort}>Profil d'altitude</Text>
             {profil === undefined && <View style={{ flexDirection: "row", gap: 8 }}><ActivityIndicator color={C.encre} /><Text style={S.petit}>Altitudes IGN du tracé…</Text></View>}
-            {profil === null && <Text style={S.petit}>Profil indisponible sans connexion (les altitudes viennent de l'IGN).</Text>}
+            {profil === null && <Text style={S.petit}>Profil d'altitude indisponible sans connexion (il vient du service d'altitude de l'IGN). Le D+ affiché est estimé d'après les côtes du parcours, gardées sur le téléphone (les petites bosses n'y sont pas).</Text>}
             {profil && (
               <>
                 <ProfilParcours parcours={profil} />

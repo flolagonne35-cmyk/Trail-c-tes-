@@ -26,7 +26,7 @@ function ZoneHorsLigne({ centre, nom }: { centre: Position; nom: string }) {
     setGardees(zonesGardees());
     setMessage(annule.current ? "Arrêté : relance pour finir (ce qui est fait est gardé)."
       : r.echecs ? `${r.echecs} fichiers de données non gardés (réseau ?) : relance pour finir.`
-        : `${nom} est gardé sur ce téléphone (${tailleLisible(r.octets)}) : côtes, boucles et points d'eau marchent sans réseau`
+        : `Zone gardée sur ce téléphone autour de ${nom} (${tailleLisible(r.octets)}) : côtes, boucles et points d'eau marchent sans réseau`
           + (r.echecsCarte ? `, mais ${r.echecsCarte} morceaux de carte n'ont pas pu être gardés (relance pour réessayer).` : ", carte comprise."));
   };
   const effacer = async () => { await oublierZones(); setGardees([]); setMessage("Zones effacées du téléphone."); };

@@ -396,7 +396,7 @@ function Contenu() {
     ecran = <EcranProfil profil={profil} setProfil={changerProfil} cotes={COTES} onPersonnaliser={() => setEdition(true)}
                          onDonnees={() => aller({ page: "sources" })} />;
   } else if (page === "securite") {
-    ecran = <EcranSecurite depart={depart} onRetour={() => aller({ page: "accueil" })} />;
+    ecran = <EcranSecurite depart={depart} onRetour={pile.current.length ? retour : () => aller({ page: "accueil" })} />;
   } else {
     ecran = <EcranSources />;
   }

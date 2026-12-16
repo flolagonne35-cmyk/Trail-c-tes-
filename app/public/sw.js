@@ -9,7 +9,7 @@
 //
 // Référence : https://developer.mozilla.org/fr/docs/Web/API/Service_Worker_API (stratégies de cache)
 
-const VERSION = "v1";
+const VERSION = "v2";
 const APPLI = `appli-${VERSION}`;
 const DONNEES = "donnees";
 const CARTE = "carte";
@@ -72,6 +72,21 @@ async function tuile(req) {
     return fetch(req);
   }
 }
+
+// La page envoie la liste des fichiers de l'appli qu'elle a chargés avant que le service worker
+// ne soit actif (premier passage) : on les garde, et on retire le code des versions précédentes
+// (les noms des fichiers de /_expo/ changent à chaque mise à jour).
+self.addEventListener("message", (e) => {
+  const liste = e.data && Array.isArray(e.data.garder) ? e.data.garder : null;
+  if (!liste) return;
+  const urls = liste.filter((u) => typeof u === "string" && u.startsWith(self.location.origin + "/"));
+  e.waitUntil(caches.open(APPLI).then(async (c) => {
+    for (const k of await c.keys()) {
+      if (new URL(k.url).pathname.startsWith("/_expo/") && !urls.includes(k.url)) await c.delete(k);
+    }
+    await Promise.all(urls.map((u) => c.match(u).then((garde) => garde || c.add(u).catch(() => undefined))));
+  }));
+});
 
 self.addEventListener("fetch", (e) => {
   const req = e.request;

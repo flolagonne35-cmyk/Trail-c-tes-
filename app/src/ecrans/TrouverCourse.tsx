@@ -6,7 +6,7 @@ import type React from "react";
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
-import { coursesAVenir, FILTRES_AGENDA, formatQuiCorrespond, resumeFormats, type CourseProche } from "../calcul/agenda.ts";
+import { type CourseAVenir, coursesAVenir, FILTRES_AGENDA, formatQuiCorrespond, resumeFormats, type CourseProche } from "../calcul/agenda.ts";
 import { kmLisibles } from "../calcul/cotes.ts";
 import { BarreDepart, estInconnu, type Localisation, type PointDepart } from "../composants/BarreDepart.tsx";
 import { ChampDate, ChampNombre, Raccourcis } from "../composants/Champs.tsx";
@@ -16,7 +16,10 @@ import type { CourseInscrite } from "../calcul/calendrier.ts";
 import type { CourseCible } from "../calcul/plan.ts";
 import { MaCourseDirecte } from "../composants/SansCourse.tsx";
 import { C, S } from "../theme.ts";
-import { AGENDA } from "./Agenda.tsx";
+import agendaBrut from "../../assets/data/courses.json";
+
+// calendrier des courses (scripts/courses_ouvertes.py, mis à jour chaque jour par GitHub Actions)
+const AGENDA = (agendaBrut as { courses: CourseAVenir[] }).courses;
 
 type Choix<T extends string> = [T, string][];
 type Type = "toutes" | "trail" | "route";

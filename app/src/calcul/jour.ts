@@ -88,3 +88,21 @@ export function messageDepart(minutes: number, lieu: { nom: string; lat: number;
     + `Départ : ${lieu.gps ? "ma position" : lieu.nom} ${lien} . `
     + `Si tu n'as pas de nouvelles à ${heure(alerte)}, appelle-moi.`;
 }
+
+/** « 48,11130° N, 1,68000° O » : coordonnées à lire aux secours (degrés décimaux, 5 décimales ≈ 1 m). */
+export function coordonneesLisibles(lat: number, lon: number): string {
+  const d = (v: number) => Math.abs(v).toFixed(5).replace(".", ",");
+  return `${d(lat)}° ${lat >= 0 ? "N" : "S"}, ${d(lon)}° ${lon >= 0 ? "E" : "O"}`;
+}
+
+/**
+ * Message « J'ai besoin d'aide » : position actuelle (lien de carte et coordonnées en clair, lisibles
+ * même sans internet chez le proche), précision du GPS et heure du relevé.
+ */
+export function messageAide(ici: { lat: number; lon: number; precisionM?: number | null }, maintenant = new Date()): string {
+  const lat = ici.lat.toFixed(5); const lon = ici.lon.toFixed(5);
+  const precision = ici.precisionM != null && Number.isFinite(ici.precisionM) ? ` (à ${Math.max(1, Math.round(ici.precisionM))} m près)` : "";
+  return `J'ai besoin d'aide pendant ma sortie. Je suis ici à ${heure(maintenant)}${precision} : `
+    + `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=17/${lat}/${lon} . `
+    + `Coordonnées : ${coordonneesLisibles(ici.lat, ici.lon)} (${lat}, ${lon}). Rappelle-moi ou préviens les secours (112).`;
+}

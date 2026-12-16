@@ -5,7 +5,7 @@ import test from "node:test";
 import * as THREE from "three";
 
 import { CORPS_DEFAUT, corpsPour, lireCorps, morphoser, poidsCibles } from "./corps.ts";
-import { lirePiece, piecesDe, pixelsRGBA, placerPiece, trianglesVisibles } from "./pieces.ts";
+import { lirePiece, piecesDe, pixelsRGBA, placerPiece, plaquerSousCasquette, rayonHorizontal, trianglesVisibles } from "./pieces.ts";
 import { matricesOs, rotationsPose } from "./pose.ts";
 
 const lire = (f: string) => { const b = readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
@@ -65,4 +65,28 @@ test("la peau sous les vêtements n'est pas dessinée", () => {
   assert.equal(trianglesVisibles(d, []).length, d.indices.length);
   // le cuissard (collant coupé au genou) laisse les mollets visibles
   assert.ok(piece("cuissard").caches.length < piece("collant").caches.length);
+});
+
+test("casquette : les cheveux du dessus passent sous la calotte, ceux qui pendent restent", () => {
+  const repos = morphoser(d, poidsCibles(corpsPour("femme"), d.nomsCibles));
+  for (const nom of ["cheveux-courts", "cheveux-longs", "cheveux-attaches", "cheveux-afro"]) {
+    const p = piece(nom);
+    const pos = placerPiece(d, repos, p, null, new Float32Array(p.sommets * 3));
+    let yMax = -Infinity, yMin = Infinity, x = 0, z = 0;
+    for (let i = 0; i < pos.length; i += 3) { yMax = Math.max(yMax, pos[i + 1]); yMin = Math.min(yMin, pos[i + 1]); x += pos[i]; z += pos[i + 2]; }
+    const h = yMax - yMin, n = pos.length / 3;
+    const k = { cx: x / n, cy: yMax - 0.6 * h, cz: z / n, rayon: 0.4 * h, elargi: 1, yBord: yMax - 0.4 * h };
+    const corr = plaquerSousCasquette(pos, k);
+    const apres = placerPiece(d, repos, p, null, new Float32Array(p.sommets * 3), corr);
+    let bouges = 0, pendants = 0;
+    for (let i = 0; i < apres.length; i += 3) {
+      const dedans = Math.hypot(apres[i] - k.cx, apres[i + 1] - k.cy, apres[i + 2] - k.cz) <= k.rayon * 0.951;
+      if (pos[i + 1] > k.yBord) assert.ok(dedans, `${nom} : un cheveu traverse la calotte`);
+      else { pendants++; assert.equal(corr[i] + corr[i + 1] + corr[i + 2], 0, `${nom} : une mèche sous le bord a bougé`); }
+      if (corr[i] || corr[i + 1] || corr[i + 2]) bouges++;
+    }
+    assert.ok(bouges > 0, `${nom} : rien de plaqué`);
+    if (nom !== "cheveux-courts") assert.ok(pendants > 0.2 * n, `${nom} : plus rien ne pend sous le bord`);
+  }
+  assert.equal(rayonHorizontal(new Float32Array([1, 0, 0, 0, 0, 2, 0, 5, 9]), 0, 0, -1, 1), 2);
 });

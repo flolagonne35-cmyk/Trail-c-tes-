@@ -1,0 +1,13 @@
+# Retours du 16/12 — hors réseau, sécurité, finitions
+
+| # | Demande de Florian | Ce qui est fait |
+|---|---|---|
+| 1 | Mode hors réseau | Le bouton « Garder cette zone » existait déjà (côtes à 40 km, boucles jusqu'à 30 km, points d'eau, carte à 5 km). Testé de bout en bout par `scripts/audit_hors_ligne.js` : une seule visite, zone gardée, **serveur réellement coupé**, appli rechargée. **Défaut trouvé** : page blanche sans réseau quand on n'avait ouvert le site qu'une fois. Le service worker démarre après le premier chargement et n'avait pas gardé le code de l'appli. La page lui envoie maintenant la liste des fichiers déjà chargés (`scripts/pwa.mjs`, `public/sw.js` v2), et les anciennes versions du code sont retirées. Résultat : l'appli s'ouvre, 87 côtes autour de Rennes et 3 boucles calculées, points d'eau compris, sans réseau. Message corrigé (« Zone gardée sur ce téléphone autour de… »). Profil d'altitude des boucles : il vient du service d'altitude IGN, donc indisponible sans réseau ; le message le dit et précise que le D+ est estimé d'après les côtes gardées. |
+| 2 | Sécurité | La page « Partir l'esprit tranquille » existait (prévenir un proche, suivi en direct, retour au départ, heure de la nuit). **Ajout « En cas de problème »** : envoyer sa position exacte en un geste par SMS (il passe avec une barre de réseau, là où internet ne passe plus ; le GPS marche sans réseau), avec lien de carte, coordonnées en clair, précision et heure ; les coordonnées s'affichent en grand pour les lire aux secours ; « Appeler le 112 » et « SMS au 114 » (pour qui ne peut pas parler ou entendre ; sources : justice.fr, service-public.fr). Sur le web, `tel:` et `sms:` s'ouvrent dans la page (un nouvel onglet peut rester vide dans l'appli installée). Le bouton « ← Retour » de la page Sécurité revient à l'écran d'où l'on vient (avant : toujours l'accueil). |
+| 3 | Finitions | **Casquette** : les vrais cheveux la traversaient. Les cheveux au-dessus du bord sont maintenant plaqués sous la calotte ; ce qui pend dessous reste (cheveux longs, queue de cheval, tresse) ; la calotte s'élargit un peu pour une coiffure volumineuse (afro). Test avec le vrai corps (`src/avatar3d/scene.test.ts`), qui a trouvé une erreur d'unités (mètres et décimètres) pendant le développement. **Écran Agenda** jamais affiché supprimé (`Agenda.tsx`, `FicheCourse.tsx`) ; « Trouver une course » fait le même travail. |
+
+Vérifications :
+- 139 tests de l'appli et 72 tests Python passent ;
+- audit de chaque bouton sur Sécurité, Explorer (montées, parcours) et l'éditeur 3D ;
+- l'audit des boutons détecte maintenant aussi les liens d'appel et de SMS ;
+- audit hors réseau.

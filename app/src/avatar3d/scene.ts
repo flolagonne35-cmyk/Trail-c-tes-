@@ -9,19 +9,19 @@
 import * as THREE from "three";
 
 import { CHEVEUX, couleurZone, melange, morphoser, PEAUX, pivotsMorphoses, poidsCibles, TISSUS, type Corps, type DonneesCorps } from "./corps.ts";
-import { estCheveux, piecesDe, pixelsRGBA, placerPiece, trianglesVisibles, type Piece } from "./pieces.ts";
+import { BORD_CASQUETTE, type Calotte, estCheveux, piecesDe, pixelsRGBA, placerPiece, plaquerSousCasquette, rayonHorizontal, trianglesVisibles, type Piece } from "./pieces.ts";
 import { matricesOs, poser, rotationsPose, type Pose } from "./pose.ts";
 import { vetementsDe } from "./vetements.ts";
 
 const DM = 0.1; // MakeHuman travaille en décimètres ; la scène en mètres
 
-type Reperes = {
+export type Reperes = {
   tete: THREE.Vector3; rayonTete: number; hautTete: number; front: THREE.Vector3;
   yeux: THREE.Vector3; oeilG: THREE.Vector3; oeilD: THREE.Vector3; mainG: THREE.Vector3; mainD: THREE.Vector3; poignetG: THREE.Vector3; sol: number; hauteur: number;
 };
 
 /** Repères calculés sur le corps déformé, à partir des zones (centres de la tête, des mains…). */
-function reperes(pos: Float32Array, d: DonneesCorps): Reperes {
+export function reperes(pos: Float32Array, d: DonneesCorps): Reperes {
   const z = (nom: string) => d.zones.indexOf(nom);
   const acc = new Map<string, { s: THREE.Vector3; n: number; ymax: number; ymin: number; zmax: number }>();
   let sol = Infinity;
@@ -55,7 +55,25 @@ const matiere = (couleur: string, rugosite = 0.7, metal = 0) => new THREE.MeshSt
 
 /** Accessoires selon la tenue et l'équipement porté. */
 type Accroche = "tete" | "poitrine" | "mainG" | "mainD" | "avantbrasG";
-function accessoires(c: Corps, r: Reperes, reel: boolean): [Accroche, THREE.Object3D][] {
+/** Calotte élargie (30 % au plus) si les cheveux au bord sont plus larges que son bord (1,06 R × sin 0,42 π). */
+const elargissementCalotte = (R: number, rayonCheveux: number) =>
+  Math.min(1.3, Math.max(1, (rayonCheveux * 1.04) / (R * 1.06 * Math.sin(Math.PI * 0.42))));
+
+/**
+ * Calotte de la casquette (accessoires) dans le repère des pièces (décimètres) : centre r.hautTete − R,
+ * rayon 1,06 R, bord à r.hautTete − 0,74 R ; élargie si les cheveux au bord sont plus larges.
+ * Repères en mètres, pièces en décimètres (÷ DM). `rayonCheveux` en mètres.
+ */
+export function calotteSurCheveux(r: Reperes, cheveux: Float32Array): Calotte & { rayonCheveux: number } {
+  const R = r.rayonTete / DM;
+  const haut = r.hautTete / DM;
+  const k = { cx: r.tete.x / DM, cy: haut - R, cz: r.tete.z / DM - R * 0.08, rayon: R * 1.06, elargi: 1, yBord: haut - BORD_CASQUETTE * R };
+  const rayonCheveux = rayonHorizontal(cheveux, k.cx, k.cz, k.yBord - 0.15 * R, k.yBord) * DM;
+  return { ...k, elargi: elargissementCalotte(r.rayonTete, rayonCheveux), rayonCheveux };
+}
+
+/** `rayonCheveux` : largeur des vrais cheveux au bord de la casquette (0 sinon), pour que la calotte les couvre. */
+function accessoires(c: Corps, r: Reperes, reel: boolean, rayonCheveux = 0): [Accroche, THREE.Object3D][] {
   const liste: [Accroche, THREE.Object3D][] = [];
   const sur = (os: Accroche) => ({ push: (...o: THREE.Object3D[]) => o.forEach((x) => liste.push([os, x])) });
   const objets = sur("tete");
@@ -64,8 +82,11 @@ function accessoires(c: Corps, r: Reperes, reel: boolean): [Accroche, THREE.Obje
   if (c.tete === "casquette") {
     const calotte = new THREE.Mesh(new THREE.SphereGeometry(R * 1.06, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.42), matiere(tissuTete, 0.85));
     calotte.position.set(r.tete.x, r.hautTete - R * 1.0, r.tete.z - R * 0.08);
+    // bord de la calotte : rayon 1,06 R × sin(0,42 π) ; élargie (30 % au plus) si les cheveux sont plus larges
+    const elargi = elargissementCalotte(R, rayonCheveux);
+    calotte.scale.set(elargi, 1, elargi);
     const visiere = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.78, R * 0.78, R * 0.05, 32, 1, false, -Math.PI * 0.42, Math.PI * 0.84), matiere(tissuTete, 0.85));
-    visiere.position.set(r.tete.x, r.hautTete - R * 0.58, r.tete.z + R * 0.62);
+    visiere.position.set(r.tete.x, r.hautTete - R * 0.58, r.tete.z + R * (0.62 + (elargi - 1)));
     visiere.rotation.x = 0.12;
     objets.push(calotte, visiere);
   } else if (c.tete === "visiere") {
@@ -231,7 +252,7 @@ export function creerScene(d: DonneesCorps, c0: Corps, aspect: number, pieces: M
   };
 
   // pièces portées (vêtements, chaussures, cheveux) : géométrie recalculée à chaque réglage et pose
-  type Portee = { piece: Piece; geo: THREE.BufferGeometry; mesh: THREE.Mesh };
+  type Portee = { piece: Piece; geo: THREE.BufferGeometry; mesh: THREE.Mesh; corrections: Float32Array | null };
   let portees: Portee[] = [];
   const textures = new Map<string, THREE.DataTexture>();
   const textureDe = (p: Piece) => {
@@ -250,7 +271,7 @@ export function creerScene(d: DonneesCorps, c0: Corps, aspect: number, pieces: M
   };
   const majPieces = (m: THREE.Matrix4[] | null) => {
     for (const p of portees) {
-      placerPiece(d, repos, p.piece, m, p.geo.attributes.position.array as Float32Array);
+      placerPiece(d, repos, p.piece, m, p.geo.attributes.position.array as Float32Array, p.corrections);
       p.geo.attributes.position.needsUpdate = true;
       p.geo.computeVertexNormals();
       p.geo.computeBoundingSphere();
@@ -369,6 +390,8 @@ export function creerScene(d: DonneesCorps, c0: Corps, aspect: number, pieces: M
     for (const p of portees) { pivot.remove(p.mesh); p.geo.dispose(); (p.mesh.material as THREE.Material[]).forEach((m) => m.dispose()); }
     portees = [];
     geo.setIndex(new THREE.BufferAttribute(reel ? trianglesVisibles(d, portes as Piece[]) : d.indices, 1));
+    const r = reperes(repos, d);
+    let rayonCheveux = 0;
     if (reel) {
       const cheveux = CHEVEUX[c.cheveux]?.[0] ?? CHEVEUX[1][0];
       const couleurDe = (nom: string) => nom === c.haut ? TISSUS[c.couleurHaut]?.[0] ?? TISSUS[0][0]
@@ -379,6 +402,13 @@ export function creerScene(d: DonneesCorps, c0: Corps, aspect: number, pieces: M
         const g = new THREE.BufferGeometry();
         g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(p.sommets * 3), 3));
         g.setAttribute("uv", new THREE.BufferAttribute(p.uv, 2));
+        let corrections: Float32Array | null = null;
+        if (c.tete === "casquette" && p.nom.startsWith("cheveux")) {
+          const auRepos = placerPiece(d, repos, p, null, new Float32Array(p.sommets * 3));
+          const k = calotteSurCheveux(r, auRepos);
+          rayonCheveux = k.rayonCheveux;
+          corrections = plaquerSousCasquette(auRepos, k);
+        }
         g.setIndex(new THREE.BufferAttribute(p.indices, 1));
         const teints = (p.triangles - p.trianglesFixes) * 3;
         g.addGroup(0, teints, 0);
@@ -394,14 +424,13 @@ export function creerScene(d: DonneesCorps, c0: Corps, aspect: number, pieces: M
         mesh.scale.setScalar(DM);
         mesh.renderOrder = meche ? 2 : 1;
         pivot.add(mesh);
-        portees.push({ piece: p, geo: g, mesh });
+        portees.push({ piece: p, geo: g, mesh, corrections });
       }
     }
-    const r = reperes(repos, d);
     for (const g of accroches.values()) {
       for (const o of [...g.children]) { g.remove(o); (o as THREE.Mesh).geometry?.dispose(); }
     }
-    for (const [os, o] of accessoires(c, r, reel)) accroches.get(os)!.add(o);
+    for (const [os, o] of accessoires(c, r, reel, rayonCheveux)) accroches.get(os)!.add(o);
     // le coureur posé au sol, centré ; la caméra cadre tout le corps
     pivot.position.y = -r.sol;
     poserCorps(poseActuelle);

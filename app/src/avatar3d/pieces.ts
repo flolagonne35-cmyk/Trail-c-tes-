@@ -56,7 +56,8 @@ export const estCheveux = (nom: string) => nom.startsWith("cheveux") || nom === 
  * Sommets de la pièce sur le corps réglé (`repos`, au repos) puis posé (`matrices` des os, ou rien
  * au repos). Résultat en décimètres dans `sortie` (n×3).
  */
-export function placerPiece(d: DonneesCorps, repos: Float32Array, p: Piece, matrices: THREE.Matrix4[] | null, sortie: Float32Array): Float32Array {
+export function placerPiece(d: DonneesCorps, repos: Float32Array, p: Piece, matrices: THREE.Matrix4[] | null, sortie: Float32Array,
+                            corrections: Float32Array | null = null): Float32Array {
   // échelle par axe : le décalage grandit ou rétrécit avec le corps (MakeHuman, x_scale / y_scale / z_scale)
   const s = [0, 1, 2].map((k) => {
     const e = p.echelles[k];
@@ -71,6 +72,7 @@ export function placerPiece(d: DonneesCorps, repos: Float32Array, p: Piece, matr
       const a = p.ancres[i * 3 + k], w = p.poids[i * 3 + k];
       x += w * repos[a * 3]; y += w * repos[a * 3 + 1]; z += w * repos[a * 3 + 2];
     }
+    if (corrections) { x += corrections[i * 3]; y += corrections[i * 3 + 1]; z += corrections[i * 3 + 2]; }
     if (!m) { sortie[i * 3] = x; sortie[i * 3 + 1] = y; sortie[i * 3 + 2] = z; continue; }
     // os du sommet : ceux de ses accroches, pondérés
     let sx = 0, sy = 0, sz = 0;
@@ -116,4 +118,38 @@ export function pixelsRGBA(t: Piece["texture"]): Uint8Array {
     res[i * 4 + 3] = t.canaux > 1 ? t.donnees[i * t.canaux + 1] : 255;
   }
   return res;
+}
+
+// Casquette sur de vrais cheveux : sous la calotte, les cheveux sont plaqués par le tissu. Les
+// sommets au-dessus du bord sont ramenés à l'intérieur de la calotte (sinon ils la traversent) ; une
+// mèche qui part du crâne garde donc toute sa partie qui pend sous le bord (nuque, queue de cheval,
+// cheveux longs), comme en vrai.
+/** Bord de la calotte : hauteur sous le sommet du crâne, en rayons de tête (voir scene.ts). */
+export const BORD_CASQUETTE = 0.74;
+export type Calotte = { cx: number; cy: number; cz: number; rayon: number; elargi: number; yBord: number };
+/**
+ * Décalages (au repos, n×3) qui ramènent dans la calotte (ellipsoïde : `rayon`, × `elargi` à
+ * l'horizontale, 95 % pour rester sous le tissu) les sommets situés au-dessus du bord.
+ */
+export function plaquerSousCasquette(pos: Float32Array, k: Calotte): Float32Array {
+  const corr = new Float32Array(pos.length);
+  const max = 0.95 * k.rayon;
+  for (let i = 0; i < pos.length; i += 3) {
+    if (pos[i + 1] <= k.yBord) continue;
+    const dx = pos[i] - k.cx, dy = pos[i + 1] - k.cy, dz = pos[i + 2] - k.cz;
+    const l = Math.hypot(dx / k.elargi, dy, dz / k.elargi);
+    if (l <= max) continue;
+    const f = max / l - 1;
+    corr[i] = dx * f; corr[i + 1] = dy * f; corr[i + 2] = dz * f;
+  }
+  return corr;
+}
+/** Plus grande distance horizontale à l'axe (cx, cz) des sommets entre les hauteurs y0 et y1. */
+export function rayonHorizontal(pos: Float32Array, cx: number, cz: number, y0: number, y1: number): number {
+  let r = 0;
+  for (let i = 0; i < pos.length; i += 3) {
+    if (pos[i + 1] < y0 || pos[i + 1] > y1) continue;
+    r = Math.max(r, Math.hypot(pos[i] - cx, pos[i + 2] - cz));
+  }
+  return r;
 }

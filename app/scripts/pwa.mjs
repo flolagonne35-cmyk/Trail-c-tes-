@@ -8,7 +8,12 @@ const balises = '<link rel="manifest" href="/manifest.webmanifest"><link rel="ap
   + '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trail-côtes">'
   + '<meta name="theme-color" content="#1B2A22">'
   // service worker (public/sw.js) : l'appli s'ouvre et garde ses données sans réseau
-  + '<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js"));</script>';
+  // Le service worker démarre après le premier chargement : il n'a donc pas vu passer le code de
+  // l'appli. On lui donne la liste des fichiers déjà chargés pour qu'il les garde tout de suite,
+  // sinon une personne qui n'a ouvert le site qu'une fois aurait une page blanche sans réseau.
+  + '<script>if("serviceWorker" in navigator)addEventListener("load",()=>{navigator.serviceWorker.register("/sw.js");'
+  + 'navigator.serviceWorker.ready.then((r)=>r.active&&r.active.postMessage({garder:performance.getEntriesByType("resource")'
+  + '.map((e)=>e.name).filter((u)=>u.startsWith(location.origin+"/")&&!/\\/(cotes|reseau|eau)\\//.test(u))}));});</script>';
 const html = readFileSync(fichier, "utf8");
 if (!html.includes("manifest.webmanifest")) writeFileSync(fichier, html.replace("</head>", `${balises}</head>`));
 console.log("PWA : balises ajoutées à", fichier);
