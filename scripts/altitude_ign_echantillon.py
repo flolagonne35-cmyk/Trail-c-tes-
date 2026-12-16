@@ -85,15 +85,16 @@ def deg_par_px(g: dict) -> float:
 
 
 def tuile_grille(g: dict, lat: float, lon: float) -> tuple[int, int]:
-    """Colonne, ligne d'un point dans une grille en degrés (coin = lat, lon en EPSG:4326)."""
+    """Colonne, ligne d'un point dans une grille en degrés. Le coin est annoncé en lon, lat
+    (« -180 90 » dans les capacités réelles de la Géoplateforme)."""
     r = deg_par_px(g)
-    lat0, lon0 = g["coin"]
+    lon0, lat0 = g["coin"]
     return int((lon - lon0) / (r * g["largeur_px"])), int((lat0 - lat) / (r * g["hauteur_px"]))
 
 
 def point_grille(g: dict, col: float, ligne: float) -> tuple[float, float]:
     r = deg_par_px(g)
-    lat0, lon0 = g["coin"]
+    lon0, lat0 = g["coin"]
     return lat0 - ligne * r * g["hauteur_px"], lon0 + col * r * g["largeur_px"]
 
 
