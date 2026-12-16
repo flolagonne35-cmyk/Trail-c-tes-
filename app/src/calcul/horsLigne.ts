@@ -1,7 +1,8 @@
 // « Garder cette zone hors connexion » : la liste des fichiers à mettre de côté pour que côtes,
-// boucles, points d'eau et carte marchent sans réseau autour d'un départ. Les mêmes règles que les
+// boucles (et leur profil d'altitude), points d'eau et carte marchent sans réseau autour d'un départ. Les mêmes règles que les
 // chargements en ligne, pour que l'appli, hors connexion, ne demande que des fichiers gardés.
 
+import { tuilesAltitudeZone, urlTuileAltitude } from "./altitudeTuiles.ts";
 import { emprisesProches, type IndexDepartements } from "./departements.ts";
 import { casesAutour } from "./eau.ts";
 import type { Position } from "./geo.ts";
@@ -65,6 +66,8 @@ export function urlsZone(centre: Position, idxCotes: IndexDepartements | null, i
   const dLon = rayon / (111.2 * Math.cos((centre.lat * Math.PI) / 180));
   const coins = [{ lat: centre.lat - dLat, lon: centre.lon - dLon }, { lat: centre.lat + dLat, lon: centre.lon + dLon }];
   urls.push(...casesAutour(coins).map((c) => `/eau/eau_${c}.json`));
+  // altitudes IGN (RGE ALTI) de toute la zone des boucles : profil d'altitude sans réseau
+  urls.push(...tuilesAltitudeZone(centre, rayon * 1000).map(urlTuileAltitude));
   if (vectoriel) {
     urls.push(...vectoriel.ressources);
     urls.push(...tuilesZone(centre, RAYON_CARTE_M, ZOOMS_CARTE[0] - 1, ZOOM_MAX_VECTEUR).map(([z, x, y]) => TUILE_VECTEUR(z, x, y)));

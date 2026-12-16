@@ -2,7 +2,8 @@
 // Audit hors réseau de la version web (PWA), format téléphone, comme un coureur qui part en
 // campagne : une seule visite du site, « Garder cette zone » avec le réseau, puis le serveur est
 // VRAIMENT arrêté (pas seulement une simulation) et l'appli est rechargée. On vérifie qu'elle
-// s'ouvre, que les côtes de la zone s'affichent et qu'une boucle se calcule, sans erreur de page.
+// s'ouvre, que les côtes de la zone s'affichent et qu'une boucle se calcule, avec son profil
+// d'altitude (tuiles d'altitude IGN gardées), sans erreur de page.
 // Retour du 16/12 : la page restait blanche sans réseau si l'on n'avait ouvert le site qu'une fois.
 //
 //   npx expo export --platform web --output-dir <dossier> && node scripts/pwa.mjs <dossier>/index.html
@@ -13,6 +14,29 @@
 
 const { chromium } = require("playwright");
 const { spawn } = require("child_process");
+const fs = require("fs");
+const path = require("path");
+
+// Tuiles d'altitude IGN : ce conteneur ne joint pas data.geopf.fr. On sert la vraie tuile de
+// l'échantillon (resultats/altitude_ign) quand on l'a, sinon un relief synthétique (collines de
+// ±40 m) au même format x-bil 32 bits : l'audit vérifie la chaîne, les tests unitaires la précision.
+const ECHANTILLON = path.join(__dirname, "..", "resultats", "altitude_ign");
+const vraies = new Map();
+try {
+  for (const e of JSON.parse(fs.readFileSync(path.join(ECHANTILLON, "rapport.json"), "utf8").replace(/-?\b(NaN|Infinity)\b/g, "null")).essais) {
+    if (e.fichier) vraies.set(`${e.z}/${e.ligne}/${e.col}`, path.join(ECHANTILLON, "data.geopf.fr", e.fichier));
+  }
+} catch { /* pas d'échantillon : relief synthétique partout */ }
+function tuileAltitude(z, ligne, col) {
+  const f = vraies.get(`${z}/${ligne}/${col}`);
+  if (f) { const b = fs.readFileSync(f); return b.length === 262144 ? b : require("zlib").inflateSync(b); }
+  const b = Buffer.alloc(262144); const pas = 180 / 2 ** z / 256;
+  for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) {
+    const lat = 90 - (ligne * 256 + j + 0.5) * pas; const lon = -180 + (col * 256 + i + 0.5) * pas;
+    b.writeFloatLE(60 + 40 * Math.sin(lat * 400) * Math.cos(lon * 300), 4 * (j * 256 + i));
+  }
+  return b;
+}
 
 const DOSSIER = process.argv[2];
 if (!DOSSIER) { console.error("usage : node scripts/audit_hors_ligne.js <dossier de la version web>"); process.exit(2); }
@@ -26,6 +50,13 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
   const nav = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
   const ctx = await nav.newContext({ viewport: { width: 390, height: 844 }, locale: "fr-FR",
                                      geolocation: { latitude: 48.1113, longitude: -1.68 }, permissions: ["geolocation"] });
+  let tuilesAlti = 0;
+  await ctx.route(/data\.geopf\.fr\/wmts\?.*ELEVATION/, (r) => {
+    const q = new URL(r.request().url()).searchParams;
+    tuilesAlti++;
+    return r.fulfill({ body: tuileAltitude(+q.get("TILEMATRIX"), +q.get("TILEROW"), +q.get("TILECOL")),
+                       headers: { "content-type": "image/x-bil;bits=32", "access-control-allow-origin": "*" } });
+  });
   const p = await ctx.newPage();
   const erreurs = []; p.on("pageerror", (e) => erreurs.push(e.message));
   const problemes = [];
@@ -63,6 +94,12 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
     const boucle = (await texte()).match(/\d+ parcours autour de[^/]*\/ 1 \/ [^/]*/);
     console.log(`Hors réseau, boucle : ${boucle ? boucle[0] : "aucune"}`);
     if (!boucle) problemes.push("aucune boucle calculée hors réseau");
+    // profil d'altitude de la boucle, d'après les tuiles d'altitude de la zone gardée
+    console.log(`Tuiles d'altitude servies pendant « Garder » : ${tuilesAlti}`);
+    for (let i = 0; i < 20 && /Altitudes IGN du tracé/.test(await texte()); i++) await p.waitForTimeout(1000);
+    const profil = (await texte()).match(/De -?\d+ à -?\d+ m d'altitude · \+[\d  ]+ m[^)]*\)/);
+    console.log(`Hors réseau, profil : ${profil ? profil[0] : "aucun"}`);
+    if (!profil || !/zone gardée/.test(profil[0])) problemes.push("pas de profil d'altitude hors réseau (zone gardée)");
   } catch (e) {
     problemes.push(`audit interrompu : ${e.message.split("\n")[0]}`);
   } finally {

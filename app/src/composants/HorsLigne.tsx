@@ -26,7 +26,7 @@ function ZoneHorsLigne({ centre, nom }: { centre: Position; nom: string }) {
     setGardees(zonesGardees());
     setMessage(annule.current ? "Arrêté : relance pour finir (ce qui est fait est gardé)."
       : r.echecs ? `${r.echecs} fichiers de données non gardés (réseau ?) : relance pour finir.`
-        : `Zone gardée sur ce téléphone autour de ${nom} (${tailleLisible(r.octets)}) : côtes, boucles et points d'eau marchent sans réseau`
+        : `Zone gardée sur ce téléphone autour de ${nom} (${tailleLisible(r.octets)}) : côtes, boucles avec leur profil d'altitude et points d'eau marchent sans réseau`
           + (r.echecsCarte ? `, mais ${r.echecsCarte} morceaux de carte n'ont pas pu être gardés (relance pour réessayer).` : ", carte comprise."));
   };
   const effacer = async () => { await oublierZones(); setGardees([]); setMessage("Zones effacées du téléphone."); };
@@ -37,7 +37,7 @@ function ZoneHorsLigne({ centre, nom }: { centre: Position; nom: string }) {
           <Text style={S.fort}>Garder cette zone hors connexion</Text>
           <Text style={S.petit}>
             {etat ? `${Math.round((100 * etat.faites) / etat.total)} % (${etat.faites} / ${etat.total} fichiers)`
-              : message ?? `Autour de ${nom} : côtes à ${RAYON_COTES_KM} km, boucles jusqu'à ${BOUCLE_MAX_KM} km, points d'eau et carte détaillée à 5 km. Quelques dizaines de Mo, à faire en wifi.`}
+              : message ?? `Autour de ${nom} : côtes à ${RAYON_COTES_KM} km, boucles jusqu'à ${BOUCLE_MAX_KM} km avec leur profil d'altitude, points d'eau et carte détaillée à 5 km. Quelques dizaines de Mo (dont ≈ 25 Mo d'altitudes), à faire en wifi.`}
           </Text>
         </View>
         <Pressable onPress={etat ? () => { annule.current = true; } : lancer} accessibilityRole="button"

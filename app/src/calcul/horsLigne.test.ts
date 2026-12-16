@@ -21,6 +21,10 @@ test("zone gardée : côtes, réseau, points d'eau et carte autour du départ, s
   const tuiles = u.filter((x) => x.includes("data.geopf.fr"));
   assert.ok(tuiles.length > 500 && tuiles.length < 1200 && tuiles.some((x) => x.includes("TILEMATRIX=16&")));
   assert.equal(u.length, new Set(u).size);
+  // altitudes : toute la zone des boucles (rayon 16 km), zoom 12 (≈ 4,9 × 3,3 km par tuile)
+  const alti = u.filter((x) => x.includes("ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES"));
+  assert.ok(alti.length >= 60 && alti.length <= 110, String(alti.length));
+  assert.ok(alti.every((x) => x.includes("TILEMATRIX=12&")));
   assert.deepEqual(urlsZone(centre, null, null).filter((x) => x.startsWith("/cotes") || x.startsWith("/reseau")), []);
 });
 
@@ -37,7 +41,7 @@ test("carte vectorielle gardée : tuiles .pbf, style, pictogrammes, polices", ()
   const u = urlsZone(centre, null, null, { ressources: r });
   const tuiles = u.filter((x) => x.endsWith(".pbf") && x.includes("/tms/"));
   assert.ok(tuiles.length > 400 && tuiles.length < 1200 && tuiles.some((x) => x.includes("/PLAN.IGN/16/")));
-  assert.ok(!u.some((x) => x.includes("wmts")) && u.includes("/carte/maplibre/maplibre-gl.mjs"));
+  assert.ok(!u.some((x) => x.includes("wmts") && !x.includes("ELEVATION")) && u.includes("/carte/maplibre/maplibre-gl.mjs"));
 });
 
 test("tailles lisibles", () => {

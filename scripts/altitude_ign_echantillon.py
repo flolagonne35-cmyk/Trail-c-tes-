@@ -22,6 +22,7 @@ import re
 import struct
 import time
 import xml.etree.ElementTree as ET
+import zlib
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -101,8 +102,10 @@ def point_grille(g: dict, col: float, ligne: float) -> tuple[float, float]:
 def apercu_flottants(octets: bytes) -> dict:
     """Premières valeurs lues en float32 petit et grand boutiste (pour reconnaître le format)."""
     n = min(len(octets) // 4, 8)
-    return {"petit": list(struct.unpack(f"<{n}f", octets[: 4 * n])),
-            "grand": list(struct.unpack(f">{n}f", octets[: 4 * n]))}
+    def propre(v: float) -> float | None:  # NaN et infini ne sont pas du JSON valide
+        return v if math.isfinite(v) else None
+    return {"petit": [propre(v) for v in struct.unpack(f"<{n}f", octets[: 4 * n])],
+            "grand": [propre(v) for v in struct.unpack(f">{n}f", octets[: 4 * n])]}
 
 
 def main() -> None:
@@ -145,7 +148,9 @@ def main() -> None:
                 brut = t.raw.read(decode_content=False)
                 essai.update(statut=t.status_code, type=t.headers.get("content-type"),
                              encodage=t.headers.get("content-encoding"), transfere=len(brut))
-                contenu = gzip.decompress(brut) if t.headers.get("content-encoding") == "gzip" else brut
+                # le serveur réel répond en « deflate » (vu le 16/12) ; on garde la tuile décompressée
+                encodage = t.headers.get("content-encoding")
+                contenu = (gzip.decompress(brut) if encodage == "gzip" else zlib.decompress(brut) if encodage == "deflate" else brut)
                 essai["octets"] = len(contenu)
                 if t.ok:
                     garder(chemin, contenu)

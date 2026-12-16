@@ -86,7 +86,7 @@ mois, puis 0,011 $ par 1 000 neurones au-delà du quota gratuit), à décider à
 | Filtrer à la valeur près, trier | ✅ | Côtes → « Que cherches-tu ? » : curseurs min–max pour la pente moyenne, le passage le plus raide, la longueur, le D+ et la distance, raccourcis en un geste, sol (goudronné ou non) ; résultats triés par distance, pente, passage le plus raide, longueur ou D+, croissant ou décroissant, et nombre affiché (3, 5, 10 meilleures ou toutes) |
 | Enchaîner des côtes dans une boucle | ✅ Rennes et Nantes Métropole | Côtes → Boucle : distance, nombre de côtes, D+ visé, sans route, sans route passante |
 | Export GPX vers la montre | ✅ | côte, séance et boucle ; s'importe dans Garmin Connect, Coros, Suunto, Strava |
-| Sans réseau | 🟡 | côtes, boucles, recherche de ville, nutrition : oui ; carte : « Carte hors ligne » (5 km autour du départ, ≈ 45 Mo) **écrite mais pas encore essayée sur un téléphone** |
+| Sans réseau | ✅ web / 🟡 téléphone | version web : « Garder cette zone » garde côtes, boucles avec profil d'altitude, points d'eau, carte vectorielle (vérifié serveur coupé, `scripts/audit_hors_ligne.js`) ; à essayer sur un vrai téléphone en mode avion. Appli Android : carte seulement |
 | Mes temps sur une même côte | ✅ | détail d'une côte → Mes passages (chrono pied → sommet, FC, record, m/h) |
 | Sécurité (route fréquentée) | ✅ | trafic BD TOPO (importance, vitesse, voies) : badge ⚠, filtre, explication |
 | Chercher un lieu, préparer à l'avance | ✅ | 35 000 communes sans réseau, adresses IGN, lieux récents |
@@ -119,8 +119,9 @@ s'ouvre sans réseau, et « Garder cette zone » met côtes, boucles, points d'e
   (France) », mêmes tuiles, publié par blocs de 12 km dans /reseau/). L'appli charge seulement les
   blocs à la distance utile pour la boucle demandée. Les données de Rennes et Nantes embarquées ont
   été retirées le 03/11 (appli deux fois plus légère) : il faut une connexion pour charger une zone.
-- **Hors réseau** : tout marche dans une zone gardée, sauf le profil d'altitude des boucles (service
-  d'altitude IGN en direct). Piste : tuiles d'altitude ouvertes gardées avec la zone.
+- **Hors réseau** : tout marche dans une zone gardée, profil d'altitude des boucles compris (16/12 :
+  tuiles d'altitude IGN RGE ALTI gardées avec la zone, ≈ 25 Mo, D+ à moins de 2 % du service en
+  ligne ; voir `docs/retours-16-12.md`). Appli téléphone : à brancher avec le passage à l'APK.
 - **Météo et offre payante** : l'API gratuite d'Open-Meteo est réservée à un usage non commercial
   (https://open-meteo.com/en/terms). Tant que rien n'est payant, tout va bien. **Avant d'activer
   Trail-côtes+**, à faire par toi : soit l'abonnement Open-Meteo (usage commercial), soit une clé
@@ -129,7 +130,8 @@ s'ouvre sans réseau, et « Garder cette zone » met côtes, boucles, points d'e
   `app/src/calcul/meteo.ts` (`urlOpenMeteo`, `lireOpenMeteo`).
 - **Pas de serveur** : pas de compte, pas de classement entre coureurs, pas de sauvegarde si on
   change de téléphone.
-- **Pas encore sur un vrai téléphone** : on teste la version web. Il faut une version installable.
+- **Appli téléphone** : une APK de test Android se fabrique à chaque changement (workflow « Appli Android
+  à installer (APK de test) ») ; la version web reste la plus complète (carte vectorielle, zones gardées).
 - La difficulté technique d'un sentier (racines, cailloux) n'existe dans aucune donnée publique :
   elle viendra des retours des coureurs.
 
@@ -264,8 +266,8 @@ Ce qui manque encore, et comment l'obtenir :
 
 ### 3.3 Étape 3 — la France entière
 
-- Précalcul des 96 départements sur un serveur (quelques semaines de calcul, puis mises à jour
-  trimestrielles de la BD TOPO).
+- ✅ Précalcul de toute la France (côtes et réseau des boucles, terminé le 03/11). Reste : mise à
+  jour trimestrielle quand l'IGN publie une nouvelle BD TOPO.
 - Classement par région, défis du mois, lots de fin d'année.
 - Abonnement.
 

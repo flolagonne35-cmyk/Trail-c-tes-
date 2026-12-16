@@ -27,6 +27,7 @@ import { Repli } from "./RechercheCotes.tsx";
 import { BarreDepart, type Localisation, type PointDepart } from "../composants/BarreDepart.tsx";
 import { adresseDe } from "../calcul/geoservices.ts";
 import { analyserGpx } from "../calcul/parcours.ts";
+import { altitudesAvecZone } from "../altitudeHorsLigne.ts";
 import type { Parcours } from "../calcul/profil.ts";
 import { ProfilParcours } from "../composants/graphiques.tsx";
 import { exporterPdf, pageHtml, profilSvg, tableau } from "../pdf.ts";
@@ -156,13 +157,16 @@ export function VueBoucle({ toutes, position, nomDepart, allurePlat, onChoisir, 
     return () => { actif = false; };
   }, [cleBoucle]); // eslint-disable-line react-hooks/exhaustive-deps
   // profil d'altitude de la boucle affichée (altitudes IGN tous les 50 m, montées décrites)
+  // sans réseau : altitudes IGN de la zone gardée (profilZone vrai)
   const [profil, setProfil] = useState<Parcours | null | undefined>(undefined);
+  const [profilZone, setProfilZone] = useState(false);
   useEffect(() => {
     if (!b) return;
     let actif = true;
     setProfil(undefined);
-    analyserGpx(ecrireGpx("Boucle", pointsBoucle(b)), { pasIgn: 50, nom: "Boucle" })
-      .then((p) => { if (actif) setProfil(p); }).catch(() => { if (actif) setProfil(null); });
+    const { altitudes, viaZone } = altitudesAvecZone();
+    analyserGpx(ecrireGpx("Boucle", pointsBoucle(b)), { pasIgn: 50, nom: "Boucle", altitudes })
+      .then((p) => { if (actif) { setProfil(p); setProfilZone(viaZone()); } }).catch(() => { if (actif) setProfil(null); });
     return () => { actif = false; };
   }, [cleBoucle]); // eslint-disable-line react-hooks/exhaustive-deps
   const montees = profil ? profil.segments.filter((x) => x.type === "montée") : [];
@@ -304,11 +308,11 @@ export function VueBoucle({ toutes, position, nomDepart, allurePlat, onChoisir, 
           <View style={[S.carte, { marginTop: 0, gap: 10 }]}>
             <Text style={S.fort}>Profil d'altitude</Text>
             {profil === undefined && <View style={{ flexDirection: "row", gap: 8 }}><ActivityIndicator color={C.encre} /><Text style={S.petit}>Altitudes IGN du tracé…</Text></View>}
-            {profil === null && <Text style={S.petit}>Profil d'altitude indisponible sans connexion (il vient du service d'altitude de l'IGN). Le D+ affiché est estimé d'après les côtes du parcours, gardées sur le téléphone (les petites bosses n'y sont pas).</Text>}
+            {profil === null && <Text style={S.petit}>Profil d'altitude indisponible : pas de connexion, et cette zone n'est pas gardée sur le téléphone. « Garder cette zone », plus bas sur cette page, met aussi les altitudes de côté pour avoir le profil sans réseau. Le D+ affiché est estimé d'après les côtes du parcours (les petites bosses n'y sont pas).</Text>}
             {profil && (
               <>
                 <ProfilParcours parcours={profil} />
-                <Text style={S.petit}>De {profil.alt_min_m} à {profil.alt_max_m} m d'altitude · +{nombre(profil.dplus_m)} m / −{nombre(profil.dmoins_m)} m (altitudes IGN, lissées).</Text>
+                <Text style={S.petit}>De {profil.alt_min_m} à {profil.alt_max_m} m d'altitude · +{nombre(profil.dplus_m)} m / −{nombre(profil.dmoins_m)} m ({profilZone ? "altitudes IGN de la zone gardée, sans réseau ; même source qu'en ligne, à quelques mètres près" : "altitudes IGN"}, lissées).</Text>
                 {montees.length > 0 && <Text style={[S.fort, { fontSize: 15, marginTop: 4 }]}>Les montées</Text>}
                 {montees.map((m) => (
                   <Text key={m.n} style={S.petit}>

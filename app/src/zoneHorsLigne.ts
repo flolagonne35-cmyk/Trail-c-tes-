@@ -12,6 +12,7 @@ import { MODULES_MAPLIBRE, STYLE_CARTE, VECTEUR_POSSIBLE } from "./composants/Fo
 import type { IndexReseau } from "./calcul/reseau.ts";
 
 const CACHE = "zones-gardees";
+const CACHE_CARTE_VUE = "carte"; // nom du cache des tuiles vues dans public/sw.js (CARTE)
 const CLE_LISTE = "trail-cotes.zones-gardees";
 const SIMULTANES = 3; // services publics partagés : peu de requêtes à la fois
 
@@ -47,6 +48,8 @@ export async function garderZone(centre: Position, nom: string, onProgres: (fait
   const style = VECTEUR_POSSIBLE ? await lireIndex<Parameters<typeof ressourcesStyle>[0]>(STYLE_CARTE) : null;
   const urls = urlsZone(centre, idxCotes, idxReseau, style ? { ressources: ressourcesStyle(style, STYLE_CARTE, MODULES_MAPLIBRE) } : null);
   const cache = await caches.open(CACHE);
+  // le service worker garde aussi les tuiles de carte vues (cache « carte ») : pas de double copie
+  const vues = await caches.open(CACHE_CARTE_VUE);
   let faits = 0; let echecs = 0; let echecsCarte = 0; let octets = 0; let suivante = 0;
   const travailleur = async () => {
     while (suivante < urls.length && !annule()) {
@@ -58,6 +61,7 @@ export async function garderZone(centre: Position, nom: string, onProgres: (fait
           r = await fetch(url, url.startsWith("http") ? { mode: "cors" } : undefined);
           if (!r.ok) throw new Error(String(r.status));
           await cache.put(url, r.clone());
+          if (url.startsWith("http")) await vues.delete(url);
         }
         octets += (await r.blob()).size;
       } catch {

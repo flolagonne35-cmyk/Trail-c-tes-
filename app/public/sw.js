@@ -12,7 +12,7 @@
 //
 // Référence : https://developer.mozilla.org/fr/docs/Web/API/Service_Worker_API (stratégies de cache)
 
-const VERSION = "v3";
+const VERSION = "v4";
 const APPLI = `appli-${VERSION}`;
 const DONNEES = "donnees";
 const CARTE = "carte";
@@ -65,7 +65,8 @@ async function tuile(req) {
   if (garde) return garde;
   try {
     const r = await fetch(req.url, { mode: "cors" });
-    if (r.ok) {
+    // tuiles d'altitude : seulement demandées par « Garder cette zone », qui les range elle-même
+    if (r.ok && !req.url.includes("ELEVATION")) {
       const c = await caches.open(CARTE);
       await c.put(req.url, r.clone());
       limiter(CARTE, MAX_CARTE);
