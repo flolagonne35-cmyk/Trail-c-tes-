@@ -2,9 +2,10 @@
 profil d'altitude des boucles hors réseau (ce conteneur de développement n'accède pas à data.geopf.fr).
 
 1. Lit les capacités WMTS et garde les couches d'altitude (formats, jeux de tuiles, zooms).
-2. Télécharge, pour chaque format annoncé, des tuiles autour de Rennes (zooms 10 à 15).
-3. Demande au service d'altitude (RGE ALTI, déjà utilisé par l'appli) l'altitude de points pris
-   dans ces tuiles : le test hors réseau compare le décodage des tuiles à ces valeurs.
+2. Lit la grille de tuiles (WGS84G, en degrés) et télécharge les tuiles x-bil de la couche haute
+   résolution (RGE ALTI) autour de quelques points de France, zooms 11 à 14.
+3. Demande au service d'altitude (RGE ALTI, déjà utilisé par l'appli) l'altitude de 36 points pris
+   dans chaque tuile : le test hors réseau compare le décodage des tuiles à ces valeurs.
 
 Les fichiers gardent le chemin du service (data.geopf.fr/…), comme scripts/carte_ign_echantillon.py.
 
@@ -14,6 +15,7 @@ Les fichiers gardent le chemin du service (data.geopf.fr/…), comme scripts/car
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import math
 import re
@@ -32,20 +34,6 @@ RENNES = (48.1113, -1.68)
 # points variés : Rennes (plat), vallée de la Vilaine, collines du Mené, Monts d'Arrée, Alpes (Chamonix)
 POINTS = [RENNES, (47.86, -1.80), (48.30, -2.55), (48.40, -3.90), (45.92, 6.87)]
 NS = {"w": "http://www.opengis.net/wmts/1.0", "ows": "http://www.opengis.net/ows/1.1"}
-
-
-def tuile(lat: float, lon: float, z: int) -> tuple[int, int]:
-    n = 2**z
-    x = int((lon + 180) / 360 * n)
-    y = int((1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n)
-    return x, y
-
-
-def latlon(z: int, x: float, y: float) -> tuple[float, float]:
-    n = 2**z
-    lon = x / n * 360 - 180
-    lat = math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * y / n))))
-    return lat, lon
 
 
 def couches_altitude(xml: bytes) -> list[dict]:
@@ -70,6 +58,45 @@ def couches_altitude(xml: bytes) -> list[dict]:
     return sortie
 
 
+def grilles(xml: bytes, utiles: set[str]) -> dict:
+    """Définition des grilles de tuiles utiles : coin haut gauche (lat, lon), résolution, nombre de tuiles."""
+    racine = ET.fromstring(xml)
+    sortie: dict = {}
+    for tms in racine.iterfind(".//w:Contents/w:TileMatrixSet", NS):
+        ident = tms.findtext("ows:Identifier", "", NS)
+        if ident not in utiles:
+            continue
+        sortie[ident] = {"crs": tms.findtext("ows:SupportedCRS", "", NS)}
+        for tm in tms.iterfind("w:TileMatrix", NS):
+            a, b = (float(v) for v in tm.findtext("w:TopLeftCorner", "", NS).split())
+            sortie[ident][tm.findtext("ows:Identifier", "", NS)] = {
+                "echelle": float(tm.findtext("w:ScaleDenominator", "0", NS)), "coin": [a, b],
+                "largeur_px": int(tm.findtext("w:TileWidth", "256", NS)), "hauteur_px": int(tm.findtext("w:TileHeight", "256", NS)),
+                "colonnes": int(tm.findtext("w:MatrixWidth", "0", NS)), "lignes": int(tm.findtext("w:MatrixHeight", "0", NS))}
+    return sortie
+
+
+# degrés par pixel en EPSG:4326 = échelle × 0,28 mm / (mètres par degré à l'équateur, OGC WMTS § 6.1)
+METRES_PAR_DEGRE = 6378137 * 2 * math.pi / 360
+
+
+def deg_par_px(g: dict) -> float:
+    return g["echelle"] * 0.00028 / METRES_PAR_DEGRE
+
+
+def tuile_grille(g: dict, lat: float, lon: float) -> tuple[int, int]:
+    """Colonne, ligne d'un point dans une grille en degrés (coin = lat, lon en EPSG:4326)."""
+    r = deg_par_px(g)
+    lat0, lon0 = g["coin"]
+    return int((lon - lon0) / (r * g["largeur_px"])), int((lat0 - lat) / (r * g["hauteur_px"]))
+
+
+def point_grille(g: dict, col: float, ligne: float) -> tuple[float, float]:
+    r = deg_par_px(g)
+    lat0, lon0 = g["coin"]
+    return lat0 - ligne * r * g["hauteur_px"], lon0 + col * r * g["largeur_px"]
+
+
 def apercu_flottants(octets: bytes) -> dict:
     """Premières valeurs lues en float32 petit et grand boutiste (pour reconnaître le format)."""
     n = min(len(octets) // 4, 8)
@@ -82,7 +109,7 @@ def main() -> None:
     a.add_argument("--sortie", type=Path, default=Path("resultats/altitude_ign"))
     sortie: Path = a.parse_args().sortie
     session = requests.Session()
-    rapport: dict = {"date": time.strftime("%Y-%m-%d %H:%M"), "erreurs": [], "essais": [], "references": []}
+    rapport: dict = {"date": time.strftime("%Y-%m-%d %H:%M"), "erreurs": [], "essais": []}
 
     def garder(chemin: str, contenu: bytes) -> None:
         f = sortie / "data.geopf.fr" / re.sub(r"[?&=;:]", "_", chemin.lstrip("/"))
@@ -95,55 +122,48 @@ def main() -> None:
     rapport["couches"] = couches
     print(f"{len(couches)} couches d'altitude :", [c["id"] for c in couches])
 
-    choisies = [c for c in couches if c["id"].startswith("ELEVATION.ELEVATIONGRIDCOVERAGE")] or couches[:3]
-    for c in choisies:
-        for jeu in c["jeux"][:2]:
-            for fmt in c["formats"]:
-                for z in (10, 12, 14, 15):
-                    x, y = tuile(*RENNES, z)
-                    params = {"SERVICE": "WMTS", "VERSION": "1.0.0", "REQUEST": "GetTile", "LAYER": c["id"],
-                              "STYLE": (c["styles"] or ["normal"])[0], "FORMAT": fmt, "TILEMATRIXSET": jeu["jeu"],
-                              "TILEMATRIX": str(z), "TILEROW": str(y), "TILECOL": str(x)}
-                    chemin = "/wmts?" + urlencode(params)
-                    essai = {"couche": c["id"], "jeu": jeu["jeu"], "format": fmt, "style": params["STYLE"], "z": z, "x": x, "y": y}
-                    try:
-                        t = session.get(HOTE + chemin, timeout=30)
-                        essai.update(statut=t.status_code, type=t.headers.get("content-type"), octets=len(t.content))
-                        if t.ok:
-                            garder(chemin, t.content)
-                            essai["fichier"] = re.sub(r"[?&=;:]", "_", chemin.lstrip("/"))
-                            if not t.headers.get("content-type", "").startswith(("image/png", "image/jpeg")):
-                                essai["flottants"] = apercu_flottants(t.content)
-                        else:
-                            essai["texte"] = t.text[:300]
-                    except requests.RequestException as e:
-                        essai["erreur"] = str(e)
-                    rapport["essais"].append(essai)
-                    print(essai.get("statut"), c["id"], jeu["jeu"], fmt, z, essai.get("octets"))
+    rapport["grilles"] = grilles(r.content, {j["jeu"] for c in couches for j in c["jeux"]})
 
-    # altitudes de référence (RGE ALTI) : coins et centre de la tuile z15 de chaque point + grille 5×5
+    # tuiles x-bil de la couche haute résolution (RGE ALTI) autour de chaque point, zooms 11 à 14,
+    # avec la taille réellement transférée (compression gzip ou non)
+    couche = next(c for c in couches if c["id"] == "ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES")
+    jeu = couche["jeux"][0]["jeu"]
     for lat0, lon0 in POINTS:
-        for z in (12, 15):
-            x, y = tuile(lat0, lon0, z)
-            pts = [latlon(z, x + (i + 0.5) / 5, y + (j + 0.5) / 5) for j in range(5) for i in range(5)]
-            params = {"lon": "|".join(f"{p[1]:.6f}" for p in pts), "lat": "|".join(f"{p[0]:.6f}" for p in pts),
-                      "resource": "ign_rge_alti_wld", "delimiter": "|", "indent": "false", "measures": "false",
-                      "zonly": "true"}
+        for z in (11, 12, 13, 14):
+            g = rapport["grilles"][jeu].get(str(z))
+            if not g:
+                continue
+            col, ligne = tuile_grille(g, lat0, lon0)
+            params = {"SERVICE": "WMTS", "VERSION": "1.0.0", "REQUEST": "GetTile", "LAYER": couche["id"],
+                      "STYLE": "normal", "FORMAT": couche["formats"][0], "TILEMATRIXSET": jeu,
+                      "TILEMATRIX": str(z), "TILEROW": str(ligne), "TILECOL": str(col)}
+            chemin = "/wmts?" + urlencode(params)
+            essai = {"lat": lat0, "lon": lon0, "z": z, "col": col, "ligne": ligne}
             try:
-                e = session.get(HOTE + ALTI, params=params, timeout=30)
-                e.raise_for_status()
-                rapport["references"].append({"z": z, "x": x, "y": y, "points": pts, "altitudes": e.json()["elevations"]})
-            except (requests.RequestException, KeyError, ValueError) as ex:
-                rapport["erreurs"].append(f"altitudes {lat0},{lon0} z{z} : {ex}")
-            # et les tuiles de ces points, pour chaque essai réussi à Rennes
-            for essai in [s for s in rapport["essais"] if s.get("statut") == 200 and s["z"] == z]:
-                params_t = {"SERVICE": "WMTS", "VERSION": "1.0.0", "REQUEST": "GetTile", "LAYER": essai["couche"],
-                            "STYLE": essai["style"], "FORMAT": essai["format"], "TILEMATRIXSET": essai["jeu"],
-                            "TILEMATRIX": str(z), "TILEROW": str(y), "TILECOL": str(x)}
-                ch = "/wmts?" + urlencode(params_t)
-                t = session.get(HOTE + ch, timeout=30)
+                t = session.get(HOTE + chemin, timeout=30, stream=True, headers={"Accept-Encoding": "gzip"})
+                brut = t.raw.read(decode_content=False)
+                essai.update(statut=t.status_code, type=t.headers.get("content-type"),
+                             encodage=t.headers.get("content-encoding"), transfere=len(brut))
+                contenu = gzip.decompress(brut) if t.headers.get("content-encoding") == "gzip" else brut
+                essai["octets"] = len(contenu)
                 if t.ok:
-                    garder(ch, t.content)
+                    garder(chemin, contenu)
+                    essai["fichier"] = re.sub(r"[?&=;:]", "_", chemin.lstrip("/"))
+                    essai["flottants"] = apercu_flottants(contenu)
+                    # altitudes de référence RGE ALTI sur une grille 6×6 dans la tuile
+                    pts = [point_grille(g, col + (i + 0.5) / 6, ligne + (j + 0.5) / 6) for j in range(6) for i in range(6)]
+                    pa = {"lon": "|".join(f"{p[1]:.6f}" for p in pts), "lat": "|".join(f"{p[0]:.6f}" for p in pts),
+                          "resource": "ign_rge_alti_wld", "delimiter": "|", "indent": "false", "measures": "false",
+                          "zonly": "true"}
+                    e = session.get(HOTE + ALTI, params=pa, timeout=30)
+                    e.raise_for_status()
+                    essai["references"] = {"points": pts, "altitudes": e.json()["elevations"]}
+                else:
+                    essai["texte"] = contenu[:200].decode("utf-8", "replace")
+            except (requests.RequestException, KeyError, ValueError, OSError) as ex:
+                rapport["erreurs"].append(f"{lat0},{lon0} z{z} : {ex}")
+            rapport["essais"].append(essai)
+            print(essai.get("statut"), z, lat0, lon0, essai.get("transfere"), essai.get("encodage"))
 
     sortie.mkdir(parents=True, exist_ok=True)
     (sortie / "rapport.json").write_text(json.dumps(rapport, ensure_ascii=False, indent=1))
