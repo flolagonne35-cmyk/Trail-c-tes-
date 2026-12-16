@@ -14,6 +14,7 @@ import { heureLisible, soleil } from "../calcul/soleil.ts";
 import { Icone, nombre, type Destination } from "../composants/communs.tsx";
 import type { MonPlan } from "../monPlan.ts";
 import type { Profil } from "../profil.ts";
+import { MeteoDuJour } from "../composants/Meteo.tsx";
 import { C, S } from "../theme.ts";
 import { Paysage } from "../composants/Paysage.tsx";
 import type { VueCourse } from "./Course.tsx";
@@ -218,6 +219,9 @@ export function EcranAccueil({ profil, aller, monPlan, allurePlat, mesCourses, p
       </View>
       <SeanceDuJourCarte monPlan={monPlan} faites={s.sorties} allurePlat={allurePlat} aller={aller} onSeance={onSeance}
                          onSortie={onSortie} onMaCourse={onMaCourse} />
+      <Carte titre="Météo">
+        <MeteoDuJour position={position} />
+      </Carte>
       <MaSemaine faites={s.sorties} prevues={prevues} km={s.km} dplus={s.dplus} mot={petitMot(s.sorties, prevues, profil.prenom)} />
       <ProchaineCourse monPlan={monPlan} mesCourses={mesCourses} aller={aller} onPreparer={onPreparer} />
       <Lumiere position={position} />

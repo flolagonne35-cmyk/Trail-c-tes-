@@ -5,11 +5,14 @@
 // - Données (/cotes/, /reseau/, /eau/) : réseau d'abord, copie gardée ; sans réseau, la copie sert.
 //   Les zones gardées exprès (« Garder cette zone hors connexion ») sont dans un cache à part,
 //   jamais vidé automatiquement.
-// - Carte Plan IGN (data.geopf.fr) : cache d'abord (les tuiles changent rarement), nombre limité.
+// - Carte Plan IGN (data.geopf.fr) : images (/wmts), tuiles vectorielles (/tms), pictogrammes et
+//   polices (/annexes) : cache d'abord (ils changent rarement), nombre limité.
+// - Style de carte (/carte/style.json) : réseau d'abord ; MapLibre (/carte/maplibre/) : gardé, la
+//   requête de son « worker » porte un numéro de version (?v=) ignoré pour la retrouver.
 //
 // Référence : https://developer.mozilla.org/fr/docs/Web/API/Service_Worker_API (stratégies de cache)
 
-const VERSION = "v2";
+const VERSION = "v3";
 const APPLI = `appli-${VERSION}`;
 const DONNEES = "donnees";
 const CARTE = "carte";
@@ -48,7 +51,7 @@ async function reseauDabord(req, nom, repli) {
 }
 
 async function cacheDabord(req, nom) {
-  const garde = await caches.match(req);
+  const garde = await caches.match(req, { ignoreSearch: new URL(req.url).pathname.startsWith("/carte/maplibre/") });
   if (garde) return garde;
   const r = await fetch(req);
   if (r.ok) caches.open(nom).then((c) => c.put(req, r.clone()));
@@ -95,8 +98,9 @@ self.addEventListener("fetch", (e) => {
   if (url.origin === self.location.origin) {
     if (req.mode === "navigate") e.respondWith(reseauDabord(req, APPLI, "/"));
     else if (/^\/(cotes|reseau|eau)\//.test(url.pathname)) e.respondWith(reseauDabord(req, DONNEES));
+    else if (url.pathname === "/carte/style.json") e.respondWith(reseauDabord(req, APPLI));
     else if (url.pathname !== "/sw.js") e.respondWith(cacheDabord(req, APPLI));
-  } else if (url.hostname === "data.geopf.fr" && url.pathname.startsWith("/wmts")) {
+  } else if (url.hostname === "data.geopf.fr" && /^\/(wmts|tms|annexes)/.test(url.pathname)) {
     e.respondWith(tuile(req));
   }
 });

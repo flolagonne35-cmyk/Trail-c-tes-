@@ -39,3 +39,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# MapLibre copié depuis node_modules à chaque compilation web (scripts/maplibre.mjs)
+public/carte/maplibre/

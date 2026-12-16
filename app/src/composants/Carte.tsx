@@ -1,6 +1,7 @@
 // Vraie carte en tuiles (Plan IGN) : glisser pour se déplacer, + / − pour zoomer, côtes tracées
 // et numérotées, position de l'utilisateur. Fonctionne sur iOS, Android et le web (Expo Go compris),
-// sans module natif.
+// sans module natif. Sur le web, le fond est vectoriel (FondVectoriel.tsx : textes nets, style
+// Trail-côtes) ; ailleurs, ou sans WebGL, ce sont les images Plan IGN.
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Image, PanResponder, Platform, Pressable, Text, View, type LayoutChangeEvent } from "react-native";
@@ -11,6 +12,7 @@ import {
   metresParPixel, SOURCE_IGN, surEcran, tuilesVisibles, versPixel, versPosition,
 } from "../calcul/tuiles.ts";
 import { tuileLocale } from "../cartesHorsLigne.ts";
+import { FondVectoriel, VECTEUR_POSSIBLE } from "./FondVectoriel.tsx";
 import { C } from "../theme.ts";
 
 const SOURCE = SOURCE_IGN;
@@ -31,6 +33,8 @@ export function Carte({ hauteur = 300, centre: centreInitial, zoom: zoomInitial,
   const [centre, setCentre] = useState(centreInitial);
   const [zoom, setZoom] = useState(zoomInitial);
   const [glisse, setGlisse] = useState({ dx: 0, dy: 0 });
+  // fond vectoriel (web) : images Plan IGN tant qu'il n'est pas prêt, et pour toujours s'il échoue
+  const [fond, setFond] = useState<"attente" | "pret" | "echec">(VECTEUR_POSSIBLE ? "attente" : "echec");
   const etat = useRef({ centre, zoom });
   etat.current = { centre, zoom };
 
@@ -83,13 +87,18 @@ export function Carte({ hauteur = 300, centre: centreInitial, zoom: zoomInitial,
                   Platform.OS === "web" ? ({ touchAction: "none", cursor: "grab" } as object) : null]}
           accessibilityLabel={`Carte : ${traces.length} côte${traces.length > 1 ? "s" : ""}`}>
       <View style={[{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0 }, decalage]} {...glissement.panHandlers}>
-        {tuiles.map((t) => (
+        {fond !== "pret" && tuiles.map((t) => (
           <Image key={t.cle} source={{ uri: tuileLocale(...t.zxy) ?? t.url }} accessibilityIgnoresInvertColors
                  style={{ position: "absolute", left: t.gauche, top: t.haut, width: t.taille, height: t.taille }} />
         ))}
-        {/* voile clair sur le Plan IGN : le fond s'efface, les côtes ressortent (le Plan IGN est très chargé) */}
-        <View pointerEvents="none" style={{ position: "absolute", left: -2000, right: -2000, top: -2000, bottom: -2000,
-                                            backgroundColor: "rgba(244,241,234,0.38)" }} />
+        {fond !== "echec" && largeur > 0 && (
+          <FondVectoriel centre={centre} zoom={zoom} largeur={largeur} hauteur={hauteur} onEtat={setFond} />
+        )}
+        {/* voile clair sur le Plan IGN en images : le fond s'efface, les côtes ressortent (le style vectoriel est déjà doux) */}
+        {fond !== "pret" && (
+          <View pointerEvents="none" style={{ position: "absolute", left: -2000, right: -2000, top: -2000, bottom: -2000,
+                                              backgroundColor: "rgba(244,241,234,0.38)" }} />
+        )}
         {largeur > 0 && (
           <Svg width={largeur} height={hauteur} style={{ position: "absolute", left: 0, top: 0 }} pointerEvents="none">
             {rayonM && position ? (

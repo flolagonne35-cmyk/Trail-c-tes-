@@ -8,7 +8,7 @@ import { S } from "../theme.ts";
 const SOURCES: [string, string][] = [
   ["Altitudes", "IGN RGE ALTI (modèle numérique de terrain au mètre), lissé avant le calcul des pentes. Les ponts et tunnels sont exclus : le terrain n'y est pas la voie."],
   ["Voies et trafic", "IGN BD TOPO : routes, chemins, sentiers, accès piéton, importance, vitesse et nombre de voies (pour signaler les routes passantes)."],
-  ["Carte", "Plan IGN v2 (Géoplateforme)."],
+  ["Carte", "Plan IGN (Géoplateforme, © IGN, Licence Ouverte Etalab 2.0) : version vectorielle redessinée à nos couleurs sur le web (MapLibre GL JS, licence BSD-3), images Plan IGN v2 dans l'appli téléphone et en repli."],
   ["Adresses et itinéraires", "Géocodage IGN (Base Adresse Nationale) et calcul d'itinéraire IGN (voiture, piéton)."],
   ["Communes", "geo.api.gouv.fr : les 35 000 communes, cherchables sans réseau."],
   ["Revêtement", "© contributeurs OpenStreetMap (ODbL), quand la BD TOPO ne le précise pas."],
@@ -18,6 +18,7 @@ const SOURCES: [string, string][] = [
   ["Coureur 3D", "Corps humain, squelette, vêtements, chaussures et coiffures issus de MakeHuman (licence CC0, makehumancommunity.org), affichés avec three.js (licence MIT). Foulée d'après Novacheck 1998 (biomécanique de la course)."],
   ["Courses à venir", "DATAtourisme (événements des offices de tourisme, ADN Tourisme) et OpenAgenda (agendas publics), sous Licence Ouverte 2.0 ; le producteur et la date de mise à jour sont indiqués sur chaque course."],
   ["Effort selon la pente", "Minetti et al. 2002 (coût énergétique de la course), recalé sur tes sorties ; km-effort de l'ITRA (100 m de D+ ≈ 1 km)."],
+  ["Météo", "Open-Meteo (open-meteo.com), qui combine pour la France les modèles de Météo-France (AROME, ARPEGE), sous licence CC BY 4.0. Seule la position arrondie (≈ 5 km) est envoyée, sans identifiant. Conseils : Ely et al. 2007 et El Helou et al. 2012 (chaleur et performance), ACSM 2007 (chaleur, hydratation), Météo-France (orages), ONF (vent en forêt), OMS (indice UV)."],
   ["Nutrition", "ACSM / Thomas et al. 2016, Jeukendrup 2014 (glucides) ; ISSN, Tiller et al. 2019 (eau et sodium en ultra)."],
 ];
 

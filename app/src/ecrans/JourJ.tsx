@@ -7,6 +7,7 @@ import { Pressable, Text, TextInput, View } from "react-native";
 
 import { interp } from "../calcul/geo.ts";
 import { ecrireGpx } from "../calcul/gpx.ts";
+import { MeteoCourse } from "../composants/Meteo.tsx";
 import { feuilleJourJ, horloge, lireHeure, marges, materiel, type Barriere } from "../calcul/jourj.ts";
 import { construirePlan, heuresLisibles, lireObjectif, recommandation, type Preferences, type Ravito } from "../calcul/nutrition.ts";
 import type { Parcours } from "../calcul/profil.ts";
@@ -24,9 +25,11 @@ const kmT = (k: number) => nombre(k, Math.round(k * 10) % 10 ? 1 : 0);
 export type ReglagesJourJ = { depart: string; barrieres: Barriere[]; coches: string[] };
 export const JOURJ_DEFAUT: ReglagesJourJ = { depart: "8:00", barrieres: [], coches: [] };
 
-export function VueJourJ({ parcours, objectif, setObjectif, ravitos, prefs, dateCourse, reglages, setReglages, onNutrition }: {
+export function VueJourJ({ parcours, objectif, setObjectif, ravitos, prefs, dateCourse, reglages, setReglages, onNutrition, onTemperature }: {
   parcours: Parcours; objectif: string; setObjectif: (v: string) => void; ravitos: Ravito[]; prefs: Preferences;
   dateCourse?: string; reglages: ReglagesJourJ; setReglages: (r: ReglagesJourJ) => void; onNutrition: () => void;
+  /** température prévue → réglage de l'eau et du sel du plan de nutrition */
+  onTemperature?: (t: number) => void;
 }) {
   const heures = lireObjectif(objectif);
   const objectifOk = Number.isFinite(heures) && heures > 0;
@@ -102,6 +105,13 @@ export function VueJourJ({ parcours, objectif, setObjectif, ravitos, prefs, date
 
       {objectifOk && (
         <>
+          {dateCourse && parcours.trace && (
+            <Section titre="Météo du jour J">
+              <View style={[S.carte, { marginTop: 0, gap: 10 }]}>
+                <MeteoCourse parcours={parcours} dateCourse={dateCourse} departMin={departOk ? departMin : null} heures={heures} onTemperature={onTemperature} />
+              </View>
+            </Section>
+          )}
           <Section titre="Section par section">
             <View style={{ gap: 10 }}>
               {lignes.map((l) => {

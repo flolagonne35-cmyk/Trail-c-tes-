@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { tailleLisible, urlsZone } from "./horsLigne.ts";
+import { ressourcesStyle, tailleLisible, urlsZone } from "./horsLigne.ts";
 
 const centre = { lat: 48.11, lon: -1.68 };
 const idxCotes = { departements: {
@@ -22,6 +22,22 @@ test("zone gardée : côtes, réseau, points d'eau et carte autour du départ, s
   assert.ok(tuiles.length > 500 && tuiles.length < 1200 && tuiles.some((x) => x.includes("TILEMATRIX=16&")));
   assert.equal(u.length, new Set(u).size);
   assert.deepEqual(urlsZone(centre, null, null).filter((x) => x.startsWith("/cotes") || x.startsWith("/reseau")), []);
+});
+
+test("carte vectorielle gardée : tuiles .pbf, style, pictogrammes, polices", () => {
+  const style = {
+    sprite: "https://data.geopf.fr/annexes/s/PlanIgn", glyphs: "https://data.geopf.fr/annexes/fonts/{fontstack}/{range}.pbf",
+    layers: [{ layout: { "text-font": ["Source Sans Pro Regular"] } }, { layout: {} },
+             { layout: { "text-font": ["step", ["zoom"], ["literal", ["Source Sans Pro Bold"]], 12, ["literal", ["Source Sans Pro Regular"]]] } }],
+  };
+  const r = ressourcesStyle(style, "/carte/style.json", ["/carte/maplibre/maplibre-gl.mjs"]);
+  assert.ok(r.includes("https://data.geopf.fr/annexes/s/PlanIgn@2x.png") && r.includes("/carte/style.json"));
+  assert.ok(r.includes("https://data.geopf.fr/annexes/fonts/Source%20Sans%20Pro%20Bold/256-511.pbf"));
+  assert.equal(r.filter((u) => u.includes("/fonts/")).length, 4);
+  const u = urlsZone(centre, null, null, { ressources: r });
+  const tuiles = u.filter((x) => x.endsWith(".pbf") && x.includes("/tms/"));
+  assert.ok(tuiles.length > 400 && tuiles.length < 1200 && tuiles.some((x) => x.includes("/PLAN.IGN/16/")));
+  assert.ok(!u.some((x) => x.includes("wmts")) && u.includes("/carte/maplibre/maplibre-gl.mjs"));
 });
 
 test("tailles lisibles", () => {

@@ -1,5 +1,5 @@
 // Version web (PWA) : « Garder cette zone hors connexion ». Les fichiers de la zone (côtes, réseau
-// des boucles, points d'eau, carte) sont mis dans un cache du navigateur que le service worker
+// des boucles, points d'eau, carte vectorielle ou en images) sont mis dans un cache du navigateur que le service worker
 // (public/sw.js) lit quand il n'y a pas de réseau. Rien ne quitte le téléphone.
 
 import { useEffect, useState } from "react";
@@ -7,7 +7,8 @@ import { Platform } from "react-native";
 
 import type { IndexDepartements } from "./calcul/departements.ts";
 import type { Position } from "./calcul/geo.ts";
-import { urlsZone } from "./calcul/horsLigne.ts";
+import { ressourcesStyle, urlsZone } from "./calcul/horsLigne.ts";
+import { MODULES_MAPLIBRE, STYLE_CARTE, VECTEUR_POSSIBLE } from "./composants/FondVectoriel.tsx";
 import type { IndexReseau } from "./calcul/reseau.ts";
 
 const CACHE = "zones-gardees";
@@ -42,7 +43,9 @@ export async function garderZone(centre: Position, nom: string, onProgres: (fait
   const [idxCotes, idxReseau] = await Promise.all([
     lireIndex<IndexDepartements>("/cotes/index.json"), lireIndex<IndexReseau>("/reseau/index.json")]);
   if (!idxCotes && !idxReseau) return { echecs: 1, echecsCarte: 0, octets: 0 }; // pas de réseau
-  const urls = urlsZone(centre, idxCotes, idxReseau);
+  // carte vectorielle : ses tuiles, son style, ses pictogrammes et polices (sinon les images)
+  const style = VECTEUR_POSSIBLE ? await lireIndex<Parameters<typeof ressourcesStyle>[0]>(STYLE_CARTE) : null;
+  const urls = urlsZone(centre, idxCotes, idxReseau, style ? { ressources: ressourcesStyle(style, STYLE_CARTE, MODULES_MAPLIBRE) } : null);
   const cache = await caches.open(CACHE);
   let faits = 0; let echecs = 0; let echecsCarte = 0; let octets = 0; let suivante = 0;
   const travailleur = async () => {

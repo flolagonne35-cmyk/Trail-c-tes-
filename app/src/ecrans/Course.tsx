@@ -218,12 +218,13 @@ function SansGpx({ texte, onImporter, onCapture }: { texte: string; onImporter: 
 }
 
 export function EcranCourse({ parcours, onParcours, onExemple, objectif, setObjectif, cotes, position, nomDepart, onChoisir,
-                              modele, cible, setCible, onTrouver, vueInitiale, nutrition, ravitos, prefs, reglagesJourJ, setReglagesJourJ, setRavitos }: {
+                              modele, cible, setCible, onTrouver, vueInitiale, nutrition, ravitos, prefs, setPrefs, reglagesJourJ, setReglagesJourJ, setRavitos }: {
   parcours: Parcours | null; onParcours: (p: Parcours | null) => void; onExemple: () => void;
   objectif: string; setObjectif: (v: string) => void;
   cotes: Cote[]; position: Position; nomDepart: string; onChoisir: (c: CoteProche, rang: number) => void;
   modele: Modele | null; cible: CourseCible | null; setCible: (c: CourseCible | null) => void; onTrouver: () => void;
   vueInitiale?: VueCourse; ravitos: Ravito[]; prefs: Preferences; setRavitos?: (r: Ravito[]) => void;
+  setPrefs?: (p: Preferences) => void;
   reglagesJourJ: ReglagesJourJ; setReglagesJourJ: (r: ReglagesJourJ) => void;
   /** Écran nutrition de la course (rendu avec l'en-tête de Ma course). */
   nutrition: (entete: React.ReactNode, onImporter: () => void) => React.ReactNode;
@@ -337,7 +338,8 @@ export function EcranCourse({ parcours, onParcours, onExemple, objectif, setObje
           {vue === "parcours" && <VueParcours parcours={parcours} />}
           {vue === "jourj" && <VueJourJ parcours={parcours} objectif={objectif} setObjectif={setObjectif} ravitos={ravitos} prefs={prefs}
                                         dateCourse={cible?.date} reglages={reglagesJourJ} setReglages={setReglagesJourJ}
-                                        onNutrition={() => setVue("nutrition")} />}
+                                        onNutrition={() => setVue("nutrition")}
+                                        onTemperature={setPrefs ? (temperature) => setPrefs({ ...prefs, temperature }) : undefined} />}
           {vue === "prepa" && <VuePrepa parcours={parcours} cotes={cotes} position={position} nomDepart={nomDepart} onChoisir={onChoisir} />}
         </>
       )}

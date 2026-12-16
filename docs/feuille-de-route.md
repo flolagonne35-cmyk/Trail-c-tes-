@@ -27,7 +27,7 @@ et la boutique, l'avatar, la météo, la boussole, les gadgets, et l'ordre de co
 | « Passage le plus raide » fait doublon | ✅ retiré des filtres et du tri ; pastille « mur à 18 % » seulement quand un passage change vraiment la côte |
 | « Distance du point de départ » prête à confusion | ✅ « Jusqu'à combien de km de toi ? » et « 2,3 km de toi » sur chaque côte |
 | Le tri se ferme, la carte est entre le tri et les résultats | ✅ tri toujours ouvert, juste au-dessus des résultats ; la page repart du haut après « Voir les côtes » |
-| Carte peu esthétique | 🟡 légende dans la carte, numéros plus lisibles, fond adouci ; vraie solution : Plan IGN vecteur avec notre style (refonte § 3) |
+| Carte peu esthétique | ✅ web (16/12) : Plan IGN vectoriel redessiné à nos couleurs (`scripts/style_carte.py` → `app/public/carte/style.json`, MapLibre GL) : routes blanches, chemins bruns, végétation et bâti adoucis, cadastre retiré, pour que les côtes ressortent. Repli automatique sur les images Plan IGN si WebGL ou le style manquent. 🟡 appli téléphone : encore les images (MapLibre natif à brancher au passage à l'APK) |
 | Calendrier mis à jour chaque jour | ✅ workflow quotidien ; prix, places, inscriptions : voir refonte § 5.1 |
 | Rubriques bien distinctes | ✅ Aujourd'hui, Explorer, Programme, Courses, Mon monde ; sous-onglets toujours visibles ; plus de menu caché |
 | Accueil | ✅ séance du jour, ma semaine, prochaine course, lumière du jour |
@@ -43,7 +43,7 @@ et la boutique, l'avatar, la météo, la boussole, les gadgets, et l'ordre de co
 | Course connue | ✅ badge « Course connue » / « renommée internationale » d'après Wikipédia (Wikidata, CC0), mis à jour chaque jour |
 | Prix, places, dates d'inscription, toutes les courses | ✅ prix, lien d'inscription et « complet » depuis la base complète DATAtourisme (sans clé, chaque jour) ; 🔜 places restantes et calendrier exhaustif : partenariat FFA ou plateformes d'inscription |
 | Avatar 3D (taille, poids, morphologie, tenue, équipement) | ✅ corps et squelette MakeHuman CC0, three.js, vrais vêtements (t-shirt, débardeur, brassière, short, cuissard, collant), chaussures, 7 coiffures en mèches, sourcils et cils (objets MakeHuman CC0, `scripts/avatar_tenues.py`), barbe ; pose fixe, on le tourne au doigt ; reste : essai sur un vrai téléphone (toi) |
-| Avis, météo | 🔜 voir `docs/refonte.md` § 11 (serveur, clés et partenaires à fournir par toi) |
+| Avis, météo | ✅ météo : accueil (heure par heure, meilleur moment, conseils) et Jour J (départ et sommet, nutrition), Open-Meteo / modèles Météo-France ; ⚠️ avant l'offre payante, changer de source (voir « Ce qui limite encore ») ; 🔜 avis : serveur |
 
 ### Coach (17/11) — sans clé, sans abonnement
 
@@ -121,6 +121,12 @@ s'ouvre sans réseau, et « Garder cette zone » met côtes, boucles, points d'e
   été retirées le 03/11 (appli deux fois plus légère) : il faut une connexion pour charger une zone.
 - **Hors réseau** : tout marche dans une zone gardée, sauf le profil d'altitude des boucles (service
   d'altitude IGN en direct). Piste : tuiles d'altitude ouvertes gardées avec la zone.
+- **Météo et offre payante** : l'API gratuite d'Open-Meteo est réservée à un usage non commercial
+  (https://open-meteo.com/en/terms). Tant que rien n'est payant, tout va bien. **Avant d'activer
+  Trail-côtes+**, à faire par toi : soit l'abonnement Open-Meteo (usage commercial), soit une clé
+  gratuite Météo-France (portail-api.meteofrance.fr, Licence Ouverte) que l'on branchera derrière une
+  fonction Cloudflare (la clé ne doit pas être dans l'appli). Le code ne change qu'à un endroit :
+  `app/src/calcul/meteo.ts` (`urlOpenMeteo`, `lireOpenMeteo`).
 - **Pas de serveur** : pas de compte, pas de classement entre coureurs, pas de sauvegarde si on
   change de téléphone.
 - **Pas encore sur un vrai téléphone** : on teste la version web. Il faut une version installable.
@@ -228,8 +234,11 @@ Ce qui manque encore, et comment l'obtenir :
   hors connexion » (côtes à 40 km, boucles jusqu'à 30 km, carte à 5 km) ; bandeau « hors connexion ».
   Appli native : seule la carte se garde pour l'instant.
 - **Carte hors ligne** : « Télécharger cette zone » (tuiles Plan IGN de la zone, quelques dizaines
-  de Mo) ; à terme carte vectorielle (MapLibre + Plan IGN vectoriel) : plus nette, plus légère,
-  rotation, relief.
+  de Mo). Sur le web, la zone gardée prend la carte vectorielle (style, symboles, polices, tuiles
+  z10 à 16 dans 5 km). Reste : la même chose dans l'appli téléphone (MapLibre natif), rotation, relief.
+  Pour régénérer le style après un changement de l'IGN : relancer le workflow « Carte IGN
+  (échantillon) », puis `python3 scripts/style_carte.py resultats/carte_ign/…/standard.json
+  app/public/carte/style.json`.
 - **Comptes** (Supabase Auth : e-mail, Apple, Google) pour la sauvegarde et le classement.
 - **Suivi des plantages** (Sentry) et mesures d'usage anonymes, hébergées en Europe.
 
