@@ -9,6 +9,7 @@ import type { Position } from "../calcul/geo.ts";
 import { BOUCLE_MAX_KM, RAYON_COTES_KM, tailleLisible } from "../calcul/horsLigne.ts";
 import { HORS_LIGNE_POSSIBLE, nombreTuiles, telechargerZone } from "../cartesHorsLigne.ts";
 import { C, S } from "../theme.ts";
+import { vibrer } from "../retour.ts";
 import { garderZone, oublierZones, ZONE_WEB_POSSIBLE, zonesGardees, type ZoneGardee } from "../zoneHorsLigne.ts";
 
 /** Version web : garder la zone du départ (côtes, boucles, points d'eau, carte) pour courir sans réseau. */
@@ -24,6 +25,7 @@ function ZoneHorsLigne({ centre, nom }: { centre: Position; nom: string }) {
     const r = await garderZone(centre, nom, (faites, total) => setEtat({ faites, total }), () => annule.current);
     setEtat(null);
     setGardees(zonesGardees());
+    if (!annule.current && !r.echecs) vibrer("succes");
     setMessage(annule.current ? "Arrêté : relance pour finir (ce qui est fait est gardé)."
       : r.echecs ? `${r.echecs} fichiers de données non gardés (réseau ?) : relance pour finir.`
         : `Zone gardée sur ce téléphone autour de ${nom} (${tailleLisible(r.octets)}) : côtes, boucles avec leur profil d'altitude et points d'eau marchent sans réseau`

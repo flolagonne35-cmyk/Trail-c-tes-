@@ -14,6 +14,7 @@ import { Ajusteur, Icone, nombre, Section, Segments } from "../composants/commun
 import { partagerTexte } from "../fichiers.ts";
 import { MesChiffres } from "../composants/MesChiffres.tsx";
 import { SacProduits } from "../composants/SacProduits.tsx";
+import { ConseilsEndurance } from "../composants/ConseilsEndurance.tsx";
 import { C, S } from "../theme.ts";
 
 const champ = { backgroundColor: C.blanc, borderRadius: 12, paddingHorizontal: 14, minHeight: 46, fontSize: 16,
@@ -189,9 +190,11 @@ function VueNutrition({ parcours, heures, ravitos, setRavitos, prefs: brutes, se
           </>}
         </View>
       </Section>
+      <ConseilsEndurance dureeH={heures} />
       <Text style={[S.petit, { marginTop: 14 }]}>
         Sources : ACSM / Thomas et al. 2016 (glucides selon la durée) ; Jeukendrup 2014 (au-delà de 60 g/h, glucose + fructose) ;
-        ISSN, Tiller et al. 2019 (eau et sodium en ultra). Ces repères ne remplacent pas un avis médical ; teste toujours ton plan à l'entraînement.
+        Jeukendrup 2017 (entraîner l'intestin) ; ISSN, Tiller et al. 2019 (eau et sodium en ultra) ; Schwellnus et al. 2011 et
+        Miller et al. 2010 (crampes). Ces repères ne remplacent pas un avis médical ; teste toujours ton plan à l'entraînement.
       </Text>
     </>
   );

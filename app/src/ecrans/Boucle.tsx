@@ -30,6 +30,8 @@ import { BarreDepart, type Localisation, type PointDepart } from "../composants/
 import { adresseDe } from "../calcul/geoservices.ts";
 import { analyserGpx } from "../calcul/parcours.ts";
 import { altitudesAvecZone } from "../altitudeHorsLigne.ts";
+import { vibrer } from "../retour.ts";
+import { Squelette } from "../composants/Mouvement.tsx";
 import type { Parcours } from "../calcul/profil.ts";
 import { ProfilParcours } from "../composants/graphiques.tsx";
 import { exporterPdf, pageHtml, profilSvg, tableau } from "../pdf.ts";
@@ -139,6 +141,7 @@ export function VueBoucle({ toutes, position, nomDepart, allurePlat, onChoisir, 
         setResultat(composerBoucles(g, toutes, position, { distanceKm: km, ...demande, eviterRoutes, eviterPassant }, Number(nombreParcours)));
         setChoix(0);
         setDernier(reglages);
+        vibrer("succes");
         setReglagesOuverts(false);
       } catch (e) {
         setResultat(e instanceof Error ? e.message : String(e));
@@ -287,7 +290,7 @@ export function VueBoucle({ toutes, position, nomDepart, allurePlat, onChoisir, 
             const actif = i === choix;
             const min = (x.distance_m / 1000 + x.dplus_m / 100) * allureMinKm;
             return (
-              <Pressable key={i} onPress={() => setChoix(i)} accessibilityRole="radio" aria-checked={actif}
+              <Pressable key={i} onPress={() => { if (i !== choix) vibrer("choix"); setChoix(i); }} accessibilityRole="radio" aria-checked={actif}
                          accessibilityLabel={`Parcours ${i + 1} : ${nombre(x.distance_m / 1000, 1)} kilomètres, ${x.dplus_m} mètres de D+`}
                          style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: 16, borderWidth: 2,
                                   borderColor: actif ? RUBRIQUES.cotes.accent : C.blanc, backgroundColor: C.blanc, ...OMBRE }}>
@@ -331,7 +334,12 @@ export function VueBoucle({ toutes, position, nomDepart, allurePlat, onChoisir, 
                         ["Durée*", `≈ ${dureeLisible(minutes)}`]]} />
       <View style={[S.carte, { marginTop: 0, gap: 10 }]}>
         <Text style={S.fort}>Profil d'altitude</Text>
-        {profil === undefined && <View style={{ flexDirection: "row", gap: 8 }}><ActivityIndicator color={C.encre} /><Text style={S.petit}>Altitudes IGN du tracé…</Text></View>}
+        {profil === undefined && (
+              <View style={{ gap: 8 }}>
+                <Squelette hauteur={120} label="Altitudes IGN du tracé en cours de chargement" />
+                <Text style={S.petit}>Altitudes IGN du tracé…</Text>
+              </View>
+            )}
         {profil === null && <Text style={S.petit}>Profil d'altitude indisponible : pas de connexion, et cette zone n'est pas gardée sur le téléphone. « Garder cette zone », plus bas sur cette page, met aussi les altitudes de côté pour avoir le profil sans réseau. Le D+ affiché est estimé d'après les côtes du parcours (les petites bosses n'y sont pas).</Text>}
         {profil && (
           <>
@@ -435,7 +443,7 @@ export function VueBoucle({ toutes, position, nomDepart, allurePlat, onChoisir, 
                 {resultat.map((x, i) => {
                   const actif = i === choix;
                   return (
-                    <Pressable key={i} onPress={() => setChoix(i)} accessibilityRole="radio" aria-checked={actif}
+                    <Pressable key={i} onPress={() => { if (!actif) vibrer("choix"); setChoix(i); }} accessibilityRole="radio" aria-checked={actif}
                                accessibilityLabel={`Parcours ${i + 1} : ${nombre(x.distance_m / 1000, 1)} kilomètres, ${x.dplus_m} mètres de D+`}
                                style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 36, paddingHorizontal: 10, borderRadius: 18,
                                         backgroundColor: actif ? RUBRIQUES.cotes.accent : C.sable }}>

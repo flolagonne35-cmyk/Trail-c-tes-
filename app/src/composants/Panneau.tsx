@@ -7,6 +7,7 @@ import { Animated, PanResponder, Platform, Pressable, ScrollView, View } from "r
 
 import { cranAuLacher, cranSuivant, hauteursCrans, type Cran } from "../calcul/panneau.ts";
 import { C, S } from "../theme.ts";
+import { vibrer } from "../retour.ts";
 
 export function Panneau({ hauteurEcran, haut, entete, children, onCran, cranDemande }: {
   hauteurEcran: number; haut: number; entete: ReactNode; children: ReactNode;
@@ -23,6 +24,7 @@ export function Panneau({ hauteurEcran, haut, entete, children, onCran, cranDema
   etat.current.crans = crans;
 
   const poser = (c: Cran, anime = true) => {
+    if (anime && c !== etat.current.cran) vibrer("cran");
     setCran(c);
     onCran?.(c, etat.current.crans[c]);
     if (anime) Animated.spring(h, { toValue: etat.current.crans[c], useNativeDriver: false, bounciness: 0, speed: 16 }).start();

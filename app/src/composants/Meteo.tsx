@@ -12,6 +12,7 @@ import type { Parcours } from "../calcul/profil.ts";
 import { heureLisible, soleil } from "../calcul/soleil.ts";
 import { useMeteo, type EtatMeteo } from "../meteo.ts";
 import { C, S } from "../theme.ts";
+import { Squelette } from "./Mouvement.tsx";
 
 const H = 3600000;
 const heureCourte = (t: number) => `${new Date(t).getHours()} h`;
@@ -59,7 +60,15 @@ function creneauDuJour(heures: HeureMeteo[], position: Position, maintenant: num
 /** Accueil : le temps qu'il fait, les prochaines heures, le meilleur moment et quoi prévoir. */
 export function MeteoDuJour({ position, dureeH = 1 }: { position: Position; dureeH?: number }) {
   const e = useMeteo(position.lat, position.lon, 2);
-  if (e.etat === "chargement") return <Text style={S.petit}>Prévisions en cours de chargement…</Text>;
+  if (e.etat === "chargement") {
+    return (
+      <View style={{ gap: 8 }}>
+        <Squelette hauteur={34} largeur="60%" label="Prévisions en cours de chargement" />
+        <Squelette hauteur={64} />
+        <Squelette hauteur={16} largeur="80%" />
+      </View>
+    );
+  }
   if (e.etat === "indisponible") return <Text style={S.petit}>Météo indisponible sans connexion. Elle revient dès que le réseau est là.</Text>;
   const maintenant = Date.now();
   const suite = e.heures.filter((h) => h.t + H > maintenant);
@@ -141,7 +150,7 @@ export function MeteoCourse({ parcours, dateCourse, departMin, heures, onTempera
     return <Text style={S.petit}>Météo du jour J : prévisions disponibles à partir du {ouvre} (16 jours avant). Fiables surtout à moins de 5 jours.</Text>;
   }
   if (departMin === null || heures === null) return <Text style={S.petit}>Indique ton heure de départ et ton objectif pour voir la météo à ton passage.</Text>;
-  if (depart.etat === "chargement") return <Text style={S.petit}>Prévisions du jour J en cours de chargement…</Text>;
+  if (depart.etat === "chargement") return <Squelette hauteur={90} label="Prévisions du jour J en cours de chargement" />;
   if (depart.etat === "indisponible") return <Text style={S.petit}>Météo du jour J indisponible sans connexion.</Text>;
 
   const t0 = debutJour + departMin * 60000;

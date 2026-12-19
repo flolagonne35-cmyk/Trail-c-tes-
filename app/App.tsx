@@ -7,6 +7,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Location from "expo-location";
 import { StatusBar } from "expo-status-bar";
+import { Apparition } from "./src/composants/Mouvement.tsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BackHandler, Platform, Text, useWindowDimensions, View } from "react-native";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
@@ -426,7 +427,8 @@ function Contenu() {
         </View>
       )}
       <View style={{ flex: 1 }}>
-        {ecran}
+        {/* fondu court à chaque changement de rubrique (Mouvement.tsx) */}
+        <Apparition key={page}>{ecran}</Apparition>
         {dessus && <View style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: C.fond }}>{dessus}</View>}
       </View>
       </View>

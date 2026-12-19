@@ -5,6 +5,7 @@ import { Pressable, Text, TextInput, useWindowDimensions, View } from "react-nat
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 
 import { C, OMBRE, RUBRIQUES, S, type Rubrique } from "../theme.ts";
+import { vibrer } from "../retour.ts";
 
 export function EnTete({ surtitre, titre, sousTitre, retour }: {
   surtitre: string; titre: string; sousTitre?: string; retour?: () => void;
@@ -173,7 +174,7 @@ export function SousOnglets<T extends string>({ options, valeur, onChange, rubri
       {options.map(([v, nom]) => {
         const actif = v === valeur;
         return (
-          <Pressable key={v} onPress={() => onChange(v)} accessibilityRole="tab" aria-selected={actif}
+          <Pressable key={v} onPress={() => { if (!actif) vibrer("choix"); onChange(v); }} accessibilityRole="tab" aria-selected={actif}
                      style={{ paddingTop: 4, paddingBottom: 12, minHeight: 44, justifyContent: "flex-end",
                               borderBottomWidth: 3, borderBottomColor: actif ? r.accent : "transparent", marginBottom: -1 }}>
             <Text style={{ fontSize: 16, fontWeight: actif ? "800" : "600", color: actif ? C.encre : C.gris }}>{nom}</Text>

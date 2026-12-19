@@ -262,7 +262,11 @@ Ce qui manque encore, et comment l'obtenir :
   par les signalements suivants.
 - **Calendrier des courses** : sans recopier d'autres sites (interdit) ; inscription des
   organisateurs eux-mêmes, ou partenariat / données ouvertes.
-- **Séances marathon et trail** variées (idée de Théo), crampes et alimentation en ultra.
+- ✅ **Séances marathon et trail variées** (19/12, idée de Théo) : la séance dure change chaque semaine selon
+  le profil de la course (route, marathon, trail roulant, trail de montagne) : seuil, VMA, côtes longues,
+  descentes, sortie longue avec fin à allure marathon (Pfitzinger), allures personnelles dans le titre
+  (`src/calcul/seancesVariees.ts`). ✅ Crampes et ventre : Nutrition → « Crampes : ce qui marche vraiment »
+  et « Entraîner ton ventre » au-delà de 2 h 30 (Schwellnus, Miller, ISSN, Jeukendrup).
 
 ### 3.3 Étape 3 — la France entière
 
@@ -280,7 +284,10 @@ Ce qui manque encore, et comment l'obtenir :
   (3 crans ; toucher la poignée monte d'un cran). Ordinateur et tablette : carte et liste côte à côte
   comme avant. ✅ Boucles aussi (19/12) : la boucle choisie sur la carte plein écran, choix du parcours en
   haut, détail (profil, côtes, points d'eau, GPX, PDF) dans le panneau.
-- **Animations et retours tactiles** (vibrations légères), squelettes de chargement.
+- ✅ **Animations et retours tactiles** (19/12) : vibration légère au choix d'une option, au cran du
+  panneau et à la réussite (réglable dans Mon monde → Mon coureur, coupée si « réduire les animations ») ;
+  fondu à chaque changement d'écran ; squelettes de chargement (météo, profil de la boucle).
+  Safari sur iPhone ne vibre pas (le web n'y a pas accès) ; l'appli installée, si.
 - ✅ **Mode sombre** (19/12) : réglage Auto (suit le téléphone) / Clair / Sombre dans Mon monde → Mon coureur ;
   carte vectorielle en version sombre (`scripts/style_carte.py --sombre`) ; contrastes vérifiés (tests
   `src/calcul/contraste.test.ts` et scan de chaque écran). Appli installée : le choix s'applique au prochain lancement.

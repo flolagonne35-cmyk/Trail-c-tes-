@@ -1,7 +1,7 @@
 // Onglet « Profil » : mon coureur, mes points, ajouter une sortie, mes sorties, classement, barème.
 
 import { useMemo, useState } from "react";
-import { Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Platform, Pressable, ScrollView, Switch, Text, TextInput, View } from "react-native";
 
 import { Avatar3D } from "../avatar3d/Avatar3D.tsx";
 import { Monogramme } from "../composants/Monogramme.tsx";
@@ -15,6 +15,7 @@ import { choisirImage, lireCapture } from "../capture.ts";
 import { Icone, nombre, Section, Segments, Tuiles } from "../composants/communs.tsx";
 import { choisirGpx } from "../fichiers.ts";
 import type { Profil } from "../profil.ts";
+import { reglerVibrations, vibrationsActives, vibrer } from "../retour.ts";
 import { C, choisirTheme, preferenceTheme, S, type ChoixTheme } from "../theme.ts";
 
 const champ = { backgroundColor: C.fond, borderRadius: 12, paddingHorizontal: 12, minHeight: 46, fontSize: 15,
@@ -30,6 +31,7 @@ export function EcranProfil({ profil, setProfil, cotes, onPersonnaliser, onDonne
   profil: Profil; setProfil: (p: Profil) => void; cotes: Cote[]; onPersonnaliser: () => void; onDonnees: () => void;
 }) {
   const [theme, setTheme] = useState<ChoixTheme>(preferenceTheme());
+  const [vibrations, setVibrations] = useState(vibrationsActives());
   const [message, setMessage] = useState<string | null>(null);
   const [photo, setPhoto] = useState<string | null>(null);
   const [saisie, setSaisie] = useState({ date: new Date().toISOString().slice(0, 10), km: "", dplus: "", duree: "" });
@@ -252,6 +254,18 @@ export function EcranProfil({ profil, setProfil, cotes, onPersonnaliser, onDonne
             le matin ou le soir ; la carte passe aussi en sombre. Clair se lit mieux en plein soleil.
             {Platform.OS === "web" ? " La page se recharge pour tout redessiner." : " Dans l'appli installée, le changement s'applique au prochain lancement ; Auto suit déjà le téléphone."}
           </Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginTop: 6 }}>
+            <View style={{ flex: 1 }}>
+              <Text style={S.fort}>Vibrations</Text>
+              <Text style={S.petit}>
+                Un léger retour quand tu fais un choix, quand le panneau de la carte se pose, et quand une action aboutit
+                (parcours trouvés, zone gardée). Coupées aussi si ton téléphone demande de réduire les animations.
+                {Platform.OS === "web" ? " Sur le web : Android seulement (Safari sur iPhone ne vibre pas)." : ""}
+              </Text>
+            </View>
+            <Switch value={vibrations} onValueChange={(v) => { setVibrations(v); reglerVibrations(v); if (v) vibrer("succes"); }}
+                    accessibilityLabel="Vibrations" trackColor={{ true: C.montee, false: C.sable }} />
+          </View>
         </View>
       </Section>
 

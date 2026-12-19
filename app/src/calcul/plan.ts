@@ -15,6 +15,8 @@
 // - renforcement : deux courtes séances par semaine ; le renforcement musculaire réduit les
 //   blessures de surcharge de près de moitié (Lauersen et al. 2014, Br J Sports Med, méta-analyse).
 
+import { finAllureMarathon, profilCourse, seancesDures } from "./seancesVariees.ts";
+
 export type Niveau = "debutant" | "intermediaire" | "confirme";
 export type ObjectifCourse = "finir" | "performance";
 
@@ -291,7 +293,7 @@ export function genererPlan(course: CourseCible, q: Questionnaire, allureMinKm =
     const progres = Math.min(1, i / Math.max(1, construction - 1));
     const part = ratioDplus * (0.4 + 0.6 * progres);
     const lundiSemaine = new Date(debut.getTime() + i * 7 * 86400000);
-    const seances = placerJours(seancesSemaine(phase, ke, ke * part * 100, course, q, allureMinKm, allegee, plafondLongue, i % 2 === 1), q, phase);
+    const seances = placerJours(seancesSemaine(phase, ke, ke * part * 100, course, q, allureMinKm, allegee, plafondLongue, i, progres), q, phase);
     const longue = seances.find((x) => x.type === "longue");
     // la semaine suivante part de ce qui a vraiment été couru cette semaine
     if (longue && !allegee && phase !== "Affûtage") plafondLongue = Math.max(plafondLongue, longue.minutes) * (longue.minutes >= plafondLongue - 5 ? hausse : 1);
@@ -331,9 +333,11 @@ function complementDe(phase: Phase, course: CourseCible): string {
 }
 
 function seancesSemaine(phase: Phase, ke: number, dplus: number, course: CourseCible, q: Questionnaire,
-                        allure: number, allegee: boolean, plafondRecent = Infinity, alterner = false): Seance[] {
+                        allure: number, allegee: boolean, plafondRecent = Infinity, semaine = 0, progres = 0): Seance[] {
+  // une semaine sur deux, l'ordre des deux qualités s'inverse (quand une seule tient dans la semaine)
+  const alterner = semaine % 2 === 1;
+  const profil = profilCourse(course.distance_km, course.dplus_m);
   const eCourse = kmEffort(course.distance_km, course.dplus_m);
-  const raide = course.dplus_m / Math.max(course.distance_km, 1) >= 25; // ≥ 25 m de D+ par km : course montagneuse
   const res: Seance[] = [];
   if (phase === "Course") {
     res.push({ type: "footing", titre: "Footing avec quelques accélérations", detail: "30 min facile + 4 × 20 s vite, 2 à 3 jours avant",
@@ -351,7 +355,9 @@ function seancesSemaine(phase: Phase, ke: number, dplus: number, course: CourseC
   res.push({ type: "longue", titre: `Sortie longue ${heures(longueMin)}`,
              detail: phase === "Spécifique" && course.dplus_m > 300
                ? `Sur un terrain proche de la course : ≈ ${Math.round((longueMin / allure))} km, ≈ ${Math.round(dplus * 0.45)} m D+ ; teste ta nutrition`
-               : `Allure facile, en aisance respiratoire${phase === "Affûtage" ? " ; raccourcie pour arriver frais" : ""}`,
+               : profil === "marathon" && phase === "Spécifique" && !alterner && !allegee && finAllureMarathon(longueMin / allure, progres)
+                 ? `Facile au début, ${finAllureMarathon(longueMin / allure, progres)} : le corps apprend l'allure du jour J sur des jambes fatiguées (Pfitzinger)`
+                 : `Allure facile, en aisance respiratoire${phase === "Affûtage" ? " ; raccourcie pour arriver frais" : ""}`,
              minutes: longueMin,
              sortie: { km: Math.max(5, Math.round(longueMin / allure)), relief: course.dplus_m > 300 && phase !== "Base" ? "cotes" : course.dplus_m > 300 ? "vallonne" : "plat",
                        // le D+ annoncé dans le détail de la séance : les parcours proposés le visent
@@ -360,27 +366,17 @@ function seancesSemaine(phase: Phase, ke: number, dplus: number, course: CourseC
   // (ou 4 pour un coureur confirmé) : au-delà d'une séance dure sur trois, on sort de la règle des 80/20
   const assez = q.seances >= 5 || (q.seances === 4 && q.niveau === "confirme");
   const dures = allegee || phase === "Base" || !assez || q.niveau === "debutant" ? 1 : 2;
-  const qualite: Seance[] = [];
-  if (phase === "Base") {
-    qualite.push(course.dplus_m > 150
-      ? { type: "cotes", titre: "Côtes courtes (force)", detail: "Échauffement 20 min, puis montées toniques, retour en trottinant", minutes: 60, seance: q.niveau === "debutant" ? "6 × 150 m à 8 %" : "10 × 200 m à 8 %" }
-      : { type: "vma", titre: "Fractionné court", detail: "Échauffement 20 min, 10 × 30 s vite / 30 s lent, 10 min retour au calme", minutes: 50 });
-  } else if (phase === "Spécifique") {
-    qualite.push(raide
-      ? { type: "cotes", titre: "Côtes longues (allure course)", detail: "Montées longues à l'effort de la course, avec bâtons si tu en prends", minutes: 75, seance: "5 × 800 m à 7 %" }
-      : course.dplus_m > 150
-        ? { type: "cotes", titre: "Côtes moyennes", detail: "Montées soutenues, retour en trottinant", minutes: 65, seance: "8 × 400 m à 6 %" }
-        : { type: "seuil", titre: "Seuil", detail: "Échauffement 20 min, 3 × 10 min à allure semi-marathon, 2 min de récupération", minutes: 65 });
-    qualite.push(raide
-      ? { type: "descentes", titre: "Descentes (quadriceps)", detail: "Descentes rapides en relâchant, remontées en marchant", minutes: 60, seance: "6 × 400 m à 8 %" }
-      : { type: "seuil", titre: "Allure course", detail: `${q.objectif === "performance" ? "3 × 15" : "2 × 15"} min à l'allure visée le jour J`, minutes: 70 });
-  } else {
-    qualite.push({ type: "seuil", titre: "Rappel d'allure", detail: "Échauffement, 3 × 6 min à l'allure de course, retour au calme", minutes: 50 });
-  }
+  // séances dures variées : une forme différente chaque semaine, selon la course (seancesVariees.ts)
+  const qualite: Seance[] = phase === "Base" || phase === "Spécifique"
+    ? seancesDures(profil, phase, semaine)
+    : [{ type: "seuil", titre: "Rappel d'allure", detail: "Échauffement, 3 × 6 min à l'allure de course, retour au calme", minutes: 50 }];
   // allures personnelles (d'après mes records) et relief accessible
   const al = (() => { const v = meilleurVdot(q.records); return v ? allures(v) : null; })();
   for (const x of qualite) {
-    if (al && (x.type === "seuil")) x.detail += x.titre === "Seuil" ? ` (seuil ≈ ${allureTexte(al.seuil)} /km)` : ` (repère seuil ${allureTexte(al.seuil)} /km)`;
+    if (al && x.type === "seuil") {
+      x.detail += /marathon|Progressif/i.test(x.titre) ? ` (allure marathon ≈ ${allureTexte(al.marathon)} /km)`
+        : /^(Seuil|Tempo)/.test(x.titre) ? ` (seuil ≈ ${allureTexte(al.seuil)} /km)` : ` (repère seuil ${allureTexte(al.seuil)} /km)`;
+    }
     if (al && x.type === "vma") x.detail += ` (rapide ≈ ${allureTexte(al.vma)} /km)`;
     if (q.terrain === "plat" && (x.type === "cotes" || x.type === "descentes")) {
       // pas de côte près de chez moi : escaliers, ponts, parkings, ou tapis incliné
