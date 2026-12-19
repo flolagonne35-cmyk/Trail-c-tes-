@@ -93,7 +93,7 @@ const CAS = [
     const lignes = [];
     if (n) {
       await p.getByRole("button", { name: /^Voir / }).last().click(); await p.waitForTimeout(1500);
-      await p.getByRole("tab", { name: "Liste seule" }).click(); await p.waitForTimeout(800);
+      await p.getByRole("tab", { name: "Liste", exact: true }).click(); await p.waitForTimeout(800);
       for (const l of await p.getByRole("button", { name: /^(Côte|Descente) \d+ :/ }).all()) lignes.push(await l.getAttribute("aria-label"));
     }
     const fautes = [];

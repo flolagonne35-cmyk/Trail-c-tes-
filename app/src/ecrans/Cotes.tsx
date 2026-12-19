@@ -16,10 +16,12 @@ import { dureeLisible, tempsTrajets } from "../calcul/trajets.ts";
 import { zoomAjuste } from "../calcul/tuiles.ts";
 import { Carte, couleurPente, type Marqueur } from "../composants/Carte.tsx";
 import { Icone, nombre, Segments } from "../composants/communs.tsx";
+import { Panneau } from "../composants/Panneau.tsx";
+import { HAUTEUR_REPLIE, type Cran } from "../calcul/panneau.ts";
 import { CarteHorsLigne } from "../composants/HorsLigne.tsx";
 import { BarreDepart, estInconnu, type Localisation, type PointDepart } from "../composants/BarreDepart.tsx";
 import { pointsEauAutour } from "../pointsEau.ts";
-import { C, S } from "../theme.ts";
+import { C, OMBRE, S } from "../theme.ts";
 import { FILTRES_DEFAUT, RechercheCotes, titreResultats } from "./RechercheCotes.tsx";
 
 export type { Localisation, PointDepart } from "../composants/BarreDepart.tsx";
@@ -250,10 +252,19 @@ export function EcranCotes({ toutes, depart, localisation, filtres, setFiltres, 
     return () => { actif = false; };
   }, [cleEau, position.lat, position.lon]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // carte plein écran (téléphone, vue carte) : barre posée en haut, liste dans un panneau qu'on tire
+  const pleinEcran = resultats && vue === "carte" && !largeEcran && !horsZone && affichees.length > 0;
+  const [ecran, setEcran] = useState({ l: 0, h: 0 });
+  const [hBarre, setHBarre] = useState(0);
+  const [hPanneau, setHPanneau] = useState(HAUTEUR_REPLIE);
+  const [cranDemande, setCranDemande] = useState<Cran | undefined>(undefined);
+  const pointsCadrage = [position, ...affichees.slice(0, 10).map((c) => ({ lat: c.lat, lon: c.lon }))];
   const carte = (
-    <Carte hauteur={largeEcran ? 480 : 300} centre={position} position={position} legende={LEGENDE}
+    <Carte hauteur={pleinEcran ? ecran.h : largeEcran ? 480 : 300} centre={position} position={position} legende={LEGENDE}
+           pleinEcran={pleinEcran} marges={pleinEcran ? { haut: hBarre, bas: hPanneau, basCentrage: HAUTEUR_REPLIE } : undefined}
            rayonM={cotes.length ? filtres.rayonM : undefined}
-           zoom={zoomAjuste([position, ...affichees.slice(0, 10).map((c) => ({ lat: c.lat, lon: c.lon }))], 360, 380, 11, 16)}
+           zoom={pleinEcran ? zoomAjuste(pointsCadrage, ecran.l, Math.max(200, ecran.h - hBarre - HAUTEUR_REPLIE), 11, 16)
+             : zoomAjuste(pointsCadrage, 360, 380, 11, 16)}
            cle={`${position.lat},${position.lon},${affichees.length},${surCarte.slice(0, 40).map((c) => c.id).join("-")}`}
            traces={surCarte.map((c) => ({ id: c.id, couleur: couleurPente(c.pente_moy_pct),
                                            points: c.geometrie.map(([lon, lat]) => ({ lat, lon })) }))}
@@ -267,8 +278,116 @@ export function EcranCotes({ toutes, depart, localisation, filtres, setFiltres, 
            }))]} />
   );
 
+  const enteteResultats = (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={S.fort}>{titreResultats(cotes.length, total, mot)}</Text>
+        <Text style={S.petit} numberOfLines={1}>{resumeFiltres(filtres)}</Text>
+      </View>
+      <Pressable onPress={() => setResultats(false)} accessibilityRole="button"
+                 accessibilityLabel={`Modifier la recherche${nbFiltres ? `, ${nbFiltres} critères` : ""}`}
+                 style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 40, paddingHorizontal: 14,
+                          borderRadius: 12, backgroundColor: C.sable }}>
+        <Icone nom="filtres" couleur={C.encre} taille={18} />
+        <Text style={{ fontSize: 14, fontWeight: "700", color: C.encre }}>Modifier</Text>
+      </Pressable>
+    </View>
+  );
+  // tri, messages et liste : les mêmes sous la carte (ordinateur), seuls (« Liste ») ou dans le panneau (plein écran)
+  const listeResultats = (
+    <>
+    {total > 1 && <BarreTri f={filtres} setF={setFiltres} total={total} />}
+
+    {!cotes.length && auDela.length > 0 && (
+      <Text style={[S.petit, { marginTop: 14 }]}>
+        Rien à moins de {filtres.rayonM / 1000} km avec ces filtres : voici les plus proches.
+      </Text>
+    )}
+    {enCalcul && (
+      <View style={{ flexDirection: "row", gap: 8, alignItems: "center", marginTop: 14 }}>
+        <ActivityIndicator color={C.montee} /><Text style={S.petit}>Calcul des côtes…</Text>
+      </View>
+    )}
+    {vue === "carte" && affichees.length > CARTE_MAX && (
+      <Text style={[S.petit, { marginTop: 10 }]}>La carte montre les {CARTE_MAX} premières selon le tri ; la liste les contient toutes.</Text>
+    )}
+    <View style={{ gap: 12, marginTop: 16, opacity: enCalcul ? 0.5 : 1 }}>
+      {affichees.slice(0, nbListe).map((c, i) => (
+        <LigneCote key={c.id} c={c} rang={i + 1} position={position} allurePlat={allurePlat} ici={ici}
+                   adresse={c.adresse || adresses[c.id]} onPress={() => onChoisir(c, i + 1)} />
+      ))}
+    </View>
+    {affichees.length > nbListe && (
+      <Pressable onPress={() => setNbListe(nbListe + 30)} accessibilityRole="button" style={[S.boutonClair, { marginTop: 14 }]}>
+        <Text style={S.boutonClairTexte}>Voir 30 {mot}s de plus ({nombre(affichees.length - nbListe)} restantes)</Text>
+      </Pressable>
+    )}
+    </>
+  );
+  const credits = (
+    <Text style={[S.petit, { marginTop: 18 }]}>
+      Distances à vol d'oiseau, temps estimés ; le détail d'une côte donne l'itinéraire calculé. Altitudes IGN RGE ALTI,
+      réseau BD TOPO, adresses BAN (Licence Ouverte) · revêtements et points d'eau © contributeurs OpenStreetMap (ODbL).
+    </Text>
+  );
+  const texteEau = eau.length > 0 && (
+    <Text style={[S.petit, { marginTop: 8 }]}>
+      💧 {eau.length} point{eau.length > 1 ? "s" : ""} d'eau potable à moins de 300 m de ces côtes
+      (© contributeurs OpenStreetMap), à vérifier sur place.
+    </Text>
+  );
+  const nomZone = depart.nom === "Ma position" ? "ta position" : depart.nom;
+
+  if (pleinEcran) {
+    return (
+      // key : un nouveau bloc. Sinon React réutilise celui de la page en défilement, et react-native-web
+      // ne surveille la taille (onLayout) que des blocs qui l'avaient dès leur création : la carte restait vide.
+      <View key="plein-ecran" style={{ flex: 1, backgroundColor: C.carte }}
+            onLayout={(e) => setEcran({ l: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
+        {ecran.h > 0 && carte}
+        <View style={{ position: "absolute", left: 10, right: 10, top: 8 }}
+              onLayout={(e) => setHBarre(Math.round(e.nativeEvent.layout.height + 8))}>
+          <View style={[{ backgroundColor: C.blanc, borderRadius: 18, padding: 8, gap: 8 }, OMBRE]}>
+            <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
+              <Pressable onPress={onRecherche} accessibilityRole="search" accessibilityLabel={`Point de départ : ${depart.nom}. Changer`}
+                         style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 6, minHeight: 44 }}>
+                <Icone nom="recherche" couleur={C.gris} taille={18} />
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={[S.surtitre, { fontSize: 11 }]}>{sens === "descente" ? "Descentes autour de" : "Côtes autour de"}</Text>
+                  <Text style={{ fontSize: 16, fontWeight: "700", color: C.encre }} numberOfLines={1}>{depart.nom}</Text>
+                </View>
+              </Pressable>
+              <Pressable onPress={onLocaliser} accessibilityRole="button" accessibilityLabel="Me localiser"
+                         style={{ width: 44, height: 44, borderRadius: 12, alignItems: "center", justifyContent: "center",
+                                  backgroundColor: depart.gps ? C.montee : C.encre }}>
+                {localisation === "en_cours" ? <ActivityIndicator color={C.fond} /> : <Icone nom="position" couleur={C.fond} taille={20} />}
+              </Pressable>
+            </View>
+            <View style={{ flexDirection: "row", gap: 8 }}>
+              <View style={{ flex: 3 }}>
+                <Segments compact options={[["montee", "Montées"], ["descente", "Descentes"]]} valeur={mode} onChange={setMode} />
+              </View>
+              <View style={{ flex: 2 }}>
+                <Segments compact options={[["carte", "Carte"], ["liste", "Liste"]]} valeur={vue} onChange={setVue} />
+              </View>
+            </View>
+          </View>
+        </View>
+        {ecran.h > 0 && (
+          <Panneau hauteurEcran={ecran.h} haut={hBarre} entete={enteteResultats} cranDemande={cranDemande}
+                   onCran={(c, h) => { setHPanneau(h); setCranDemande(c); }}>
+            {texteEau}
+            {listeResultats}
+            <CarteHorsLigne centre={position} nom={nomZone} />
+            {credits}
+          </Panneau>
+        )}
+      </View>
+    );
+  }
+
   return (
-    <View style={{ flex: 1 }}>
+    <View key="defilement" style={{ flex: 1 }}>
       <ScrollView ref={defilement} style={S.ecran} contentContainerStyle={S.contenu} keyboardShouldPersistTaps="handled">
         <BarreDepart titre={sens === "descente" ? "Descentes autour de" : "Côtes autour de"} depart={depart} localisation={localisation}
                      onRecherche={onRecherche} onLocaliser={onLocaliser} />
@@ -286,22 +405,10 @@ export function EcranCotes({ toutes, depart, localisation, filtres, setFiltres, 
                           onValider={(f) => { setFiltres(f); setResultats(true); }} />
         ) : (
           <>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 14 }}>
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={S.fort}>{titreResultats(cotes.length, total, mot)}</Text>
-                <Text style={S.petit} numberOfLines={1}>{resumeFiltres(filtres)}</Text>
-              </View>
-              <Pressable onPress={() => setResultats(false)} accessibilityRole="button"
-                         accessibilityLabel={`Modifier la recherche${nbFiltres ? `, ${nbFiltres} critères` : ""}`}
-                         style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 40, paddingHorizontal: 14,
-                                  borderRadius: 12, backgroundColor: C.sable }}>
-                <Icone nom="filtres" couleur={C.encre} taille={18} />
-                <Text style={{ fontSize: 14, fontWeight: "700", color: C.encre }}>Modifier</Text>
-              </Pressable>
-            </View>
+            <View style={{ marginTop: 14 }}>{enteteResultats}</View>
 
             <View style={{ marginTop: 16 }}>
-              <Segments options={[["carte", "Carte et liste"], ["liste", "Liste seule"]]} valeur={vue} onChange={setVue} />
+              <Segments options={[["carte", "Carte"], ["liste", "Liste"]]} valeur={vue} onChange={setVue} />
             </View>
 
             {!affichees.length ? (
@@ -319,51 +426,18 @@ export function EcranCotes({ toutes, depart, localisation, filtres, setFiltres, 
                 {vue === "carte" && (
                   <>
                     <View style={{ marginTop: 14 }}>{carte}</View>
-                    {eau.length > 0 && (
-                      <Text style={[S.petit, { marginTop: 8 }]}>
-                        💧 {eau.length} point{eau.length > 1 ? "s" : ""} d'eau potable à moins de 300 m de ces côtes
-                        (© contributeurs OpenStreetMap), à vérifier sur place.
-                      </Text>
-                    )}
+                    {texteEau}
                   </>
                 )}
 
-                {total > 1 && <BarreTri f={filtres} setF={setFiltres} total={total} />}
-
-                {!cotes.length && auDela.length > 0 && (
-                  <Text style={[S.petit, { marginTop: 14 }]}>
-                    Rien à moins de {filtres.rayonM / 1000} km avec ces filtres : voici les plus proches.
-                  </Text>
-                )}
-                {enCalcul && (
-                  <View style={{ flexDirection: "row", gap: 8, alignItems: "center", marginTop: 14 }}>
-                    <ActivityIndicator color={C.montee} /><Text style={S.petit}>Calcul des côtes…</Text>
-                  </View>
-                )}
-                {vue === "carte" && affichees.length > CARTE_MAX && (
-                  <Text style={[S.petit, { marginTop: 10 }]}>La carte montre les {CARTE_MAX} premières selon le tri ; la liste les contient toutes.</Text>
-                )}
-                <View style={{ gap: 12, marginTop: 16, opacity: enCalcul ? 0.5 : 1 }}>
-                  {affichees.slice(0, nbListe).map((c, i) => (
-                    <LigneCote key={c.id} c={c} rang={i + 1} position={position} allurePlat={allurePlat} ici={ici}
-                               adresse={c.adresse || adresses[c.id]} onPress={() => onChoisir(c, i + 1)} />
-                  ))}
-                </View>
-                {affichees.length > nbListe && (
-                  <Pressable onPress={() => setNbListe(nbListe + 30)} accessibilityRole="button" style={[S.boutonClair, { marginTop: 14 }]}>
-                    <Text style={S.boutonClairTexte}>Voir 30 {mot}s de plus ({nombre(affichees.length - nbListe)} restantes)</Text>
-                  </Pressable>
-                )}
-                {vue === "carte" && <CarteHorsLigne centre={position} nom={depart.nom === "Ma position" ? "ta position" : depart.nom} />}
+                {listeResultats}
+                {vue === "carte" && <CarteHorsLigne centre={position} nom={nomZone} />}
               </>
             )}
           </>
         )}
 
-        <Text style={[S.petit, { marginTop: 18 }]}>
-          Distances à vol d'oiseau, temps estimés ; le détail d'une côte donne l'itinéraire calculé. Altitudes IGN RGE ALTI,
-          réseau BD TOPO, adresses BAN (Licence Ouverte) · revêtements et points d'eau © contributeurs OpenStreetMap (ODbL).
-        </Text>
+        {credits}
       </ScrollView>
     </View>
   );

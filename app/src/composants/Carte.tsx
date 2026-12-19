@@ -21,14 +21,33 @@ const Z_MAX = 18;
 export type Trace = { id: number; points: Position[]; couleur: string; epaisseur?: number };
 export type Marqueur = { id: string; position: Position; texte: string; couleur: string; label: string; onPress?: () => void };
 
-export function Carte({ hauteur = 300, centre: centreInitial, zoom: zoomInitial, traces = [], marqueurs = [],
-                        position, rayonM, cle, legende }: {
+/**
+ * Carte plein écran : bandes couvertes par d'autres éléments posés dessus (barre de recherche en
+ * haut, panneau de la liste en bas), en pixels. Aucun numéro n'y est posé (on ne pourrait pas le
+ * toucher), les boutons et la légende se placent sous la barre, et le point demandé est centré dans
+ * la partie visible (`basCentrage` : hauteur du panneau replié, pour ne pas bouger la carte quand on
+ * tire le panneau).
+ */
+export type Marges = { haut: number; bas: number; basCentrage?: number };
+
+export function Carte({ hauteur = 300, centre: centreDemande, zoom: zoomInitial, traces = [], marqueurs = [],
+                        position, rayonM, cle, legende, marges, pleinEcran = false }: {
   hauteur?: number; centre: Position; zoom: number; traces?: Trace[]; marqueurs?: Marqueur[];
   position?: Position; rayonM?: number; cle: string; // une nouvelle clé recentre la carte
   legende?: [string, string][]; // [couleur, texte], posée dans la carte plutôt qu'en dessous
+  marges?: Marges; pleinEcran?: boolean;
 }) {
   // au-delà de zMax + 1, les tuiles agrandies deviennent floues
   zoomInitial = Math.min(zoomInitial, SOURCE.zMax + 1);
+  const mHaut = marges?.haut ?? 0;
+  const mBas = marges?.bas ?? 0;
+  // centre de la carte placé sous le point demandé pour qu'il tombe au milieu de la partie visible
+  const decalageY = ((marges?.basCentrage ?? mBas) - mHaut) / 2;
+  const centreInitial = useMemo(() => {
+    if (!decalageY) return centreDemande;
+    const [x, y] = versPixel(centreDemande, zoomInitial);
+    return versPosition(x, y + decalageY, zoomInitial);
+  }, [centreDemande.lat, centreDemande.lon, zoomInitial, decalageY]); // eslint-disable-line react-hooks/exhaustive-deps
   const [largeur, setLargeur] = useState(0);
   const [centre, setCentre] = useState(centreInitial);
   const [zoom, setZoom] = useState(zoomInitial);
@@ -41,7 +60,7 @@ export function Carte({ hauteur = 300, centre: centreInitial, zoom: zoomInitial,
   useEffect(() => {
     setCentre(centreInitial);
     setZoom(zoomInitial);
-  }, [cle]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [cle, mHaut]); // eslint-disable-line react-hooks/exhaustive-deps -- mHaut : barre mesurée après l'affichage
 
   const glissement = useMemo(() => PanResponder.create({
     onStartShouldSetPanResponder: () => true,
@@ -65,8 +84,8 @@ export function Carte({ hauteur = 300, centre: centreInitial, zoom: zoomInitial,
   const visibles: { m: Marqueur; x: number; y: number }[] = [];
   for (const m of largeur ? marqueurs : []) {
     const [x, y] = ecran(m.position);
-    if (x < 15 || y < 15 || x > largeur - 15 || y > hauteur - 15 || (x > largeur - 62 && y < 150)) continue;
-    if (legende?.length && x < 240 && y < 50) continue; // sous la légende
+    if (x < 15 || y < mHaut + 15 || x > largeur - 15 || y > hauteur - mBas - 15 || (x > largeur - 62 && y < mHaut + 150)) continue;
+    if (legende?.length && x < 240 && y < mHaut + 50) continue; // sous la légende
     if (visibles.some((v) => Math.hypot(v.x - x, v.y - y) < 28)) continue;
     visibles.push({ m, x, y });
   }
@@ -83,7 +102,7 @@ export function Carte({ hauteur = 300, centre: centreInitial, zoom: zoomInitial,
 
   return (
     <View onLayout={(e: LayoutChangeEvent) => setLargeur(e.nativeEvent.layout.width)}
-          style={[{ height: hauteur, overflow: "hidden", backgroundColor: C.carte, borderRadius: 16 },
+          style={[{ height: hauteur, overflow: "hidden", backgroundColor: C.carte, borderRadius: pleinEcran ? 0 : 16 },
                   Platform.OS === "web" ? ({ touchAction: "none", cursor: "grab" } as object) : null]}
           accessibilityLabel={`Carte : ${traces.length} côte${traces.length > 1 ? "s" : ""}`}>
       <View style={[{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0 }, decalage]} {...glissement.panHandlers}>
@@ -132,7 +151,7 @@ export function Carte({ hauteur = 300, centre: centreInitial, zoom: zoomInitial,
           </Pressable>
         ))}
       </View>
-      <View style={{ position: "absolute", right: 8, top: 8, gap: 6 }}>
+      <View style={{ position: "absolute", right: 8, top: mHaut + 8, gap: 6 }}>
         {bouton("+", "Zoomer", () => zoomer(1), zoom >= Z_MAX)}
         {bouton("−", "Dézoomer", () => zoomer(-1), zoom <= SOURCE.zMin)}
         {bouton("◎", "Recentrer", () => { setCentre(centreInitial); setZoom(zoomInitial); },
@@ -140,7 +159,7 @@ export function Carte({ hauteur = 300, centre: centreInitial, zoom: zoomInitial,
       </View>
       {legende?.length ? (
         <View pointerEvents="none"
-              style={{ position: "absolute", left: 8, top: 8, flexDirection: "row", gap: 10, paddingHorizontal: 10, paddingVertical: 6,
+              style={{ position: "absolute", left: 8, top: mHaut + 8, flexDirection: "row", gap: 10, paddingHorizontal: 10, paddingVertical: 6,
                        borderRadius: 12, backgroundColor: "rgba(255,255,255,0.92)" }}>
           {legende.map(([couleur, texte]) => (
             <View key={texte} style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
@@ -150,7 +169,7 @@ export function Carte({ hauteur = 300, centre: centreInitial, zoom: zoomInitial,
           ))}
         </View>
       ) : null}
-      <Text style={{ position: "absolute", left: 6, bottom: 4, fontSize: 10, color: C.encre, backgroundColor: "rgba(255,255,255,0.75)",
+      <Text style={{ position: "absolute", left: 6, bottom: mBas + 4, fontSize: 10, color: C.encre, backgroundColor: "rgba(255,255,255,0.75)",
                      paddingHorizontal: 4, borderRadius: 3 }}>Plan IGN © IGN</Text>
     </View>
   );

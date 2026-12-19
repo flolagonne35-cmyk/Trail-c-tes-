@@ -275,8 +275,10 @@ Ce qui manque encore, et comment l'obtenir :
 
 - **Une vraie identité** : logo, icône, couleurs et typographie dédiées (une police sport
   lisible), illustrations des états vides.
-- **Carte plein écran** comme écran principal des côtes, avec une feuille qu'on tire vers le haut
-  pour la liste (le geste des applis de cartes).
+- ✅ **Carte plein écran** (19/12, téléphone) : les côtes trouvées s'affichent sur une carte qui prend
+  tout l'écran, barre de départ compacte posée dessus, liste dans un panneau qu'on tire vers le haut
+  (3 crans ; toucher la poignée monte d'un cran). Ordinateur et tablette : carte et liste côte à côte
+  comme avant. Reste : même chose pour l'écran des boucles.
 - **Animations et retours tactiles** (vibrations légères), squelettes de chargement.
 - **Mode sombre** (courir tôt ou tard).
 - Tests avec 5 vrais coureurs, en les regardant utiliser l'appli sans rien expliquer.

@@ -204,18 +204,20 @@ export function Section({ titre, action, onAction, children }: {
 }
 
 /** Choix exclusif en ligne (sous-onglets d'un écran). */
-export function Segments<T extends string>({ options, valeur, onChange }: {
+export function Segments<T extends string>({ options, valeur, onChange, compact = false }: {
   options: [T, string][]; valeur: T; onChange: (v: T) => void;
+  /** version basse, pour une barre posée sur la carte */
+  compact?: boolean;
 }) {
   return (
-    <View accessibilityRole="tablist" style={{ flexDirection: "row", backgroundColor: C.sable, borderRadius: 16, padding: 4 }}>
+    <View accessibilityRole="tablist" style={{ flexDirection: "row", backgroundColor: C.sable, borderRadius: compact ? 12 : 16, padding: compact ? 3 : 4 }}>
       {options.map(([v, nom]) => {
         const actif = v === valeur;
         return (
           <Pressable key={v} onPress={() => onChange(v)} accessibilityRole="tab" aria-selected={actif}
-                     style={{ flex: 1, minHeight: 44, borderRadius: 13, alignItems: "center", justifyContent: "center", paddingHorizontal: 4,
+                     style={{ flex: 1, minHeight: compact ? 36 : 44, borderRadius: compact ? 10 : 13, alignItems: "center", justifyContent: "center", paddingHorizontal: 4,
                               backgroundColor: actif ? C.blanc : "transparent", ...(actif ? OMBRE : null) }}>
-            <Text style={{ fontSize: 15, fontWeight: actif ? "800" : "600", color: actif ? C.encre : C.gris }} numberOfLines={1}>{nom}</Text>
+            <Text style={{ fontSize: compact ? 14 : 15, fontWeight: actif ? "800" : "600", color: actif ? C.encre : C.gris }} numberOfLines={1}>{nom}</Text>
           </Pressable>
         );
       })}
