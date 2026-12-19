@@ -56,7 +56,7 @@ function CarteProposition({ p, rang, reps, allurePlat, onOuvrir }: { p: Proposit
              traces={[{ id: p.cote.id, points: trace, couleur: couleurPente(p.pente), epaisseur: 6 }]}
              marqueurs={[
                { id: "d", position: p.depart, texte: "D", couleur: C.descente, label: "Départ de la répétition" },
-               { id: "a", position: p.arrivee, texte: "A", couleur: C.encre, label: "Fin de la répétition" },
+               { id: "a", position: p.arrivee, texte: "A", couleur: C.marqueur, label: "Fin de la répétition" },
              ]} />
       <Text style={[S.petit, { color: C.encre }]}>
         Départ {p.debutM > 0 ? `à ${nombre(p.debutM)} m du ${descente ? "sommet" : "pied"}` : `au ${descente ? "sommet" : "pied"}`} ·

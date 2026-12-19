@@ -1,7 +1,7 @@
 // Onglet « Profil » : mon coureur, mes points, ajouter une sortie, mes sorties, classement, barème.
 
 import { useMemo, useState } from "react";
-import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
 import { Avatar3D } from "../avatar3d/Avatar3D.tsx";
 import { Monogramme } from "../composants/Monogramme.tsx";
@@ -15,7 +15,7 @@ import { choisirImage, lireCapture } from "../capture.ts";
 import { Icone, nombre, Section, Segments, Tuiles } from "../composants/communs.tsx";
 import { choisirGpx } from "../fichiers.ts";
 import type { Profil } from "../profil.ts";
-import { C, S } from "../theme.ts";
+import { C, choisirTheme, preferenceTheme, S, type ChoixTheme } from "../theme.ts";
 
 const champ = { backgroundColor: C.fond, borderRadius: 12, paddingHorizontal: 12, minHeight: 46, fontSize: 15,
                 color: C.encre } as const;
@@ -29,6 +29,7 @@ const STATUT: Record<Activite["statut"], [string, string, string]> = {
 export function EcranProfil({ profil, setProfil, cotes, onPersonnaliser, onDonnees }: {
   profil: Profil; setProfil: (p: Profil) => void; cotes: Cote[]; onPersonnaliser: () => void; onDonnees: () => void;
 }) {
+  const [theme, setTheme] = useState<ChoixTheme>(preferenceTheme());
   const [message, setMessage] = useState<string | null>(null);
   const [photo, setPhoto] = useState<string | null>(null);
   const [saisie, setSaisie] = useState({ date: new Date().toISOString().slice(0, 10), km: "", dplus: "", duree: "" });
@@ -238,6 +239,19 @@ export function EcranProfil({ profil, setProfil, cotes, onPersonnaliser, onDonne
             demande une saison d'ultra-traileur.
           </Text>
           <Text style={S.petit}>Seules les sorties faites après la création du compte comptent.</Text>
+        </View>
+      </Section>
+
+      <Section titre="Affichage">
+        <View style={[S.carte, { marginTop: 0, gap: 10 }]}>
+          <Text style={S.fort}>Thème</Text>
+          <Segments options={[["auto", "Auto"], ["clair", "Clair"], ["sombre", "Sombre"]]} valeur={theme}
+                    onChange={(t) => { setTheme(t); choisirTheme(t); }} />
+          <Text style={S.petit}>
+            Auto suit le réglage de ton téléphone. Sombre repose les yeux et la batterie (écrans OLED) pour courir tôt
+            le matin ou le soir ; la carte passe aussi en sombre. Clair se lit mieux en plein soleil.
+            {Platform.OS === "web" ? " La page se recharge pour tout redessiner." : " Dans l'appli installée, le changement s'applique au prochain lancement ; Auto suit déjà le téléphone."}
+          </Text>
         </View>
       </Section>
 

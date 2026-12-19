@@ -115,12 +115,12 @@ export function EcranMesCourses({ courses, setCourses, onPreparer, onRetour }: {
           </Pressable>
         )}
         {suivante ? (
-          <View style={{ marginTop: 8, borderRadius: 22, backgroundColor: C.encre, padding: 18, gap: 6 }}>
+          <View style={{ marginTop: 8, borderRadius: 22, backgroundColor: C.bandeau, padding: 18, gap: 6 }}>
             <Text style={{ color: "#F4F1EAB3", fontSize: 12, fontWeight: "700", letterSpacing: 1, textTransform: "uppercase" }}>
               Prochaine course · {NOMS_STATUT[suivante.statut].toLowerCase()}
             </Text>
             <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 12 }}>
-              <Text style={{ flex: 1, color: C.fond, fontSize: 24, fontWeight: "800" }} numberOfLines={2}>{suivante.nom}</Text>
+              <Text style={{ flex: 1, color: C.clair, fontSize: 24, fontWeight: "800" }} numberOfLines={2}>{suivante.nom}</Text>
               <View style={{ alignItems: "flex-end" }}>
                 <Text style={{ color: C.montee, fontSize: 34, fontWeight: "900" }}>{j === 0 ? "Jour J" : `J-${j}`}</Text>
               </View>
@@ -134,7 +134,7 @@ export function EcranMesCourses({ courses, setCourses, onPreparer, onRetour }: {
             </Text>
             <Pressable onPress={() => onPreparer(suivante)} accessibilityRole="button"
                        style={[S.bouton, { backgroundColor: C.montee, marginTop: 8 }]}>
-              <Text style={[S.boutonTexte, { color: C.blanc }]}>Préparer cette course : mon plan</Text>
+              <Text style={[S.boutonTexte, { color: C.pur }]}>Préparer cette course : mon plan</Text>
             </Pressable>
           </View>
         ) : (

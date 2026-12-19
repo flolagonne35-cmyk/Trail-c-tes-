@@ -13,7 +13,7 @@ import {
 } from "../calcul/tuiles.ts";
 import { tuileLocale } from "../cartesHorsLigne.ts";
 import { FondVectoriel, VECTEUR_POSSIBLE } from "./FondVectoriel.tsx";
-import { C } from "../theme.ts";
+import { C, SOMBRE } from "../theme.ts";
 
 const SOURCE = SOURCE_IGN;
 const Z_MAX = 18;
@@ -116,7 +116,7 @@ export function Carte({ hauteur = 300, centre: centreDemande, zoom: zoomInitial,
         {/* voile clair sur le Plan IGN en images : le fond s'efface, les côtes ressortent (le style vectoriel est déjà doux) */}
         {fond !== "pret" && (
           <View pointerEvents="none" style={{ position: "absolute", left: -2000, right: -2000, top: -2000, bottom: -2000,
-                                              backgroundColor: "rgba(244,241,234,0.38)" }} />
+                                              backgroundColor: SOMBRE ? "rgba(16,23,19,0.5)" : "rgba(244,241,234,0.38)" }} />
         )}
         {largeur > 0 && (
           <Svg width={largeur} height={hauteur} style={{ position: "absolute", left: 0, top: 0 }} pointerEvents="none">
@@ -144,10 +144,10 @@ export function Carte({ hauteur = 300, centre: centreDemande, zoom: zoomInitial,
           <Pressable key={m.id} onPress={m.onPress} accessibilityRole={m.onPress ? "button" : "image"} accessibilityLabel={m.label}
                      hitSlop={8}
                      style={{ position: "absolute", left: x - 15, top: y - 15, width: 30, height: 30, borderRadius: 15,
-                              backgroundColor: m.couleur, borderWidth: 2.5, borderColor: C.blanc, alignItems: "center",
+                              backgroundColor: m.couleur, borderWidth: 2.5, borderColor: C.pur, alignItems: "center",
                               justifyContent: "center", shadowColor: "#000", shadowOpacity: 0.25, shadowRadius: 4,
                               shadowOffset: { width: 0, height: 2 }, elevation: 3 }}>
-            <Text style={{ color: C.blanc, fontSize: 13, fontWeight: "800" }}>{m.texte}</Text>
+            <Text style={{ color: texteSur(m.couleur), fontSize: 13, fontWeight: "800" }}>{m.texte}</Text>
           </Pressable>
         ))}
       </View>
@@ -160,7 +160,7 @@ export function Carte({ hauteur = 300, centre: centreDemande, zoom: zoomInitial,
       {legende?.length ? (
         <View pointerEvents="none"
               style={{ position: "absolute", left: 8, top: mHaut + 8, flexDirection: "row", gap: 10, paddingHorizontal: 10, paddingVertical: 6,
-                       borderRadius: 12, backgroundColor: "rgba(255,255,255,0.92)" }}>
+                       borderRadius: 12, backgroundColor: `${C.blanc}EB` }}>
           {legende.map(([couleur, texte]) => (
             <View key={texte} style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
               <View style={{ width: 14, height: 5, borderRadius: 3, backgroundColor: couleur }} />
@@ -169,13 +169,26 @@ export function Carte({ hauteur = 300, centre: centreDemande, zoom: zoomInitial,
           ))}
         </View>
       ) : null}
-      <Text style={{ position: "absolute", left: 6, bottom: mBas + 4, fontSize: 10, color: C.encre, backgroundColor: "rgba(255,255,255,0.75)",
+      <Text style={{ position: "absolute", left: 6, bottom: mBas + 4, fontSize: 10, color: C.encre, backgroundColor: `${C.blanc}BF`,
                      paddingHorizontal: 4, borderRadius: 3 }}>Plan IGN © IGN</Text>
     </View>
   );
 }
 
+/**
+ * Texte lisible posé sur une pastille de couleur : blanc sur les couleurs foncées, encre très foncée sur
+ * les claires (l'orange doux des côtes < 7 % : blanc dessus n'atteint que 2,2 de contraste).
+ */
+export function texteSur(fond: string): string {
+  const m = /^#([0-9a-f]{6})/i.exec(fond);
+  if (!m) return C.pur;
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16) / 255)
+    .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return (1.05 / (l + 0.05)) >= 3 ? C.pur : "#14231B";
+}
+
 /** Couleur d'une côte selon sa pente moyenne. */
 export function couleurPente(pente: number): string {
-  return pente >= 10 ? C.monteeFonce : pente >= 7 ? C.montee : C.monteeDouce;
+  return pente >= 10 ? C.penteForte : pente >= 7 ? C.montee : C.monteeDouce;
 }

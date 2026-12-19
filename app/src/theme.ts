@@ -3,29 +3,30 @@
 // le 02/12 par Florian) pour les surfaces secondaires : boutons clairs, sélecteurs, puces, barre d'onglets. Beaucoup d'air : marges de
 // 24 px, 28 px entre deux blocs, cartes sans bordure ni bande de couleur, ombre très douce.
 
-import { Platform, StyleSheet } from "react-native";
+import { Appearance, Platform, StyleSheet } from "react-native";
 
-export const C = {
-  fond: "#F6F4EF",
-  encre: "#14231B",
-  foret: "#1F3D2E", // fonds sombres (bandeau d'accueil, barre latérale)
-  gris: "#535D57", // lisible aussi sur le Sable (contraste ≥ 4,5)
-  sable: "#E2DCCE", // surfaces secondaires (boutons clairs, sélecteurs, puces)
-  blanc: "#FFFFFF",
-  aire: "#EAE5DA", // filets et fonds de jauges
-  montee: "#D9541E",
-  monteeDouce: "#E39A2D",
-  monteeFonce: "#8A2F08",
-  monteeClair: "#FBE3D6",
-  descente: "#2F6F9F",
-  descenteFonce: "#1D4A6E",
-  descenteClair: "#DCEAF4",
-  plat: "#7A7F78",
-  platFonce: "#3F463F",
-  platClair: "#E6E6DF",
-  carte: "#E3EAD9",
-  carteRiviere: "#C9D6BD",
-};
+import { PALETTES } from "./calcul/palettes.ts";
+
+export { PALETTES };
+
+/** Réglage du thème : « auto » suit le téléphone (clair le jour, sombre si le téléphone l'est). */
+export type ChoixTheme = "auto" | "clair" | "sombre";
+const CLE_THEME = "trail-cotes.theme";
+export function preferenceTheme(): ChoixTheme {
+  try {
+    const v = globalThis.localStorage?.getItem(CLE_THEME);
+    return v === "clair" || v === "sombre" ? v : "auto";
+  } catch { return "auto"; }
+}
+/** Thème appliqué, décidé au lancement : les styles (S) sont calculés une fois pour toutes. */
+export const SOMBRE = preferenceTheme() === "sombre" || (preferenceTheme() === "auto" && Appearance.getColorScheme() === "dark");
+export const C = SOMBRE ? PALETTES.sombre : PALETTES.clair;
+/** Change le thème : gardé sur le téléphone, puis la page se recharge pour tout redessiner (web). */
+export function choisirTheme(t: ChoixTheme) {
+  try { globalThis.localStorage?.setItem(CLE_THEME, t); } catch { /* stockage refusé : rien à garder */ }
+  if (Platform.OS === "web" && typeof location !== "undefined") location.reload();
+}
+
 
 export const COULEUR_TYPE = {
   "montée": { trait: C.montee, fond: C.monteeClair, texte: C.monteeFonce },
@@ -73,9 +74,10 @@ export const S = StyleSheet.create({
  */
 export type Rubrique = "accueil" | "cotes" | "courses" | "monde" | "autre";
 export const RUBRIQUES: Record<Rubrique, { accent: string; fond: string; clair: string; phrase: string }> = {
-  accueil: { accent: C.montee, fond: "#FBEBDD", clair: C.monteeClair, phrase: "Ta séance, ta semaine, ta prochaine course" },
-  cotes: { accent: "#2E7A4F", fond: "#E4ECDC", clair: "#D6E6CF", phrase: "Côtes, parcours et lieux de séance autour de toi" },
-  courses: { accent: "#2F6F9F", fond: "#E2ECF5", clair: C.descenteClair, phrase: "Choisir, préparer et courir ta course" },
-  monde: { accent: "#A8741A", fond: "#F5ECD6", clair: "#F1E0B8", phrase: "Ta progression, ton coureur, tes chronos" },
+  // mode sombre : accents éclaircis et fonds teintés foncés (contraste ≥ 4,5 avec le texte, voir contraste.test.ts)
+  accueil: { accent: C.montee, fond: SOMBRE ? "#2A1E16" : "#FBEBDD", clair: C.monteeClair, phrase: "Ta séance, ta semaine, ta prochaine course" },
+  cotes: { accent: SOMBRE ? "#5DB381" : "#2E7A4F", fond: SOMBRE ? "#1A2A20" : "#E4ECDC", clair: SOMBRE ? "#22362A" : "#D6E6CF", phrase: "Côtes, parcours et lieux de séance autour de toi" },
+  courses: { accent: SOMBRE ? "#6EA9D8" : "#2F6F9F", fond: SOMBRE ? "#17232D" : "#E2ECF5", clair: C.descenteClair, phrase: "Choisir, préparer et courir ta course" },
+  monde: { accent: SOMBRE ? "#D9A345" : "#A8741A", fond: SOMBRE ? "#29231A" : "#F5ECD6", clair: SOMBRE ? "#3A2F1A" : "#F1E0B8", phrase: "Ta progression, ton coureur, tes chronos" },
   autre: { accent: C.encre, fond: C.fond, clair: C.sable, phrase: "" },
 };

@@ -417,7 +417,7 @@ export function EnTeteCourse({ course, onChanger }: { course: CourseCible; onCha
             </Pressable>
             <Pressable onPress={() => { setConfirmer(false); onChanger(); }} accessibilityRole="button"
                        style={[S.bouton, { flex: 1, minHeight: 44, backgroundColor: C.monteeFonce }]}>
-              <Text style={[S.boutonTexte, { color: C.blanc }]}>Supprimer</Text>
+              <Text style={[S.boutonTexte, { color: C.pur }]}>Supprimer</Text>
             </Pressable>
           </View>
         </View>

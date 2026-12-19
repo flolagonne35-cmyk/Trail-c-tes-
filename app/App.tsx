@@ -53,7 +53,7 @@ import { chargerPlan, enregistrerPlan, type MonPlan } from "./src/monPlan.ts";
 import type { PresetSortie } from "./src/ecrans/Plan.tsx";
 import { ajouterRecent, basculerFavori, chargerFavoris, chargerRecents } from "./src/lieux.ts";
 import { chargerProfil, enregistrerProfil, type Profil } from "./src/profil.ts";
-import { C, type Rubrique } from "./src/theme.ts";
+import { C, SOMBRE, type Rubrique } from "./src/theme.ts";
 import { cotesAutour } from "./src/cotesFrance.ts";
 import { useEnLigne } from "./src/zoneHorsLigne.ts";
 
@@ -315,7 +315,7 @@ function Contenu() {
   if (accueil || edition) {
     return (
       <View style={{ flex: 1, backgroundColor: C.fond, paddingTop: bords.top, paddingBottom: bords.bottom }}>
-        <StatusBar style="dark" />
+        <StatusBar style={SOMBRE ? "light" : "dark"} />
         {accueil === "bienvenue" ? (
           <EcranBienvenue onCreer={() => setAccueil("editeur")} onPasser={() => creerProfil("Coureur")} />
         ) : accueil === "editeur" ? (
@@ -408,7 +408,7 @@ function Contenu() {
       <View style={{ flex: 1, paddingTop: bords.top }}>
       {/* colonne de lecture : jamais plus large qu'une page de magazine, centrée sur grand écran */}
       <View style={{ flex: 1, width: "100%", maxWidth: large ? 880 : 680, alignSelf: "center" }}>
-      <StatusBar style="dark" />
+      <StatusBar style={SOMBRE ? "light" : "dark"} />
       {!detail && (
         <BarreHaut titre={TITRES[page]} rubrique={rubrique} onRetour={pile.current.length ? retour : undefined} onProfil={() => aller({ page: "monde", mode: "aventure" })} avatar={avatar}
                    surProfil={page === "monde" && modeMonde === "aventure"} points={score(profil.activites).valides} />
@@ -419,8 +419,8 @@ function Contenu() {
       )}
       {!detail && page === "monde" && <SousOnglets rubrique="monde" options={SOUS_MONDE} valeur={modeMonde} onChange={setModeMonde} />}
       {!enLigne && (
-        <View style={{ backgroundColor: C.encre, paddingHorizontal: 16, paddingVertical: 6 }} accessibilityRole="alert">
-          <Text style={{ color: C.blanc, fontSize: 12 }}>
+        <View style={{ backgroundColor: C.bandeau, paddingHorizontal: 16, paddingVertical: 6 }} accessibilityRole="alert">
+          <Text style={{ color: C.clair, fontSize: 12 }}>
             Hors connexion : seules les zones déjà vues ou gardées s'affichent (côtes, boucles, points d'eau, carte).
           </Text>
         </View>

@@ -12,7 +12,7 @@
 //
 // Référence : https://developer.mozilla.org/fr/docs/Web/API/Service_Worker_API (stratégies de cache)
 
-const VERSION = "v4";
+const VERSION = "v5";
 const APPLI = `appli-${VERSION}`;
 const DONNEES = "donnees";
 const CARTE = "carte";
@@ -99,7 +99,7 @@ self.addEventListener("fetch", (e) => {
   if (url.origin === self.location.origin) {
     if (req.mode === "navigate") e.respondWith(reseauDabord(req, APPLI, "/"));
     else if (/^\/(cotes|reseau|eau)\//.test(url.pathname)) e.respondWith(reseauDabord(req, DONNEES));
-    else if (url.pathname === "/carte/style.json") e.respondWith(reseauDabord(req, APPLI));
+    else if (/^\/carte\/style(-sombre)?\.json$/.test(url.pathname)) e.respondWith(reseauDabord(req, APPLI));
     else if (url.pathname !== "/sw.js") e.respondWith(cacheDabord(req, APPLI));
   } else if (url.hostname === "data.geopf.fr" && /^\/(wmts|tms|annexes)/.test(url.pathname)) {
     e.respondWith(tuile(req));

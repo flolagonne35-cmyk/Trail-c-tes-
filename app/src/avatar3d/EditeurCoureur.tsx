@@ -8,7 +8,7 @@ import { Pressable, ScrollView, Switch, Text, TextInput, useWindowDimensions, Vi
 
 import { EQUIPEMENT, RARETES } from "../calcul/monde.ts";
 import { Ajusteur, Segments } from "../composants/communs.tsx";
-import { C, OMBRE, S } from "../theme.ts";
+import { C, OMBRE, S, SOMBRE } from "../theme.ts";
 import { Avatar3D } from "./Avatar3D.tsx";
 import {
   CHEVEUX, corpsPour, imc, MORPHOS, PEAUX, resumeCorps, TISSUS, YEUX,
@@ -91,7 +91,7 @@ export function EditeurCoureur({ prenomInitial, corpsInitial, achats, titre, act
   const apercu = (
     <View style={{ backgroundColor: C.sable, borderRadius: 28, overflow: "hidden", ...OMBRE }}>
       <Avatar3D corps={c} hauteur={large ? 620 : 300} pose={pose} />
-      <View style={{ position: "absolute", left: 16, bottom: 14, backgroundColor: "rgba(255,255,255,0.92)", borderRadius: 14, paddingHorizontal: 12, paddingVertical: 6 }}>
+      <View style={{ position: "absolute", left: 16, bottom: 14, backgroundColor: `${C.blanc}EB`, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 6 }}>
         <Text style={{ fontWeight: "800", color: C.encre }}>{resumeCorps(c)}</Text>
       </View>
       {/* en course pour voir la tenue en mouvement ; debout pour bien voir la silhouette */}
@@ -178,7 +178,7 @@ export function EditeurCoureur({ prenomInitial, corpsInitial, achats, titre, act
               <View style={{ flex: 1 }}>
                 <Text style={{ fontSize: 12, fontWeight: "900", letterSpacing: 1, color: C.gris }}>{o.marque.toUpperCase()}</Text>
                 <Text style={S.fort}>{o.nom}</Text>
-                <Text style={[S.petit, { color: RARETES[o.rarete].couleur, fontWeight: "700" }]}>{RARETES[o.rarete].nom}{possede ? "" : " · pas encore à toi"}</Text>
+                <Text style={[S.petit, { color: SOMBRE ? RARETES[o.rarete].couleurSombre : RARETES[o.rarete].couleur, fontWeight: "700" }]}>{RARETES[o.rarete].nom}{possede ? "" : " · pas encore à toi"}</Text>
               </View>
               <Switch value={porte} disabled={!possede} accessibilityLabel={`Porter ${o.nom}`}
                       onValueChange={(v) => maj({ equipement: v ? [...c.equipement, o.id] : c.equipement.filter((x) => x !== o.id) })} />
@@ -190,7 +190,7 @@ export function EditeurCoureur({ prenomInitial, corpsInitial, achats, titre, act
       <View style={{ gap: 10, marginTop: 30, marginBottom: 10 }}>
         <Pressable onPress={() => onValider(prenom.trim() || "Coureur", c)} accessibilityRole="button"
                    style={({ pressed }) => ({ minHeight: 58, borderRadius: 18, backgroundColor: C.montee, alignItems: "center", justifyContent: "center", opacity: pressed ? 0.85 : 1 })}>
-          <Text style={{ color: C.blanc, fontSize: 17, fontWeight: "800" }}>{action}</Text>
+          <Text style={{ color: C.pur, fontSize: 17, fontWeight: "800" }}>{action}</Text>
         </Pressable>
         <Pressable onPress={onAnnuler} accessibilityRole="button" style={{ minHeight: 48, alignItems: "center", justifyContent: "center" }}>
           <Text style={{ fontSize: 16, fontWeight: "700", color: C.gris }}>Annuler</Text>

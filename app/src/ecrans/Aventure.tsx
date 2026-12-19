@@ -11,7 +11,7 @@ import { badges, defis, EQUIPEMENT, palier, PALIERS, RARETES, saison, solde, typ
 import { score } from "../calcul/points.ts";
 import { nombre } from "../composants/communs.tsx";
 import type { Profil } from "../profil.ts";
-import { C, OMBRE, S } from "../theme.ts";
+import { C, OMBRE, S, SOMBRE } from "../theme.ts";
 
 const CercleAnime = Animated.createAnimatedComponent(Circle);
 
@@ -38,7 +38,7 @@ function Anneau({ part, niveau }: { part: number; niveau: number }) {
                      strokeDashoffset={v.interpolate({ inputRange: [0, 1], outputRange: [tour, 0] })} />
       </Svg>
       <Text style={{ color: "#F6F4EFB3", fontSize: 12, fontWeight: "800", letterSpacing: 1 }}>NIVEAU</Text>
-      <Text style={{ color: C.fond, fontSize: 36, fontWeight: "900", lineHeight: 40 }}>{niveau}</Text>
+      <Text style={{ color: C.clair, fontSize: 36, fontWeight: "900", lineHeight: 40 }}>{niveau}</Text>
     </View>
   );
 }
@@ -70,7 +70,8 @@ function LigneDefi({ d }: { d: Defi }) {
 
 /** Médaille : disque à la couleur de sa rareté, anneau d'avancement tant qu'elle n'est pas obtenue. */
 function Medaille({ b }: { b: Badge }) {
-  const r = RARETES[b.rarete];
+  const r0 = RARETES[b.rarete];
+  const r = { ...r0, couleur: SOMBRE ? r0.couleurSombre : r0.couleur };
   const tour = 2 * Math.PI * 26;
   return (
     <View style={{ width: 104, alignItems: "center", gap: 8 }} accessible
@@ -81,7 +82,7 @@ function Medaille({ b }: { b: Badge }) {
           <Circle cx={32} cy={32} r={26} fill="none" stroke={r.couleur} strokeWidth={4} strokeLinecap="round"
                   strokeDasharray={`${tour * b.avancement} ${tour}`} rotation={-90} origin="32, 32" />
         )}
-        <Path d="M32 18 L36 28 L47 28 L38 35 L41 46 L32 39 L23 46 L26 35 L17 28 L28 28 Z" fill={b.obtenu ? C.blanc : "#C9C3B6"} />
+        <Path d="M32 18 L36 28 L47 28 L38 35 L41 46 L32 39 L23 46 L26 35 L17 28 L28 28 Z" fill={b.obtenu ? C.pur : "#C9C3B6"} />
       </Svg>
       <Text style={{ fontSize: 13, fontWeight: "800", color: C.encre, textAlign: "center" }} numberOfLines={2}>{b.nom}</Text>
       <Text style={{ fontSize: 12, fontWeight: "700", color: b.obtenu ? r.couleur : C.gris }}>
@@ -104,7 +105,7 @@ function Section({ titre, sous, children }: { titre: string; sous?: string; chil
 }
 
 function LigneObjet({ o, possede, reste, merite, onAcheter }: { o: Objet; possede: boolean; reste: number; merite: boolean; onAcheter: () => void }) {
-  const r = RARETES[o.rarete];
+  const r = { ...RARETES[o.rarete], couleur: SOMBRE ? RARETES[o.rarete].couleurSombre : RARETES[o.rarete].couleur };
   const assez = o.prix !== undefined && reste >= o.prix;
   return (
     <View style={[S.ligne, { gap: 16 }]}>
@@ -149,8 +150,8 @@ export function EcranAventure({ profil, setProfil, onAjouterSortie }: {
         <Anneau part={p.avance} niveau={p.rang + 1} />
         <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
           <Text style={{ color: "#F6F4EFB3", fontSize: 13, fontWeight: "800", letterSpacing: 1 }}>{p.actuel.altitude} M</Text>
-          <Text style={{ color: C.fond, fontSize: 22, fontWeight: "900", lineHeight: 27 }} numberOfLines={2}>{p.actuel.nom}</Text>
-          <Text style={{ color: C.fond, fontSize: 15, marginTop: 6 }}>
+          <Text style={{ color: C.clair, fontSize: 22, fontWeight: "900", lineHeight: 27 }} numberOfLines={2}>{p.actuel.nom}</Text>
+          <Text style={{ color: C.clair, fontSize: 15, marginTop: 6 }}>
             <Text style={{ fontWeight: "900" }}>{nombre(gagnes)}</Text> points
           </Text>
           <Text style={{ color: "#F6F4EFB3", fontSize: 14 }}>

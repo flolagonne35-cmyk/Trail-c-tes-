@@ -114,9 +114,26 @@ export function EcranEntrainement({ mode, toutes, depart, localisation, onRecher
   const position = depart.position;
   const couverture = useMemo(() => distanceCouverture(toutes, position), [toutes, position]);
   const horsZone = mode !== "progres" && (estInconnu(depart) || couverture > RAYON_COUVERTURE_M);
+  // boucles : l'écran gère son défilement lui-même (carte plein écran sur téléphone, voir VueBoucle)
+  if (mode === "boucle" && !horsZone) {
+    return (
+      <VueBoucle key={demandeSortie?.n ?? 0} preset={demandeSortie ?? undefined} toutes={toutes} position={position}
+                 nomDepart={depart.nom} allurePlat={allurePlat} onChoisir={onChoisir} modele={modele}
+                 depart={depart} localisation={localisation} onRecherche={onRecherche} onLocaliser={onLocaliser}
+                 pied={onSecurite && (
+                   <Pressable onPress={onSecurite} accessibilityRole="button" style={[S.ligne, { marginTop: 28 }]}>
+                     <View style={{ flex: 1 }}>
+                       <Text style={S.fort}>Avant de partir : sécurité</Text>
+                       <Text style={S.petit}>Prévenir un proche, partager ma position, retrouver mon départ</Text>
+                     </View>
+                     <Text style={{ fontSize: 22, color: C.gris }}>›</Text>
+                   </Pressable>
+                 )} />
+    );
+  }
   return (
     <ScrollView style={S.ecran} contentContainerStyle={S.contenu} keyboardShouldPersistTaps="handled">
-      {mode !== "progres" && (mode !== "boucle" || horsZone) && (
+      {mode !== "progres" && (
         <View>
           <BarreDepart titre={mode === "boucle" ? "Départ et arrivée" : "Séance autour de"} depart={depart} localisation={localisation}
                        onRecherche={onRecherche} onLocaliser={onLocaliser} />
@@ -128,21 +145,6 @@ export function EcranEntrainement({ mode, toutes, depart, localisation, onRecher
         <>
           <VueSeance key={demandeSeance?.n ?? 0} texteInitial={demandeSeance?.texte} toutes={toutes} position={position} filtres={filtres}
                      allurePlat={allurePlat} modele={modele} onChoisir={onChoisir} />
-        </>
-      ) : mode === "boucle" ? (
-        <>
-          <VueBoucle key={demandeSortie?.n ?? 0} preset={demandeSortie ?? undefined} toutes={toutes} position={position}
-                     nomDepart={depart.nom} allurePlat={allurePlat} onChoisir={onChoisir} modele={modele}
-                     depart={depart} localisation={localisation} onRecherche={onRecherche} onLocaliser={onLocaliser} />
-          {onSecurite && (
-            <Pressable onPress={onSecurite} accessibilityRole="button" style={[S.ligne, { marginTop: 28 }]}>
-              <View style={{ flex: 1 }}>
-                <Text style={S.fort}>Avant de partir : sécurité</Text>
-                <Text style={S.petit}>Prévenir un proche, partager ma position, retrouver mon départ</Text>
-              </View>
-              <Text style={{ fontSize: 22, color: C.gris }}>›</Text>
-            </Pressable>
-          )}
         </>
       ) : (
         <>

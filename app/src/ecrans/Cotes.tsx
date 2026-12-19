@@ -14,7 +14,7 @@ import type { Position } from "../calcul/geo.ts";
 import { adresseDe, type Lieu } from "../calcul/geoservices.ts";
 import { dureeLisible, tempsTrajets } from "../calcul/trajets.ts";
 import { zoomAjuste } from "../calcul/tuiles.ts";
-import { Carte, couleurPente, type Marqueur } from "../composants/Carte.tsx";
+import { Carte, couleurPente, texteSur, type Marqueur } from "../composants/Carte.tsx";
 import { Icone, nombre, Segments } from "../composants/communs.tsx";
 import { Panneau } from "../composants/Panneau.tsx";
 import { HAUTEUR_REPLIE, type Cran } from "../calcul/panneau.ts";
@@ -27,7 +27,7 @@ import { FILTRES_DEFAUT, RechercheCotes, titreResultats } from "./RechercheCotes
 export type { Localisation, PointDepart } from "../composants/BarreDepart.tsx";
 export { FILTRES_DEFAUT } from "./RechercheCotes.tsx";
 
-const LEGENDE: [string, string][] = [[C.monteeDouce, "< 7 %"], [C.montee, "7 – 10 %"], [C.monteeFonce, "≥ 10 %"]];
+const LEGENDE: [string, string][] = [[C.monteeDouce, "< 7 %"], [C.montee, "7 – 10 %"], [C.penteForte, "≥ 10 %"]];
 
 export function BadgeTrafic() {
   return (
@@ -61,7 +61,7 @@ function LigneCote({ c, rang, position, allurePlat, onPress, adresse, ici }: {
                style={({ pressed }) => [S.ligne, { alignItems: "flex-start", gap: 16, opacity: pressed ? 0.85 : 1 }]}>
       {/* le numéro reprend la couleur de la pente, comme sur la carte : pas de bande sur le côté */}
       <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: couleurPente(c.pente_moy_pct), alignItems: "center", justifyContent: "center", marginTop: 2 }}>
-        <Text style={{ fontSize: 15, fontWeight: "800", color: C.blanc }}>{rang}</Text>
+        <Text style={{ fontSize: 15, fontWeight: "800", color: texteSur(couleurPente(c.pente_moy_pct)) }}>{rang}</Text>
       </View>
       <View style={{ flex: 1, minWidth: 0, gap: 8 }}>
         <Text style={[S.fort, { fontSize: 18 }]}>{nombre(Math.round(c.longueur_m / 10) * 10)} m à {descente ? "−" : ""}{nombre(c.pente_moy_pct, 1)} %</Text>
@@ -270,7 +270,7 @@ export function EcranCotes({ toutes, depart, localisation, filtres, setFiltres, 
                                            points: c.geometrie.map(([lon, lat]) => ({ lat, lon })) }))}
            marqueurs={[...affichees.slice(0, 15).map((c, i): Marqueur => ({
              id: String(c.id), position: { lat: c.lat, lon: c.lon }, texte: String(i + 1),
-             couleur: i === 0 ? C.encre : couleurPente(c.pente_moy_pct),
+             couleur: i === 0 ? C.marqueur : couleurPente(c.pente_moy_pct),
              label: `Côte ${i + 1}, ${Math.round(c.longueur_m)} mètres à ${c.pente_moy_pct} %`,
              onPress: () => onChoisir(c, i + 1),
            })), ...eau.map((e, i): Marqueur => ({

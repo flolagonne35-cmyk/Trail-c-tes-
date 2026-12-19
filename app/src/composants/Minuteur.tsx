@@ -74,7 +74,7 @@ export function Minuteur({ repetitionsInitiales = 8, recupInitiale = 90 }: { rep
           <Text style={gros} accessibilityLiveRegion="polite">{mmss((maintenant - phase.debut) / 1000)}</Text>
           <Pressable onPress={enHaut} accessibilityRole="button"
                      style={{ minHeight: 88, borderRadius: 20, backgroundColor: C.montee, alignItems: "center", justifyContent: "center" }}>
-            <Text style={{ color: C.blanc, fontSize: 24, fontWeight: "900" }}>En haut !</Text>
+            <Text style={{ color: C.pur, fontSize: 24, fontWeight: "900" }}>En haut !</Text>
           </Pressable>
         </>
       )}

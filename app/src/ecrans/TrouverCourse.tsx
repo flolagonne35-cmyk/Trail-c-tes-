@@ -111,10 +111,10 @@ export function EcranTrouverCourse({ depart, localisation, onRecherche, onLocali
         <Pressable onPress={onVoirPlan} accessibilityRole="button" style={[S.ligne, { marginTop: 16, backgroundColor: C.foret }]}>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={{ color: "#F6F4EFB3", fontSize: 13, fontWeight: "800", letterSpacing: 1 }}>MA COURSE</Text>
-            <Text style={{ color: C.fond, fontSize: 18, fontWeight: "900" }} numberOfLines={2}>{cible.nom}</Text>
+            <Text style={{ color: C.clair, fontSize: 18, fontWeight: "900" }} numberOfLines={2}>{cible.nom}</Text>
             <Text style={{ color: "#F6F4EFB3", fontSize: 14 }}>{cible.date ? new Date(`${cible.date}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "date à fixer"} · voir mon plan</Text>
           </View>
-          <Text style={{ fontSize: 24, color: C.fond }}>›</Text>
+          <Text style={{ fontSize: 24, color: C.clair }}>›</Text>
         </Pressable>
       )}
       {directe ? (
@@ -128,10 +128,10 @@ export function EcranTrouverCourse({ depart, localisation, onRecherche, onLocali
         <Pressable onPress={() => setDirecte(true)} accessibilityRole="button"
                    style={[S.ligne, { marginTop: cible ? 0 : 16, backgroundColor: C.montee }]}>
           <View style={{ flex: 1, gap: 2 }}>
-            <Text style={{ color: C.blanc, fontSize: 17, fontWeight: "800" }}>J'ai déjà ma course en tête</Text>
+            <Text style={{ color: C.pur, fontSize: 17, fontWeight: "800" }}>J'ai déjà ma course en tête</Text>
             <Text style={{ color: "#FFFFFFD9", fontSize: 14 }}>Écris-la directement et prépare-la : nom, date, distance, D+</Text>
           </View>
-          <Text style={{ fontSize: 24, color: C.blanc }}>›</Text>
+          <Text style={{ fontSize: 24, color: C.pur }}>›</Text>
         </Pressable>
       )}
       <Pressable onPress={onMesCourses} accessibilityRole="button" style={S.ligne}>

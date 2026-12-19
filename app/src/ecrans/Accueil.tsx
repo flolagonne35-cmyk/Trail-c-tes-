@@ -210,10 +210,10 @@ export function EcranAccueil({ profil, aller, monPlan, allurePlat, mesCourses, p
   const date = useMemo(() => new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }), []);
   return (
     <ScrollView style={S.ecran} contentContainerStyle={S.contenu}>
-      <View style={{ height: 168, borderRadius: 26, overflow: "hidden", backgroundColor: C.encre, justifyContent: "flex-end", padding: 22, marginTop: 4 }}>
+      <View style={{ height: 168, borderRadius: 26, overflow: "hidden", backgroundColor: C.bandeau, justifyContent: "flex-end", padding: 22, marginTop: 4 }}>
         <Paysage hauteur={168} sentier={false} />
         <Text style={{ color: "#F6F4EFCC", fontSize: 15, fontWeight: "600", textTransform: "capitalize" }}>{date}</Text>
-        <Text style={{ color: C.fond, fontSize: 28, fontWeight: "900", letterSpacing: -0.5, marginTop: 2 }}>
+        <Text style={{ color: C.clair, fontSize: 28, fontWeight: "900", letterSpacing: -0.5, marginTop: 2 }}>
           {profil.prenom && profil.prenom !== "Coureur" ? `Bonjour ${profil.prenom}` : "Bonjour"}
         </Text>
       </View>

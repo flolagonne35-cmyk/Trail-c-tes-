@@ -278,9 +278,12 @@ Ce qui manque encore, et comment l'obtenir :
 - ✅ **Carte plein écran** (19/12, téléphone) : les côtes trouvées s'affichent sur une carte qui prend
   tout l'écran, barre de départ compacte posée dessus, liste dans un panneau qu'on tire vers le haut
   (3 crans ; toucher la poignée monte d'un cran). Ordinateur et tablette : carte et liste côte à côte
-  comme avant. Reste : même chose pour l'écran des boucles.
+  comme avant. ✅ Boucles aussi (19/12) : la boucle choisie sur la carte plein écran, choix du parcours en
+  haut, détail (profil, côtes, points d'eau, GPX, PDF) dans le panneau.
 - **Animations et retours tactiles** (vibrations légères), squelettes de chargement.
-- **Mode sombre** (courir tôt ou tard).
+- ✅ **Mode sombre** (19/12) : réglage Auto (suit le téléphone) / Clair / Sombre dans Mon monde → Mon coureur ;
+  carte vectorielle en version sombre (`scripts/style_carte.py --sombre`) ; contrastes vérifiés (tests
+  `src/calcul/contraste.test.ts` et scan de chaque écran). Appli installée : le choix s'applique au prochain lancement.
 - Tests avec 5 vrais coureurs, en les regardant utiliser l'appli sans rien expliquer.
 
 ---

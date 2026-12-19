@@ -10,7 +10,7 @@ export function Monogramme({ prenom, taille = 44 }: { prenom: string; taille?: n
   return (
     <View style={{ width: taille, height: taille, borderRadius: taille / 2, backgroundColor: C.foret, alignItems: "center", justifyContent: "center",
                    borderWidth: 2, borderColor: C.montee }}>
-      <Text style={{ color: C.fond, fontWeight: "900", fontSize: taille * 0.42 }}>{initiale}</Text>
+      <Text style={{ color: C.clair, fontWeight: "900", fontSize: taille * 0.42 }}>{initiale}</Text>
     </View>
   );
 }

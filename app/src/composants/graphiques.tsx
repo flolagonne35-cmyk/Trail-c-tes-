@@ -70,7 +70,7 @@ export function ProfilCote({ cote, seuilRaide = 12 }: { cote: CoteProche; seuilR
          accessibilityLabel={`Profil de la côte : ${Math.round(cote.longueur_m)} m, ${Math.round(cote.dplus_m)} m de dénivelé`}>
       <Path d={aire} fill={C.aire} />
       {morceaux.map((m, i) => (
-        <Polyline key={i} points={m.pts.join(" ")} fill="none" stroke={m.raide ? C.monteeFonce : C.montee}
+        <Polyline key={i} points={m.pts.join(" ")} fill="none" stroke={m.raide ? C.penteForte : C.montee}
                   strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
       ))}
       <Circle cx={0} cy={e.y(z[0])} r={6} fill={C.descente} stroke={C.blanc} strokeWidth={2} />
@@ -99,7 +99,7 @@ export function BarresPentes({ pentes, longueur, seuilRaide = 12 }: { pentes: nu
         return (
           <G key={i}>
             <Rect x={i * largeur + 2} y={94 - h} width={Math.max(largeur - 6, 1)} height={h} rx={3}
-                  fill={p > seuilRaide ? C.monteeFonce : C.montee} />
+                  fill={p > seuilRaide ? C.penteForte : C.montee} />
             {afficherValeurs && (
               <SvgText x={i * largeur + largeur / 2} y={88 - h} fontSize={11} fontWeight="700" fill={C.encre}
                        textAnchor="middle" fontFamily={POLICE}>{Math.round(p)}</SvgText>

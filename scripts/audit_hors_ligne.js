@@ -90,9 +90,10 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
     if (!n || Number(n[1]) === 0) problemes.push("aucune côte hors réseau dans la zone gardée");
     await p.getByRole("tab", { name: "Parcours" }).first().click(); await p.waitForTimeout(1500);
     await p.getByRole("button", { name: "Trouver mes parcours" }).click();
-    for (let i = 0; i < 40 && !/parcours autour de|Aucun parcours|introuvable/i.test(await texte()); i++) await p.waitForTimeout(1500);
-    const boucle = (await texte()).match(/\d+ parcours autour de[^/]*\/ 1 \/ [^/]*/);
-    console.log(`Hors réseau, boucle : ${boucle ? boucle[0] : "aucune"}`);
+    const premier = p.getByRole("radio", { name: /^Parcours 1 :/ });
+    for (let i = 0; i < 40 && !(await premier.count()) && !/Aucune boucle|n'ont pas pu être chargés/i.test(await texte()); i++) await p.waitForTimeout(1500);
+    const boucle = (await premier.count()) ? await premier.first().getAttribute("aria-label") : null;
+    console.log(`Hors réseau, boucle : ${boucle ?? "aucune"}`);
     if (!boucle) problemes.push("aucune boucle calculée hors réseau");
     // profil d'altitude de la boucle, d'après les tuiles d'altitude de la zone gardée
     console.log(`Tuiles d'altitude servies pendant « Garder » : ${tuilesAlti}`);

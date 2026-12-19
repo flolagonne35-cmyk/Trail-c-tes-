@@ -44,10 +44,10 @@ export function EcranFicheComplete({ course: c, depart, deja, onRetour, onAjoute
       </Pressable>
       <View style={{ backgroundColor: C.foret, borderRadius: 26, padding: 24, marginTop: 8, gap: 8 }}>
         <Text style={{ color: "#F6F4EFCC", fontSize: 15, fontWeight: "700", textTransform: "capitalize" }}>{jourLong(c.date)}</Text>
-        <Text style={{ color: C.fond, fontSize: 28, lineHeight: 33, fontWeight: "900", letterSpacing: -0.5 }} accessibilityRole="header">{c.nom}</Text>
+        <Text style={{ color: C.clair, fontSize: 28, lineHeight: 33, fontWeight: "900", letterSpacing: -0.5 }} accessibilityRole="header">{c.nom}</Text>
         <Text style={{ color: "#F6F4EFCC", fontSize: 16 }}>{c.commune}{c.cp ? ` (${c.cp.slice(0, 2)})` : ""} · {kmLisibles(c.distance_m)} de {ici}</Text>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 6 }}>
-          <Text style={{ color: C.foret, backgroundColor: C.fond, fontWeight: "800", fontSize: 13, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4, overflow: "hidden" }}>
+          <Text style={{ color: C.foret, backgroundColor: C.clair, fontWeight: "800", fontSize: 13, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4, overflow: "hidden" }}>
             {c.type === "trail" ? "Trail" : "Route"}
           </Text>
           {!!c.connue && (
@@ -56,7 +56,7 @@ export function EcranFicheComplete({ course: c, depart, deja, onRetour, onAjoute
             </Text>
           )}
           {c.complet && (
-            <Text style={{ color: C.blanc, backgroundColor: C.montee, fontWeight: "800", fontSize: 13, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4, overflow: "hidden" }}>Complet</Text>
+            <Text style={{ color: C.pur, backgroundColor: C.montee, fontWeight: "800", fontSize: 13, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4, overflow: "hidden" }}>Complet</Text>
           )}
         </View>
       </View>

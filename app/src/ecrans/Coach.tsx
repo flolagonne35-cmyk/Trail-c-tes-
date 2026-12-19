@@ -78,16 +78,16 @@ export function EcranCoach({ profil, monPlan, allurePlat }: { profil: Profil; mo
       <ScrollView ref={defilement} style={S.ecran} contentContainerStyle={[S.contenu, { gap: 10 }]} keyboardShouldPersistTaps="handled">
         {!estPremium() ? (
           <View style={{ backgroundColor: C.foret, borderRadius: 24, padding: 22, gap: 14, marginTop: 4 }}>
-            <Text style={{ color: C.montee, fontSize: 13, fontWeight: "900", letterSpacing: 1 }}>TRAIL-CÔTES+</Text>
-            <Text style={{ color: C.fond, fontSize: 22, fontWeight: "900", lineHeight: 28 }}>Le coach en ligne, avec l'abonnement</Text>
+            <Text style={{ color: C.monteeDouce, fontSize: 13, fontWeight: "900", letterSpacing: 1 }}>TRAIL-CÔTES+</Text>
+            <Text style={{ color: C.clair, fontSize: 22, fontWeight: "900", lineHeight: 28 }}>Le coach en ligne, avec l'abonnement</Text>
             {AVANTAGES_PREMIUM.map(([t, d]) => (
               <View key={t} style={{ gap: 2 }}>
-                <Text style={{ color: C.fond, fontSize: 16, fontWeight: "800" }}>✓ {t}</Text>
+                <Text style={{ color: C.clair, fontSize: 16, fontWeight: "800" }}>✓ {t}</Text>
                 <Text style={{ color: "#F6F4EFB3", fontSize: 14, lineHeight: 20 }}>{d}</Text>
               </View>
             ))}
             <View style={{ minHeight: 52, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.12)", alignItems: "center", justifyContent: "center" }}>
-              <Text style={{ color: C.fond, fontSize: 16, fontWeight: "800" }}>Bientôt disponible</Text>
+              <Text style={{ color: C.clair, fontSize: 16, fontWeight: "800" }}>Bientôt disponible</Text>
             </View>
             <Text style={{ color: "#F6F4EFB3", fontSize: 13 }}>En attendant, le coach intégré ci-dessous répond gratuitement, sur ton téléphone.</Text>
           </View>

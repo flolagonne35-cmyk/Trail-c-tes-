@@ -120,7 +120,7 @@ export function EcranDetail({ cote, rang, allurePlat, depart, nomDepart, retour,
                position={depart} traces={[{ id: cote.id, points: trace, couleur: couleurPente(cote.pente_moy_pct), epaisseur: 6 }]}
                marqueurs={[
                  { id: "d", position: trace[0], texte: "D", couleur: C.descente, label: descente ? "Départ, en haut" : "Départ, pied de la côte" },
-                 { id: "a", position: trace[trace.length - 1], texte: "A", couleur: C.encre, label: descente ? "Arrivée, en bas" : "Arrivée, sommet" },
+                 { id: "a", position: trace[trace.length - 1], texte: "A", couleur: C.marqueur, label: descente ? "Arrivée, en bas" : "Arrivée, sommet" },
                ]} />
       </View>
 
@@ -128,10 +128,10 @@ export function EcranDetail({ cote, rang, allurePlat, depart, nomDepart, retour,
           sa rue, son altitude et ses coordonnées, et la lettre de la carte */}
       <View style={[S.carte, { gap: 12 }]}>
         {[["D", C.descente, descente ? "Départ, en haut" : "Départ, au pied", adresse, trace[0], z[0]],
-          ["A", C.encre, descente ? "Arrivée, en bas" : "Arrivée, au sommet", adresseFin, sommet, z[z.length - 1]]].map(([lettre, couleur, titre, adr, p, alt]) => (
+          ["A", C.marqueur, descente ? "Arrivée, en bas" : "Arrivée, au sommet", adresseFin, sommet, z[z.length - 1]]].map(([lettre, couleur, titre, adr, p, alt]) => (
           <View key={lettre as string} style={{ flexDirection: "row", gap: 12, alignItems: "flex-start" }}>
             <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: couleur as string, alignItems: "center", justifyContent: "center" }}>
-              <Text style={{ color: C.blanc, fontWeight: "900" }}>{lettre as string}</Text>
+              <Text style={{ color: C.pur, fontWeight: "900" }}>{lettre as string}</Text>
             </View>
             <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
               <Text style={[S.surtitre, { fontSize: 12 }]}>{titre as string}{typeof alt === "number" ? ` · ${nombre(Math.round(alt))} m d'altitude` : ""}</Text>

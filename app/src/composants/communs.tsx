@@ -235,7 +235,7 @@ export function Navigation({ actif, onChange, basSur, laterale = false }: {
   if (laterale) {
     return (
       <View accessibilityRole="tablist" style={{ width: 248, backgroundColor: C.foret, paddingTop: 32, paddingHorizontal: 16, gap: 6 }}>
-        <Text style={{ color: C.fond, fontSize: 22, fontWeight: "900", letterSpacing: -0.4, paddingHorizontal: 12, marginBottom: 24 }}>
+        <Text style={{ color: C.clair, fontSize: 22, fontWeight: "900", letterSpacing: -0.4, paddingHorizontal: 12, marginBottom: 24 }}>
           Trail<Text style={{ color: C.montee }}>·</Text>côtes
         </Text>
         {(Object.keys(NOMS) as Onglet[]).map((o) => {
@@ -245,7 +245,7 @@ export function Navigation({ actif, onChange, basSur, laterale = false }: {
                        style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 14, minHeight: 50,
                                 borderRadius: 14, backgroundColor: sel ? "rgba(255,255,255,0.12)" : pressed ? "rgba(255,255,255,0.06)" : "transparent" })}>
               <Icone nom={o} couleur={sel ? RUBRIQUES[o as Rubrique]?.clair ?? C.montee : "#C9D3CC"} />
-              <Text style={{ fontSize: 16, color: sel ? C.blanc : "#C9D3CC", fontWeight: sel ? "800" : "600" }}>{NOMS[o]}</Text>
+              <Text style={{ fontSize: 16, color: sel ? C.pur : "#C9D3CC", fontWeight: sel ? "800" : "600" }}>{NOMS[o]}</Text>
             </Pressable>
           );
         })}

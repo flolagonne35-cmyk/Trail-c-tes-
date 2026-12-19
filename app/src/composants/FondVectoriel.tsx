@@ -14,12 +14,14 @@ import type { Map as CarteMapLibre } from "maplibre-gl";
 import type React from "react";
 import { useEffect, useRef } from "react";
 import { Platform, View } from "react-native";
+import { SOMBRE } from "../theme.ts";
 
 import type { Position } from "../calcul/geo.ts";
 
 type MapLibre = typeof import("maplibre-gl");
 
-export const STYLE_CARTE = "/carte/style.json";
+/** Style de la carte vectorielle (scripts/style_carte.py) : version sombre en mode sombre. */
+export const STYLE_CARTE = SOMBRE ? "/carte/style-sombre.json" : "/carte/style.json";
 const MODULE = "/carte/maplibre/maplibre-gl.mjs";
 /** Fichiers de MapLibre à garder pour une zone hors connexion. */
 export const MODULES_MAPLIBRE = [MODULE, "/carte/maplibre/maplibre-gl-worker.mjs", "/carte/maplibre/maplibre-gl.css"];

@@ -98,7 +98,7 @@ export function EditeurAvatar({ prenomInitial, apparenceInitiale, titre, action,
               <Pressable key={c} onPress={() => setCategorie(c)} accessibilityRole="tab" aria-selected={c === categorie}
                          style={{ minHeight: 40, paddingHorizontal: 16, borderRadius: 20, justifyContent: "center",
                                   backgroundColor: c === categorie ? C.montee : C.sable }}>
-                <Text style={{ fontSize: 14, fontWeight: "700", color: c === categorie ? C.blanc : C.encre }}>{c}</Text>
+                <Text style={{ fontSize: 14, fontWeight: "700", color: c === categorie ? C.pur : C.encre }}>{c}</Text>
               </Pressable>
             ))}
           </ScrollView>

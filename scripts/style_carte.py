@@ -13,6 +13,7 @@ Licence des données et du style d'origine : Etalab 2.0 (IGN, Géoplateforme).
 
     python scripts/style_carte.py resultats/carte_ign/data.geopf.fr/annexes/.../standard.json \
         app/public/carte/style.json
+    python scripts/style_carte.py … --sombre app/public/carte/style-sombre.json   (mode sombre)
 """
 
 from __future__ import annotations
@@ -24,21 +25,27 @@ import re
 from pathlib import Path
 
 # palette de l'appli (app/src/theme.ts)
-FOND = "#F6F4EF"
-VEGETATION = (0.30, 0.22, 0.84)  # teinte, saturation, luminosité (HSL) : vert doux « carte »
-EAU_SURFACE = "#CFE1EC"
-EAU_LIGNE = "#8DB6D3"
-EAU_TEXTE = "#2F6F9F"
-ROUTE = "#FFFFFF"
-ROUTE_BORD = "#CFC8BA"
-CHEMIN = "#9A7550"
-COURBE = "#CDBBA2"
-BATI = "#E4DFD4"
-BATI_BORD = "#D3CCBE"
-FER = "#A3A39C"
-LIMITE = "#C3B3CF"
-TEXTE = "#3F463F"
-HALO = "#FFFFFF"
+CLAIR = {
+    "FOND": "#F6F4EF",
+    "VEGETATION": (0.30, 0.22, 0.64, 0.28),  # teinte, saturation, clarté de base + écart (HSL) : vert doux
+    "EAU_SURFACE": "#CFE1EC", "EAU_LIGNE": "#8DB6D3", "EAU_TEXTE": "#2F6F9F",
+    "ROUTE": "#FFFFFF", "ROUTE_BORD": "#CFC8BA", "CHEMIN": "#9A7550", "COURBE": "#CDBBA2",
+    "BATI": "#E4DFD4", "BATI_BORD": "#D3CCBE", "FER": "#A3A39C", "LIMITE": "#C3B3CF",
+    "TEXTE": "#3F463F", "HALO": "#FFFFFF",
+    "AUTRES": (0.45, 0.80, 0.18),  # saturation × , clarté de base + écart des autres surfaces
+}
+# mode sombre (app/src/theme.ts, SOMBRE_P) : fond vert-noir, routes gris foncé, chemins brun clair,
+# textes clairs à halo sombre ; les côtes (orange) et l'eau ressortent toujours
+SOMBRE = {
+    "FOND": "#101713",
+    "VEGETATION": (0.30, 0.20, 0.12, 0.08),
+    "EAU_SURFACE": "#1A2C3A", "EAU_LIGNE": "#2F5675", "EAU_TEXTE": "#8FBFE3",
+    "ROUTE": "#3A433D", "ROUTE_BORD": "#222A25", "CHEMIN": "#B08A62", "COURBE": "#4A4236",
+    "BATI": "#232B26", "BATI_BORD": "#2E3731", "FER": "#5E625C", "LIMITE": "#5B4E66",
+    "TEXTE": "#D5DCD4", "HALO": "#101713",
+    "AUTRES": (0.30, 0.12, 0.08),
+}
+P = dict(CLAIR)
 
 RETIRER = re.compile(r"^(parcellaire|toponyme_parcellaire|toponyme_routier_borne)")
 
@@ -89,31 +96,33 @@ def recolorer(couche: dict, propriete: str, couleur: str) -> str:
     sl = couche.get("source-layer", "")
     texte = propriete.startswith("text-")
     if propriete == "text-halo-color" or propriete == "icon-halo-color":
-        return avec_opacite(HALO, a)
+        return avec_opacite(P["HALO"], a)
     if texte:
-        return avec_opacite(EAU_TEXTE if sl.startswith("toponyme_hydro") else TEXTE, a)
+        return avec_opacite(P["EAU_TEXTE"] if sl.startswith("toponyme_hydro") else P["TEXTE"], a)
     if couche.get("type") == "background" or sl == "fond_opaque":
-        return FOND
+        return P["FOND"]
     if sl.startswith("routier_chemin"):
-        return avec_opacite(CHEMIN, a)
+        return avec_opacite(P["CHEMIN"], a)
     if sl.startswith("routier"):
         # bordure (couleur sombre) ou cœur de la route (couleur claire)
-        return avec_opacite(ROUTE_BORD if l < 0.62 else ROUTE, a)
+        return avec_opacite(P["ROUTE_BORD"] if l < 0.62 else P["ROUTE"], a)
     if sl.startswith("hydro"):
-        return avec_opacite(EAU_SURFACE if couche.get("type") == "fill" else EAU_LIGNE, a)
+        return avec_opacite(P["EAU_SURFACE"] if couche.get("type") == "fill" else P["EAU_LIGNE"], a)
     if sl.startswith(("oro_courbe", "oro_lin")):
-        return avec_opacite(COURBE, a)
+        return avec_opacite(P["COURBE"], a)
     if sl.startswith("bati"):
-        return avec_opacite(BATI_BORD if couche.get("type") == "line" else BATI, a)
+        return avec_opacite(P["BATI_BORD"] if couche.get("type") == "line" else P["BATI"], a)
     if sl.startswith("ferre"):
-        return avec_opacite(FER, a)
+        return avec_opacite(P["FER"], a)
     if sl.startswith("limite"):
-        return avec_opacite(LIMITE, a)
+        return avec_opacite(P["LIMITE"], a)
     if sl.startswith("ocs_vegetation"):
         # garder les écarts de clarté de l'IGN (bois plus foncé que prairie), dans notre vert
-        return css(VEGETATION[0], VEGETATION[1], 0.64 + 0.28 * l, a)
+        v = P["VEGETATION"]
+        return css(v[0], v[1], v[2] + v[3] * l, a)
     # autres surfaces (sol nu, sable, glacier…) : couleur d'origine adoucie vers le papier
-    return css(h, s * 0.45, 0.80 + 0.18 * l, a)
+    k = P["AUTRES"]
+    return css(h, s * k[0], k[1] + k[2] * l, a)
 
 
 def parcourir(valeur, couche: dict, propriete: str):
@@ -168,7 +177,9 @@ def main() -> None:
     a = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     a.add_argument("entree")
     a.add_argument("sortie")
+    a.add_argument("--sombre", action="store_true", help="version sombre (mode sombre de l'appli)")
     args = a.parse_args()
+    P.update(SOMBRE if args.sombre else CLAIR)
     style = styler(json.loads(Path(args.entree).read_text()))
     Path(args.sortie).parent.mkdir(parents=True, exist_ok=True)
     Path(args.sortie).write_text(json.dumps(style, ensure_ascii=False, separators=(",", ":")))

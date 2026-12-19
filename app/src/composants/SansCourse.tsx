@@ -81,7 +81,7 @@ export function SansCourse({ titre, texte, onTrouver, onImporter, onExemple, eta
                  style={({ pressed }) => (onDirecte
                    ? { minHeight: 52, borderRadius: 16, borderWidth: 1.5, borderColor: C.montee, alignItems: "center", justifyContent: "center", opacity: pressed ? 0.85 : 1 }
                    : { minHeight: 58, borderRadius: 18, backgroundColor: C.montee, alignItems: "center", justifyContent: "center", opacity: pressed ? 0.85 : 1 })}>
-        <Text style={{ color: onDirecte ? C.montee : C.blanc, fontSize: 17, fontWeight: "800" }}>{onDirecte ? "Ou chercher une course dans le calendrier" : "Choisir ma course"}</Text>
+        <Text style={{ color: onDirecte ? C.montee : C.pur, fontSize: 17, fontWeight: "800" }}>{onDirecte ? "Ou chercher une course dans le calendrier" : "Choisir ma course"}</Text>
       </Pressable>
       {onImporter && (
         <View style={{ gap: 10 }}>

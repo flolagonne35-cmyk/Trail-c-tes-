@@ -6,7 +6,7 @@
 
 import type React from "react";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, Switch, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, Switch, Text, useWindowDimensions, View } from "react-native";
 
 import { composerBoucles, pointsBoucle, type Boucle } from "../calcul/boucles.ts";
 import type { Modele } from "../calcul/allure.ts";
@@ -16,7 +16,9 @@ import { distanceM, type Position } from "../calcul/geo.ts";
 import { ecrireGpx } from "../calcul/gpx.ts";
 import { dureeLisible } from "../calcul/trajets.ts";
 import { centreDe, zoomAjuste } from "../calcul/tuiles.ts";
-import { Carte, couleurPente } from "../composants/Carte.tsx";
+import { Carte, couleurPente, texteSur, type Marges } from "../composants/Carte.tsx";
+import { Panneau } from "../composants/Panneau.tsx";
+import { HAUTEUR_REPLIE, type Cran } from "../calcul/panneau.ts";
 import { CarteHorsLigne } from "../composants/HorsLigne.tsx";
 import { Ajusteur, nombre, Segments, Tuiles } from "../composants/communs.tsx";
 import { partagerFichier } from "../fichiers.ts";
@@ -73,11 +75,19 @@ function exporter(b: Boucle, i: number, eau: EauSurParcours[]) {
   return partagerFichier(`boucle-${i + 1}.gpx`, ecrireGpx(nom, pointsBoucle(b), reperes));
 }
 
-export function VueBoucle({ toutes, position, nomDepart, allurePlat, onChoisir, modele, preset, depart, localisation, onRecherche, onLocaliser }: {
+export function VueBoucle({ toutes, position, nomDepart, allurePlat, onChoisir, modele, preset, depart, localisation, onRecherche, onLocaliser, pied }: {
   toutes: Cote[]; position: Position; nomDepart: string; allurePlat: number; onChoisir: (c: CoteProche, rang: number) => void;
   modele: Modele | null; preset?: { km: number; relief: "plat" | "vallonne" | "cotes"; dplus_m?: number };
   depart: PointDepart; localisation: Localisation; onRecherche: () => void; onLocaliser: () => void;
+  /** sous le reste (lien Sécurité) */
+  pied?: React.ReactNode;
 }) {
+  // carte plein écran sur téléphone (comme les côtes) : mesures de l'écran, de la barre et du panneau
+  const largeEcran = useWindowDimensions().width >= 900;
+  const [ecran, setEcran] = useState({ l: 0, h: 0 });
+  const [hBarre, setHBarre] = useState(0);
+  const [hPanneau, setHPanneau] = useState(HAUTEUR_REPLIE);
+  const [cranDemande, setCranDemande] = useState<Cran | undefined>(undefined);
   // adresse exacte du départ (géocodage inverse IGN), affichée et reprise dans le PDF
   const [adresseDepart, setAdresseDepart] = useState<string | null>(null);
   useEffect(() => {
@@ -188,8 +198,10 @@ export function VueBoucle({ toutes, position, nomDepart, allurePlat, onChoisir, 
   // temps : allure du plat sur la distance, + 1 min par 10 m de D+ (règle des « km-effort » : 100 m de D+ ≈ 1 km)
   const minutes = b ? (b.distance_m / 1000 + b.dplus_m / 100) * allureMinKm : 0;
 
-  return (
-    <View style={{ marginTop: 18, gap: 20 }}>
+  // téléphone : la boucle choisie s'affiche sur une carte plein écran, le détail dans un panneau qu'on tire
+  const pleinEcran = !!b && !reglagesOuverts && !largeEcran;
+  const reglagesUI = (
+    <>
       {!reglagesOuverts ? (
         <Pressable onPress={() => setReglagesOuverts(true)} accessibilityRole="button" accessibilityLabel={`Modifier les réglages : ${resumeReglages}`}
                    style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: RUBRIQUES.cotes.fond, borderRadius: 18, padding: 16 }}>
@@ -256,11 +268,18 @@ export function VueBoucle({ toutes, position, nomDepart, allurePlat, onChoisir, 
         <Text style={S.boutonTexte}>{enCours ? "Calcul des parcours…" : aJour ? "Parcours à jour : change un réglage" : "Trouver mes parcours"}</Text>
       </Pressable>
       </>)}
-
+    </>
+  );
+  const messages = (
+    <>
       {typeof resultat === "string" && <Text style={{ color: C.monteeFonce, fontWeight: "600" }}>{resultat}</Text>}
       {Array.isArray(resultat) && resultat.length === 0 && (
         <Text style={{ color: C.monteeFonce, fontWeight: "600" }}>Aucune boucle trouvée : essaie une autre distance.</Text>
       )}
+    </>
+  );
+  const choixParcours = (
+    <>
       {Array.isArray(resultat) && resultat.length > 1 && (
         <View style={{ gap: 8 }} accessibilityRole="radiogroup">
           <Text style={S.fort}>{resultat.length} parcours autour de {nomDepart} : touche-en un</Text>
@@ -274,7 +293,7 @@ export function VueBoucle({ toutes, position, nomDepart, allurePlat, onChoisir, 
                                   borderColor: actif ? RUBRIQUES.cotes.accent : C.blanc, backgroundColor: C.blanc, ...OMBRE }}>
                 <View style={{ width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center",
                                backgroundColor: actif ? RUBRIQUES.cotes.accent : C.aire }}>
-                  <Text style={{ fontWeight: "800", fontSize: 15, color: actif ? C.blanc : C.encre }}>{i + 1}</Text>
+                  <Text style={{ fontWeight: "800", fontSize: 15, color: actif ? C.pur : C.encre }}>{i + 1}</Text>
                 </View>
                 <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
                   <Text style={S.fort}>{nombre(x.distance_m / 1000, 1)} km · +{nombre(x.dplus_m)} m</Text>
@@ -289,106 +308,189 @@ export function VueBoucle({ toutes, position, nomDepart, allurePlat, onChoisir, 
           })}
         </View>
       )}
-      {b && (
-        <View style={{ gap: 10 }}>
-          <Carte hauteur={320} cle={`boucle-${choix}-${b.distance_m}`} centre={centreDe(pts)} zoom={zoomAjuste(pts, 360, 320, 11, 16)}
-                 position={position}
-                 traces={b.etapes.map((e, i) => ({ id: 1000 + i, points: e.points, epaisseur: e.type === "cote" ? 6 : 4,
-                                                   couleur: e.type === "cote" && e.cote ? couleurPente(e.cote.pente_moy_pct) : C.descente }))}
-                 marqueurs={[
-                   { id: "dep", position: pts[0], texte: "D", couleur: C.encre, label: "Départ et arrivée" },
-                   ...b.cotes.map((c, i) => ({ id: `c${c.id}`, position: { lat: c.lat, lon: c.lon }, texte: String(i + 1),
-                                               couleur: couleurPente(c.pente_moy_pct), label: `Côte ${i + 1}`,
-                                               onPress: () => onChoisir({ ...c, distance_m: distanceM(position, c) }, i + 1) })),
-                   ...(eau ?? []).map((e, i) => ({ id: `eau${i}`, position: e, texte: "💧", couleur: C.descente,
-                                                   label: `Point d'eau au km ${nombre(e.km, 1)}` })),
-                 ]} />
-          <Tuiles valeurs={[["Distance", `${nombre(b.distance_m / 1000, 1)} km`], ["D+", `${nombre(b.dplus_m)} m`],
-                            ["Durée*", `≈ ${dureeLisible(minutes)}`]]} />
-          <View style={[S.carte, { marginTop: 0, gap: 10 }]}>
-            <Text style={S.fort}>Profil d'altitude</Text>
-            {profil === undefined && <View style={{ flexDirection: "row", gap: 8 }}><ActivityIndicator color={C.encre} /><Text style={S.petit}>Altitudes IGN du tracé…</Text></View>}
-            {profil === null && <Text style={S.petit}>Profil d'altitude indisponible : pas de connexion, et cette zone n'est pas gardée sur le téléphone. « Garder cette zone », plus bas sur cette page, met aussi les altitudes de côté pour avoir le profil sans réseau. Le D+ affiché est estimé d'après les côtes du parcours (les petites bosses n'y sont pas).</Text>}
-            {profil && (
-              <>
-                <ProfilParcours parcours={profil} />
-                <Text style={S.petit}>De {profil.alt_min_m} à {profil.alt_max_m} m d'altitude · +{nombre(profil.dplus_m)} m / −{nombre(profil.dmoins_m)} m ({profilZone ? "altitudes IGN de la zone gardée, sans réseau ; même source qu'en ligne, à quelques mètres près" : "altitudes IGN"}, lissées).</Text>
-                {montees.length > 0 && <Text style={[S.fort, { fontSize: 15, marginTop: 4 }]}>Les montées</Text>}
-                {montees.map((m) => (
-                  <Text key={m.n} style={S.petit}>
-                    <Text style={{ fontWeight: "700", color: C.encre }}>km {nombre(m.km_debut, 1)} : {nombre(m.distance_km, m.distance_km < 1 ? 2 : 1)} km à {nombre(m.pente_moy_pct, 1)} %</Text>
-                    {" "}de {m.alt_debut_m} à {m.alt_fin_m} m (+{nombre(m.dplus_m)} m){m.pente_max_pct >= 15 ? `, passages à ${Math.round(m.pente_max_pct)} %` : ""}
-                  </Text>
-                ))}
-              </>
-            )}
-          </View>
-          {Math.abs(b.ecartDistance) > 0.1 && (
-            <Text style={S.petit}>
-              {b.ecartDistance < 0 ? "Un peu plus courte" : "Un peu plus longue"} que demandé : c'est la plus proche avec ces côtes.
-            </Text>
-          )}
-          {b.repetitions && (
-            <View style={[S.carte, { marginTop: 0, backgroundColor: C.monteeClair, gap: 4 }]}>
-              <Text style={[S.fort, { color: C.monteeFonce }]}>Pour atteindre {nombre(dplus)} m de D+</Text>
-              <Text style={[S.petit, { color: C.encre }]}>
-                Monte {b.repetitions.n} fois de plus la côte de {nombre(b.repetitions.cote.longueur_m)} m (+{nombre(b.repetitions.cote.dplus_m)} m
-                chacune) : {kmLisibles(b.repetitions.distanceEnPlus_m)} en plus. Le relief autour de {nomDepart} ne permet pas mieux sans répéter.
-              </Text>
-            </View>
-          )}
-          <View style={[S.carte, { marginTop: 0, gap: 6 }]}>
-            <Text style={S.petit}>
-              {Math.round(b.partRoute * 100)} % de route{b.partPassant > 0.02 ? `, dont ${Math.round(b.partPassant * 100)} % passante ⚠` : ""} ·
-              {" "}{Math.round((1 - b.partRoute) * 100)} % chemins, sentiers et pistes{b.partRepassee > 0.1 ? ` · ${Math.round(b.partRepassee * 100)} % sur des rues déjà empruntées` : ""}
-            </Text>
-            {b.cotes.map((c, i) => (
-              <Pressable key={c.id} onPress={() => onChoisir({ ...c, distance_m: distanceM(position, c) }, i + 1)} accessibilityRole="button"
-                         style={{ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 44 }}>
-                <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: couleurPente(c.pente_moy_pct), alignItems: "center", justifyContent: "center" }}>
-                  <Text style={{ color: C.blanc, fontWeight: "800", fontSize: 12 }}>{i + 1}</Text>
-                </View>
-                <Text style={[S.fort, { flex: 1 }]} numberOfLines={1}>{nombre(c.longueur_m)} m à {nombre(c.pente_moy_pct, 1)} % · +{nombre(c.dplus_m)} m</Text>
-                <Text style={{ color: C.montee, fontWeight: "700" }}>Voir</Text>
-              </Pressable>
-            ))}
-          </View>
-          <View style={[S.carte, { marginTop: 0, gap: 6 }]}>
-            <Text style={S.fort}>💧 Points d'eau sur le parcours</Text>
-            {eau === null && <Text style={S.petit}>Recherche des fontaines…</Text>}
-            {eau?.length === 0 && (
-              <Text style={S.petit}>
-                Aucun point d'eau potable connu à moins de {MARGE_M} m du tracé (ou pas de connexion) : pars avec ce qu'il faut
-                (≈ 0,4 à 0,8 L par heure selon la chaleur, voir Nutrition).
-              </Text>
-            )}
-            {eau?.map((e, i) => (
-              <Text key={i} style={S.petit}>
-                <Text style={{ fontWeight: "700", color: C.descenteFonce }}>km {nombre(e.km, 1)}</Text>
-                {" "}· {libelleEau(e)}{e.ecart_m > 30 ? ` · à ${e.ecart_m} m du tracé` : ""}
+    </>
+  );
+  const carteBoucle = (hauteur: number, marges?: Marges) => b && (
+      <Carte hauteur={hauteur} cle={`boucle-${choix}-${b.distance_m}`} centre={centreDe(pts)} pleinEcran={!!marges} marges={marges}
+             zoom={zoomAjuste(pts, marges ? ecran.l : 360, marges ? Math.max(200, hauteur - marges.haut - HAUTEUR_REPLIE) : 320, 11, 16)}
+             position={position}
+             traces={b.etapes.map((e, i) => ({ id: 1000 + i, points: e.points, epaisseur: e.type === "cote" ? 6 : 4,
+                                               couleur: e.type === "cote" && e.cote ? couleurPente(e.cote.pente_moy_pct) : C.descente }))}
+             marqueurs={[
+               { id: "dep", position: pts[0], texte: "D", couleur: C.marqueur, label: "Départ et arrivée" },
+               ...b.cotes.map((c, i) => ({ id: `c${c.id}`, position: { lat: c.lat, lon: c.lon }, texte: String(i + 1),
+                                           couleur: couleurPente(c.pente_moy_pct), label: `Côte ${i + 1}`,
+                                           onPress: () => onChoisir({ ...c, distance_m: distanceM(position, c) }, i + 1) })),
+               ...(eau ?? []).map((e, i) => ({ id: `eau${i}`, position: e, texte: "💧", couleur: C.descente,
+                                               label: `Point d'eau au km ${nombre(e.km, 1)}` })),
+             ]} />
+  );
+  const detailsBoucle = b && (
+    <>
+      <Tuiles valeurs={[["Distance", `${nombre(b.distance_m / 1000, 1)} km`], ["D+", `${nombre(b.dplus_m)} m`],
+                        ["Durée*", `≈ ${dureeLisible(minutes)}`]]} />
+      <View style={[S.carte, { marginTop: 0, gap: 10 }]}>
+        <Text style={S.fort}>Profil d'altitude</Text>
+        {profil === undefined && <View style={{ flexDirection: "row", gap: 8 }}><ActivityIndicator color={C.encre} /><Text style={S.petit}>Altitudes IGN du tracé…</Text></View>}
+        {profil === null && <Text style={S.petit}>Profil d'altitude indisponible : pas de connexion, et cette zone n'est pas gardée sur le téléphone. « Garder cette zone », plus bas sur cette page, met aussi les altitudes de côté pour avoir le profil sans réseau. Le D+ affiché est estimé d'après les côtes du parcours (les petites bosses n'y sont pas).</Text>}
+        {profil && (
+          <>
+            <ProfilParcours parcours={profil} />
+            <Text style={S.petit}>De {profil.alt_min_m} à {profil.alt_max_m} m d'altitude · +{nombre(profil.dplus_m)} m / −{nombre(profil.dmoins_m)} m ({profilZone ? "altitudes IGN de la zone gardée, sans réseau ; même source qu'en ligne, à quelques mètres près" : "altitudes IGN"}, lissées).</Text>
+            {montees.length > 0 && <Text style={[S.fort, { fontSize: 15, marginTop: 4 }]}>Les montées</Text>}
+            {montees.map((m) => (
+              <Text key={m.n} style={S.petit}>
+                <Text style={{ fontWeight: "700", color: C.encre }}>km {nombre(m.km_debut, 1)} : {nombre(m.distance_km, m.distance_km < 1 ? 2 : 1)} km à {nombre(m.pente_moy_pct, 1)} %</Text>
+                {" "}de {m.alt_debut_m} à {m.alt_fin_m} m (+{nombre(m.dplus_m)} m){m.pente_max_pct >= 15 ? `, passages à ${Math.round(m.pente_max_pct)} %` : ""}
               </Text>
             ))}
-            {!!eau?.length && (
-              <Text style={S.petit}>
-                Fontaines et robinets d'eau potable signalés par les contributeurs d'OpenStreetMap : vérifie sur place (coupures
-                l'hiver, travaux). Ils sont ajoutés au GPX pour ta montre.
-              </Text>
-            )}
-            <Text style={[S.petit, { fontSize: 11 }]}>Données © les contributeurs d'OpenStreetMap (ODbL).</Text>
-          </View>
-          <Pressable onPress={() => exporter(b, choix, eau ?? [])} accessibilityRole="button" style={S.bouton}>
-            <Text style={S.boutonTexte}>Envoyer à ma montre (GPX)</Text>
-          </Pressable>
-          <Pressable onPress={exporterBouclePdf} accessibilityRole="button" style={S.boutonClair}>
-            <Text style={S.boutonClairTexte}>Fiche PDF (profil, sections, côtes, points d'eau)</Text>
-          </Pressable>
-          <Text style={S.petit}>
-            * À {Math.floor(allureMinKm)}:{String(Math.round((allureMinKm % 1) * 60)).padStart(2, "0")} /km sur le plat, 100 m de D+ comptant
-            comme 1 km (« km-effort », la mesure de l'ITRA). Le GPX s'ouvre dans Garmin Connect, Coros, Suunto ou Strava (« Importer un parcours »).
+          </>
+        )}
+      </View>
+      {Math.abs(b.ecartDistance) > 0.1 && (
+        <Text style={S.petit}>
+          {b.ecartDistance < 0 ? "Un peu plus courte" : "Un peu plus longue"} que demandé : c'est la plus proche avec ces côtes.
+        </Text>
+      )}
+      {b.repetitions && (
+        <View style={[S.carte, { marginTop: 0, backgroundColor: C.monteeClair, gap: 4 }]}>
+          <Text style={[S.fort, { color: C.monteeFonce }]}>Pour atteindre {nombre(dplus)} m de D+</Text>
+          <Text style={[S.petit, { color: C.encre }]}>
+            Monte {b.repetitions.n} fois de plus la côte de {nombre(b.repetitions.cote.longueur_m)} m (+{nombre(b.repetitions.cote.dplus_m)} m
+            chacune) : {kmLisibles(b.repetitions.distanceEnPlus_m)} en plus. Le relief autour de {nomDepart} ne permet pas mieux sans répéter.
           </Text>
         </View>
       )}
-      <CarteHorsLigne centre={position} nom={nomDepart} />
-    </View>
+      <View style={[S.carte, { marginTop: 0, gap: 6 }]}>
+        <Text style={S.petit}>
+          {Math.round(b.partRoute * 100)} % de route{b.partPassant > 0.02 ? `, dont ${Math.round(b.partPassant * 100)} % passante ⚠` : ""} ·
+          {" "}{Math.round((1 - b.partRoute) * 100)} % chemins, sentiers et pistes{b.partRepassee > 0.1 ? ` · ${Math.round(b.partRepassee * 100)} % sur des rues déjà empruntées` : ""}
+        </Text>
+        {b.cotes.map((c, i) => (
+          <Pressable key={c.id} onPress={() => onChoisir({ ...c, distance_m: distanceM(position, c) }, i + 1)} accessibilityRole="button"
+                     style={{ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 44 }}>
+            <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: couleurPente(c.pente_moy_pct), alignItems: "center", justifyContent: "center" }}>
+              <Text style={{ color: texteSur(couleurPente(c.pente_moy_pct)), fontWeight: "800", fontSize: 12 }}>{i + 1}</Text>
+            </View>
+            <Text style={[S.fort, { flex: 1 }]} numberOfLines={1}>{nombre(c.longueur_m)} m à {nombre(c.pente_moy_pct, 1)} % · +{nombre(c.dplus_m)} m</Text>
+            <Text style={{ color: C.montee, fontWeight: "700" }}>Voir</Text>
+          </Pressable>
+        ))}
+      </View>
+      <View style={[S.carte, { marginTop: 0, gap: 6 }]}>
+        <Text style={S.fort}>💧 Points d'eau sur le parcours</Text>
+        {eau === null && <Text style={S.petit}>Recherche des fontaines…</Text>}
+        {eau?.length === 0 && (
+          <Text style={S.petit}>
+            Aucun point d'eau potable connu à moins de {MARGE_M} m du tracé (ou pas de connexion) : pars avec ce qu'il faut
+            (≈ 0,4 à 0,8 L par heure selon la chaleur, voir Nutrition).
+          </Text>
+        )}
+        {eau?.map((e, i) => (
+          <Text key={i} style={S.petit}>
+            <Text style={{ fontWeight: "700", color: C.descenteFonce }}>km {nombre(e.km, 1)}</Text>
+            {" "}· {libelleEau(e)}{e.ecart_m > 30 ? ` · à ${e.ecart_m} m du tracé` : ""}
+          </Text>
+        ))}
+        {!!eau?.length && (
+          <Text style={S.petit}>
+            Fontaines et robinets d'eau potable signalés par les contributeurs d'OpenStreetMap : vérifie sur place (coupures
+            l'hiver, travaux). Ils sont ajoutés au GPX pour ta montre.
+          </Text>
+        )}
+        <Text style={[S.petit, { fontSize: 11 }]}>Données © les contributeurs d'OpenStreetMap (ODbL).</Text>
+      </View>
+      <Pressable onPress={() => exporter(b, choix, eau ?? [])} accessibilityRole="button" style={S.bouton}>
+        <Text style={S.boutonTexte}>Envoyer à ma montre (GPX)</Text>
+      </Pressable>
+      <Pressable onPress={exporterBouclePdf} accessibilityRole="button" style={S.boutonClair}>
+        <Text style={S.boutonClairTexte}>Fiche PDF (profil, sections, côtes, points d'eau)</Text>
+      </Pressable>
+      <Text style={S.petit}>
+        * À {Math.floor(allureMinKm)}:{String(Math.round((allureMinKm % 1) * 60)).padStart(2, "0")} /km sur le plat, 100 m de D+ comptant
+        comme 1 km (« km-effort », la mesure de l'ITRA). Le GPX s'ouvre dans Garmin Connect, Coros, Suunto ou Strava (« Importer un parcours »).
+      </Text>
+    </>
+  );
+
+  if (pleinEcran && b) {
+    return (
+      // key : nouveau bloc, mesuré par react-native-web (voir EcranCotes)
+      <View key="plein-ecran" style={{ flex: 1, backgroundColor: C.carte }}
+            onLayout={(e) => setEcran({ l: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
+        {ecran.h > 0 && carteBoucle(ecran.h, { haut: hBarre, bas: hPanneau, basCentrage: HAUTEUR_REPLIE })}
+        <View style={{ position: "absolute", left: 10, right: 10, top: 8 }}
+              onLayout={(e) => setHBarre(Math.round(e.nativeEvent.layout.height + 8))}>
+          <View style={[{ backgroundColor: C.blanc, borderRadius: 18, padding: 8, gap: 8 }, OMBRE]}>
+            <Pressable onPress={() => setReglagesOuverts(true)} accessibilityRole="button" accessibilityLabel={`Modifier les réglages : ${resumeReglages}`}
+                       style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 6, minHeight: 44 }}>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={[S.surtitre, { fontSize: 11 }]}>Ta sortie</Text>
+                <Text style={{ fontSize: 15, fontWeight: "700", color: C.encre }} numberOfLines={1}>{resumeReglages}</Text>
+              </View>
+              <Text style={{ fontWeight: "800", color: RUBRIQUES.cotes.accent }}>Modifier</Text>
+            </Pressable>
+            {Array.isArray(resultat) && resultat.length > 1 && (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }} accessibilityRole="radiogroup">
+                {resultat.map((x, i) => {
+                  const actif = i === choix;
+                  return (
+                    <Pressable key={i} onPress={() => setChoix(i)} accessibilityRole="radio" aria-checked={actif}
+                               accessibilityLabel={`Parcours ${i + 1} : ${nombre(x.distance_m / 1000, 1)} kilomètres, ${x.dplus_m} mètres de D+`}
+                               style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 36, paddingHorizontal: 10, borderRadius: 18,
+                                        backgroundColor: actif ? RUBRIQUES.cotes.accent : C.sable }}>
+                      <Text style={{ fontWeight: "800", fontSize: 13, color: actif ? C.pur : C.encre }}>
+                        {i + 1} · {nombre(x.distance_m / 1000, 1)} km · +{nombre(x.dplus_m)} m
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+            )}
+          </View>
+        </View>
+        {ecran.h > 0 && (
+          <Panneau hauteurEcran={ecran.h} haut={hBarre} cranDemande={cranDemande}
+                   onCran={(c, h) => { setHPanneau(h); setCranDemande(c); }}
+                   entete={(
+                     <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                       <View style={{ flex: 1, minWidth: 0 }}>
+                         <Text style={S.fort}>{nombre(b.distance_m / 1000, 1)} km · +{nombre(b.dplus_m)} m · ≈ {dureeLisible(minutes)}</Text>
+                         <Text style={S.petit} numberOfLines={1}>
+                           {Math.round((1 - b.partRoute) * 100)} % chemins{b.cotes.length ? ` · ${b.cotes.length} côte${b.cotes.length > 1 ? "s" : ""}` : ""}
+                           {eau?.length ? ` · ${eau.length} point${eau.length > 1 ? "s" : ""} d'eau` : ""}
+                         </Text>
+                       </View>
+                       <Pressable onPress={() => exporter(b, choix, eau ?? [])} accessibilityRole="button" accessibilityLabel="Envoyer à ma montre (GPX), en-tête"
+                                  style={{ minHeight: 40, paddingHorizontal: 14, borderRadius: 12, backgroundColor: C.encre, justifyContent: "center" }}>
+                         <Text style={{ fontSize: 14, fontWeight: "700", color: C.fond }}>GPX</Text>
+                       </Pressable>
+                     </View>
+                   )}>
+            <View style={{ gap: 10 }}>{detailsBoucle}</View>
+            <CarteHorsLigne centre={position} nom={nomDepart} />
+            {pied}
+          </Panneau>
+        )}
+      </View>
+    );
+  }
+
+  return (
+    <ScrollView key="defilement" style={S.ecran} contentContainerStyle={S.contenu} keyboardShouldPersistTaps="handled">
+      <View style={{ marginTop: 18, gap: 20 }}>
+        {reglagesUI}
+        {messages}
+        {choixParcours}
+        {b && (
+          <View style={{ gap: 10 }}>
+            {carteBoucle(320)}
+            {detailsBoucle}
+          </View>
+        )}
+        <CarteHorsLigne centre={position} nom={nomDepart} />
+      </View>
+      {pied}
+    </ScrollView>
   );
 }

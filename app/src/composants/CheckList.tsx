@@ -47,7 +47,7 @@ export function CheckList({ idCourse, site, nuit }: { idCourse: string; site?: s
             <Pressable onPress={() => basculer(e.id)} accessibilityRole="checkbox" aria-checked={fait} accessibilityLabel={e.titre} hitSlop={8}
                        style={{ width: 28, height: 28, borderRadius: 9, borderWidth: 2, borderColor: fait ? C.descente : C.sable,
                                 backgroundColor: fait ? C.descente : C.blanc, alignItems: "center", justifyContent: "center", marginTop: 1 }}>
-              {fait && <Text style={{ color: C.blanc, fontWeight: "900" }}>✓</Text>}
+              {fait && <Text style={{ color: C.pur, fontWeight: "900" }}>✓</Text>}
             </Pressable>
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={[S.fort, { textDecorationLine: fait ? "line-through" : "none", color: fait ? C.gris : C.encre }]}>{e.titre}</Text>

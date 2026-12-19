@@ -8,11 +8,12 @@
 import type { Activite } from "./points.ts";
 
 export type Rarete = "commun" | "rare" | "epique" | "legendaire";
-export const RARETES: Record<Rarete, { nom: string; couleur: string; fond: string }> = {
-  commun: { nom: "Commun", couleur: "#5A6259", fond: "#EFEADF" },
-  rare: { nom: "Rare", couleur: "#2F6F9F", fond: "#DCEAF4" },
-  epique: { nom: "Épique", couleur: "#7B3FA0", fond: "#EEDFF6" },
-  legendaire: { nom: "Légendaire", couleur: "#B8860B", fond: "#FBF0C9" },
+// couleurSombre : la même rareté, éclaircie pour le mode sombre (contraste ≥ 4,5 sur les cartes sombres)
+export const RARETES: Record<Rarete, { nom: string; couleur: string; couleurSombre: string; fond: string }> = {
+  commun: { nom: "Commun", couleur: "#5A6259", couleurSombre: "#A6B0A9", fond: "#EFEADF" },
+  rare: { nom: "Rare", couleur: "#2F6F9F", couleurSombre: "#6EA9D8", fond: "#DCEAF4" },
+  epique: { nom: "Épique", couleur: "#7B3FA0", couleurSombre: "#B98AD6", fond: "#EEDFF6" },
+  legendaire: { nom: "Légendaire", couleur: "#B8860B", couleurSombre: "#D9A345", fond: "#FBF0C9" },
 };
 
 /** Paliers du chemin : du fond de vallée au sommet (points cumulés gagnés). */
