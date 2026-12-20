@@ -15,7 +15,7 @@ import { Icone, nombre, type Destination } from "../composants/communs.tsx";
 import type { MonPlan } from "../monPlan.ts";
 import type { Profil } from "../profil.ts";
 import { MeteoDuJour } from "../composants/Meteo.tsx";
-import { C, S } from "../theme.ts";
+import { C, S, SPORT } from "../theme.ts";
 import { Paysage } from "../composants/Paysage.tsx";
 import type { VueCourse } from "./Course.tsx";
 
@@ -126,7 +126,7 @@ function MaSemaine({ faites, prevues, km, dplus, mot }: { faites: number; prevue
   return (
     <Carte titre="Ma semaine">
       <View style={{ flexDirection: "row", alignItems: "baseline", gap: 8 }}>
-        <Text style={{ fontSize: 30, fontWeight: "800", color: C.encre }}>{faites}</Text>
+        <Text style={{ fontSize: 34, ...SPORT, color: C.encre }}>{faites}</Text>
         <Text style={[S.fort, { fontWeight: "600" }]}>sortie{faites > 1 ? "s" : ""} sur {prevues} prévue{prevues > 1 ? "s" : ""}</Text>
       </View>
       <View accessibilityRole="progressbar" aria-valuenow={faites} aria-valuemax={prevues}
@@ -164,7 +164,7 @@ function ProchaineCourse({ monPlan, mesCourses, aller, onPreparer }: {
     <Carte titre="Ma prochaine course">
       <View style={{ flexDirection: "row", alignItems: "center", gap: 16 }}>
         <View style={{ alignItems: "center", minWidth: 72, paddingVertical: 8, borderRadius: 14, backgroundColor: C.monteeClair }}>
-          <Text style={{ fontSize: 28, fontWeight: "900", color: C.monteeFonce }}>{j}</Text>
+          <Text style={{ fontSize: 32, ...SPORT, color: C.monteeFonce }}>{j}</Text>
           <Text style={{ fontSize: 12, fontWeight: "700", color: C.monteeFonce }}>jour{j > 1 ? "s" : ""}</Text>
         </View>
         <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
@@ -213,7 +213,7 @@ export function EcranAccueil({ profil, aller, monPlan, allurePlat, mesCourses, p
       <View style={{ height: 168, borderRadius: 26, overflow: "hidden", backgroundColor: C.bandeau, justifyContent: "flex-end", padding: 22, marginTop: 4 }}>
         <Paysage hauteur={168} sentier={false} />
         <Text style={{ color: "#F6F4EFCC", fontSize: 15, fontWeight: "600", textTransform: "capitalize" }}>{date}</Text>
-        <Text style={{ color: C.clair, fontSize: 28, fontWeight: "900", letterSpacing: -0.5, marginTop: 2 }}>
+        <Text style={{ color: C.clair, fontSize: 30, ...SPORT, marginTop: 2 }}>
           {profil.prenom && profil.prenom !== "Coureur" ? `Bonjour ${profil.prenom}` : "Bonjour"}
         </Text>
       </View>

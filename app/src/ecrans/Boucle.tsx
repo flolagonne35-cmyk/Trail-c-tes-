@@ -8,6 +8,7 @@ import type React from "react";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Switch, Text, useWindowDimensions, View } from "react-native";
 
+import { Illustration } from "../composants/Illustration.tsx";
 import { composerBoucles, pointsBoucle, type Boucle } from "../calcul/boucles.ts";
 import type { Modele } from "../calcul/allure.ts";
 import { kmLisibles, type Cote, type CoteProche } from "../calcul/cotes.ts";
@@ -277,7 +278,10 @@ export function VueBoucle({ toutes, position, nomDepart, allurePlat, onChoisir, 
     <>
       {typeof resultat === "string" && <Text style={{ color: C.monteeFonce, fontWeight: "600" }}>{resultat}</Text>}
       {Array.isArray(resultat) && resultat.length === 0 && (
-        <Text style={{ color: C.monteeFonce, fontWeight: "600" }}>Aucune boucle trouvée : essaie une autre distance.</Text>
+        <View style={{ gap: 8 }}>
+          <Illustration scene="recherche" hauteur={80} />
+          <Text style={{ color: C.monteeFonce, fontWeight: "600" }}>Aucune boucle trouvée : essaie une autre distance.</Text>
+        </View>
       )}
     </>
   );

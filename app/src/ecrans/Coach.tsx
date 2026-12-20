@@ -16,7 +16,7 @@ import { partagerTexte } from "../fichiers.ts";
 import type { MonPlan } from "../monPlan.ts";
 import type { Profil } from "../profil.ts";
 import { AVANTAGES_PREMIUM, estPremium } from "../premium.ts";
-import { C, S } from "../theme.ts";
+import { C, S, SPORT_ITALIQUE } from "../theme.ts";
 
 const SUGGESTIONS = [
   "Explique-moi ma séance du jour",
@@ -78,7 +78,7 @@ export function EcranCoach({ profil, monPlan, allurePlat }: { profil: Profil; mo
       <ScrollView ref={defilement} style={S.ecran} contentContainerStyle={[S.contenu, { gap: 10 }]} keyboardShouldPersistTaps="handled">
         {!estPremium() ? (
           <View style={{ backgroundColor: C.foret, borderRadius: 24, padding: 22, gap: 14, marginTop: 4 }}>
-            <Text style={{ color: C.monteeDouce, fontSize: 13, fontWeight: "900", letterSpacing: 1 }}>TRAIL-CÔTES+</Text>
+            <Text style={{ color: C.monteeDouce, fontSize: 15, ...SPORT_ITALIQUE, letterSpacing: 1 }}>TRAIL-CÔTES+</Text>
             <Text style={{ color: C.clair, fontSize: 22, fontWeight: "900", lineHeight: 28 }}>Le coach en ligne, avec l'abonnement</Text>
             {AVANTAGES_PREMIUM.map(([t, d]) => (
               <View key={t} style={{ gap: 2 }}>

@@ -11,7 +11,7 @@ import { badges, defis, EQUIPEMENT, palier, PALIERS, RARETES, saison, solde, typ
 import { score } from "../calcul/points.ts";
 import { nombre } from "../composants/communs.tsx";
 import type { Profil } from "../profil.ts";
-import { C, OMBRE, S, SOMBRE } from "../theme.ts";
+import { C, OMBRE, S, SOMBRE, SPORT } from "../theme.ts";
 
 const CercleAnime = Animated.createAnimatedComponent(Circle);
 
@@ -38,7 +38,7 @@ function Anneau({ part, niveau }: { part: number; niveau: number }) {
                      strokeDashoffset={v.interpolate({ inputRange: [0, 1], outputRange: [tour, 0] })} />
       </Svg>
       <Text style={{ color: "#F6F4EFB3", fontSize: 12, fontWeight: "800", letterSpacing: 1 }}>NIVEAU</Text>
-      <Text style={{ color: C.clair, fontSize: 36, fontWeight: "900", lineHeight: 40 }}>{niveau}</Text>
+      <Text style={{ color: C.clair, fontSize: 40, ...SPORT, lineHeight: 42 }}>{niveau}</Text>
     </View>
   );
 }
@@ -175,7 +175,7 @@ export function EcranAventure({ profil, setProfil, onAjouterSortie }: {
           {([["Kilomètres", nombre(s.km)], ["Dénivelé", `${nombre(s.dplus)} m`], ["Sorties", nombre(s.sorties)], ["Côtes montées", nombre(s.montees)]] as const).map(([t, v]) => (
             <View key={t} style={{ flexGrow: 1, flexBasis: "45%", backgroundColor: C.blanc, borderRadius: 20, padding: 18, gap: 4, ...OMBRE }}>
               <Text style={S.petit}>{t}</Text>
-              <Text style={{ fontSize: 28, fontWeight: "900", color: C.encre, letterSpacing: -0.5 }}>{v}</Text>
+              <Text style={{ fontSize: 30, ...SPORT, color: C.encre }}>{v}</Text>
             </View>
           ))}
         </View>

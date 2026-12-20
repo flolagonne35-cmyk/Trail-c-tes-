@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Platform, Pressable, Text, Vibration, View } from "react-native";
 
-import { C, S } from "../theme.ts";
+import { C, S, SPORT } from "../theme.ts";
 import { Ajusteur } from "./communs.tsx";
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -49,7 +49,7 @@ export function Minuteur({ repetitionsInitiales = 8, recupInitiale = 90 }: { rep
     vibrer([150]);
     setPhase(phase.n >= repetitions ? { nom: "fini" } : { nom: "recup", n: phase.n, fin: ici + recup * 1000 });
   };
-  const gros = { fontSize: 64, fontWeight: "900" as const, color: C.encre, textAlign: "center" as const };
+  const gros = { fontSize: 72, ...SPORT, color: C.encre, textAlign: "center" as const };
 
   return (
     <View style={[S.carte, { gap: 12 }]}>
@@ -74,7 +74,7 @@ export function Minuteur({ repetitionsInitiales = 8, recupInitiale = 90 }: { rep
           <Text style={gros} accessibilityLiveRegion="polite">{mmss((maintenant - phase.debut) / 1000)}</Text>
           <Pressable onPress={enHaut} accessibilityRole="button"
                      style={{ minHeight: 88, borderRadius: 20, backgroundColor: C.montee, alignItems: "center", justifyContent: "center" }}>
-            <Text style={{ color: C.pur, fontSize: 24, fontWeight: "900" }}>En haut !</Text>
+            <Text style={{ color: C.pur, fontSize: 28, ...SPORT }}>En haut !</Text>
           </Pressable>
         </>
       )}

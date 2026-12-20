@@ -4,8 +4,9 @@ import { useState, type ReactNode } from "react";
 import { Pressable, Text, TextInput, useWindowDimensions, View } from "react-native";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 
-import { C, OMBRE, RUBRIQUES, S, type Rubrique } from "../theme.ts";
+import { C, OMBRE, RUBRIQUES, S, SPORT, type Rubrique } from "../theme.ts";
 import { vibrer } from "../retour.ts";
+import { Marque } from "./Marque.tsx";
 
 export function EnTete({ surtitre, titre, sousTitre, retour }: {
   surtitre: string; titre: string; sousTitre?: string; retour?: () => void;
@@ -36,7 +37,7 @@ export function Tuiles({ valeurs }: { valeurs: [string, string][] }) {
         <View key={etiquette} style={{ flex: 1, backgroundColor: C.sable, borderRadius: 14, paddingVertical: 14,
                                        paddingHorizontal: 14 }}>
           <Text style={S.petit}>{etiquette}</Text>
-          <Text style={{ fontSize: 20, fontWeight: "700", color: C.encre, marginTop: 6 }}>{valeur}</Text>
+          <Text style={{ fontSize: 24, ...SPORT, color: C.encre, marginTop: 4 }}>{valeur}</Text>
         </View>
       ))}
     </View>
@@ -236,9 +237,7 @@ export function Navigation({ actif, onChange, basSur, laterale = false }: {
   if (laterale) {
     return (
       <View accessibilityRole="tablist" style={{ width: 248, backgroundColor: C.foret, paddingTop: 32, paddingHorizontal: 16, gap: 6 }}>
-        <Text style={{ color: C.clair, fontSize: 22, fontWeight: "900", letterSpacing: -0.4, paddingHorizontal: 12, marginBottom: 24 }}>
-          Trail<Text style={{ color: C.montee }}>·</Text>côtes
-        </Text>
+        <View style={{ paddingHorizontal: 12, marginBottom: 24 }}><Marque taille={24} couleur={C.clair} /></View>
         {(Object.keys(NOMS) as Onglet[]).map((o) => {
           const sel = o === actif;
           return (
@@ -327,7 +326,7 @@ export function BarreHaut({ titre, onProfil, avatar, surProfil, points, rubrique
             <Text style={{ fontSize: 34, lineHeight: 38, color: C.encre, fontWeight: "300" }}>‹</Text>
           </Pressable>
         )}
-        <Text style={{ flex: 1, fontSize: 30, fontWeight: "900", color: C.encre, letterSpacing: -0.5 }} numberOfLines={1} accessibilityRole="header">{titre}</Text>
+        <Text style={{ flex: 1, fontSize: 32, ...SPORT, color: C.encre, letterSpacing: 0.1 }} numberOfLines={1} accessibilityRole="header">{titre}</Text>
         <Pressable onPress={onProfil} disabled={surProfil} aria-disabled={surProfil} accessibilityRole="button"
                    accessibilityLabel={`Mon monde, ${points} points`}
                    style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingLeft: 12, borderRadius: 24, backgroundColor: C.blanc }}>

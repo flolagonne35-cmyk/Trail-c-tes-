@@ -4,8 +4,9 @@
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 
 import { Icone } from "../composants/communs.tsx";
+import { Marque } from "../composants/Marque.tsx";
 import { Paysage } from "../composants/Paysage.tsx";
-import { C } from "../theme.ts";
+import { C, SPORT } from "../theme.ts";
 
 const RAISONS: [Parameters<typeof Icone>[0]["nom"], string, string][] = [
   ["cotes", "Toutes les côtes de France", "Mesurées au mètre près avec les altitudes IGN, autour de chez toi."],
@@ -20,11 +21,9 @@ export function EcranBienvenue({ onCreer, onPasser }: { onCreer: () => void; onP
     <ScrollView style={{ flex: 1, backgroundColor: C.bandeau }} contentContainerStyle={{ flexGrow: 1 }}>
       <View style={{ height: hero, justifyContent: "flex-end", paddingHorizontal: 28, paddingBottom: 36 }}>
         <Paysage hauteur={hero} />
-        <Text style={{ position: "absolute", top: 28, left: 28, color: C.clair, fontSize: 18, fontWeight: "900", letterSpacing: -0.3 }}>
-          Trail<Text style={{ color: C.montee }}>·</Text>côtes
-        </Text>
+        <View style={{ position: "absolute", top: 26, left: 28 }}><Marque taille={22} couleur={C.clair} /></View>
         <View style={{ maxWidth: 520 }}>
-          <Text style={{ color: C.clair, fontSize: 40, lineHeight: 44, fontWeight: "900", letterSpacing: -1 }} accessibilityRole="header">
+          <Text style={{ color: C.clair, fontSize: 46, lineHeight: 48, ...SPORT }} accessibilityRole="header">
             Chaque côte{"\n"}te rapproche{"\n"}de ta course.
           </Text>
         </View>

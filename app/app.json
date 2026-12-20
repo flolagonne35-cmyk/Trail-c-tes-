@@ -77,6 +77,15 @@
           "resizeMode": "contain",
           "backgroundColor": "#1B2A22"
         }
+      ],
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/polices/BarlowCondensed-ExtraBold.ttf",
+            "./assets/polices/BarlowCondensed-ExtraBoldItalic.ttf"
+          ]
+        }
       ]
     ]
   }

@@ -9,7 +9,7 @@ import { kmLisibles } from "../calcul/cotes.ts";
 import type { CourseCible } from "../calcul/plan.ts";
 import type { PointDepart } from "../composants/BarreDepart.tsx";
 import { nombre } from "../composants/communs.tsx";
-import { C, RUBRIQUES, S } from "../theme.ts";
+import { C, RUBRIQUES, S, SPORT } from "../theme.ts";
 import { VueVoyage } from "./Voyage.tsx";
 import { CheckList } from "../composants/CheckList.tsx";
 
@@ -44,7 +44,7 @@ export function EcranFicheComplete({ course: c, depart, deja, onRetour, onAjoute
       </Pressable>
       <View style={{ backgroundColor: C.foret, borderRadius: 26, padding: 24, marginTop: 8, gap: 8 }}>
         <Text style={{ color: "#F6F4EFCC", fontSize: 15, fontWeight: "700", textTransform: "capitalize" }}>{jourLong(c.date)}</Text>
-        <Text style={{ color: C.clair, fontSize: 28, lineHeight: 33, fontWeight: "900", letterSpacing: -0.5 }} accessibilityRole="header">{c.nom}</Text>
+        <Text style={{ color: C.clair, fontSize: 30, lineHeight: 33, ...SPORT }} accessibilityRole="header">{c.nom}</Text>
         <Text style={{ color: "#F6F4EFCC", fontSize: 16 }}>{c.commune}{c.cp ? ` (${c.cp.slice(0, 2)})` : ""} · {kmLisibles(c.distance_m)} de {ici}</Text>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 6 }}>
           <Text style={{ color: C.foret, backgroundColor: C.clair, fontWeight: "800", fontSize: 13, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4, overflow: "hidden" }}>

@@ -3,8 +3,9 @@
 // le 02/12 par Florian) pour les surfaces secondaires : boutons clairs, sélecteurs, puces, barre d'onglets. Beaucoup d'air : marges de
 // 24 px, 28 px entre deux blocs, cartes sans bordure ni bande de couleur, ombre très douce.
 
-import { Appearance, Platform, StyleSheet } from "react-native";
+import { Appearance, Platform, StyleSheet, type TextStyle } from "react-native";
 
+import { POLICE_TITRE, POLICE_TITRE_ITALIQUE } from "./calcul/marque.ts";
 import { PALETTES } from "./calcul/palettes.ts";
 
 export { PALETTES };
@@ -21,6 +22,25 @@ export function preferenceTheme(): ChoixTheme {
 /** Thème appliqué, décidé au lancement : les styles (S) sont calculés une fois pour toutes. */
 export const SOMBRE = preferenceTheme() === "sombre" || (preferenceTheme() === "auto" && Appearance.getColorScheme() === "dark");
 export const C = SOMBRE ? PALETTES.sombre : PALETTES.clair;
+/**
+ * Police des titres et des gros chiffres : Barlow Condensed ExtraBold (Jeremy Tribby, SIL Open Font
+ * License 1.1, https://github.com/jpt/barlow). Étroite et nette, faite pour la signalétique : des chiffres
+ * lisibles d'un coup d'œil en courant. Le texte courant reste en police du système (plus lisible en petit).
+ * - web : fichiers woff2 servis par l'appli (public/polices/), gardés hors réseau par le service worker ;
+ * - téléphone : fichiers ttf intégrés à la construction (plugin expo-font dans app.json).
+ * Le nom de la police est celui du fichier, identique partout. En attendant la police (web, premier
+ * chargement), le titre s'affiche en police du système (font-display: swap).
+ */
+export const SPORT: TextStyle = { fontFamily: POLICE_TITRE, fontWeight: Platform.OS === "web" ? "800" : "normal" };
+export const SPORT_ITALIQUE: TextStyle = { fontFamily: POLICE_TITRE_ITALIQUE, fontWeight: Platform.OS === "web" ? "800" : "normal" };
+if (Platform.OS === "web" && typeof document !== "undefined" && !document.getElementById("polices-trail-cotes")) {
+  const style = document.createElement("style");
+  style.id = "polices-trail-cotes";
+  style.textContent = [[POLICE_TITRE, "normal"], [POLICE_TITRE_ITALIQUE, "italic"]].map(([nom, st]) =>
+    `@font-face{font-family:"${nom}";src:url("/polices/${nom}.woff2") format("woff2");font-weight:100 900;font-style:${st};font-display:swap}`).join("");
+  document.head.appendChild(style);
+}
+
 /** Change le thème : gardé sur le téléphone, puis la page se recharge pour tout redessiner (web). */
 export function choisirTheme(t: ChoixTheme) {
   try { globalThis.localStorage?.setItem(CLE_THEME, t); } catch { /* stockage refusé : rien à garder */ }
@@ -47,7 +67,7 @@ export const S = StyleSheet.create({
   ecran: { flex: 1, backgroundColor: C.fond },
   contenu: { paddingHorizontal: ESPACE.l, paddingBottom: 40 },
   surtitre: { fontSize: 13, fontWeight: "700", letterSpacing: 1, textTransform: "uppercase", color: C.gris },
-  titre: { fontSize: 30, lineHeight: 36, fontWeight: "800", color: C.encre, marginTop: 4, letterSpacing: -0.4 },
+  titre: { fontSize: 32, lineHeight: 36, ...SPORT, color: C.encre, marginTop: 4, letterSpacing: 0.1 },
   sousTitre: { fontSize: 16, lineHeight: 23, color: C.gris, marginTop: 8 },
   h2: { fontSize: 20, lineHeight: 26, fontWeight: "800", color: C.encre, letterSpacing: -0.2 },
   carte: { backgroundColor: C.blanc, borderRadius: 22, padding: 20, marginTop: ESPACE.l, ...OMBRE },

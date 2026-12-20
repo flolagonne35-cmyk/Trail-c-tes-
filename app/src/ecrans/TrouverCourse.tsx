@@ -15,7 +15,7 @@ import { useEtatGarde } from "../memoire.ts";
 import type { CourseInscrite } from "../calcul/calendrier.ts";
 import type { CourseCible } from "../calcul/plan.ts";
 import { MaCourseDirecte } from "../composants/SansCourse.tsx";
-import { C, S } from "../theme.ts";
+import { C, S, SPORT } from "../theme.ts";
 import agendaBrut from "../../assets/data/courses.json";
 
 // calendrier des courses (scripts/courses_ouvertes.py, mis à jour chaque jour par GitHub Actions)
@@ -60,7 +60,7 @@ function CarteCourse({ c, ici, onOuvrir }: { c: CourseProche; ici: string; onOuv
                style={({ pressed }) => [S.ligne, { alignItems: "center", gap: 16, opacity: pressed ? 0.85 : 1 }]}>
       <View style={{ width: 58, alignItems: "center", paddingVertical: 8, borderRadius: 14, backgroundColor: c.type === "trail" ? C.monteeClair : C.aire }}>
         <Text style={{ fontSize: 12, fontWeight: "800", color: C.gris, textTransform: "uppercase" }}>{d.toLocaleDateString("fr-FR", { month: "short" }).replace(".", "")}</Text>
-        <Text style={{ fontSize: 24, fontWeight: "900", color: C.encre }}>{d.getDate()}</Text>
+        <Text style={{ fontSize: 26, ...SPORT, color: C.encre }}>{d.getDate()}</Text>
       </View>
       <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
         <Text style={S.fort} numberOfLines={2}>{c.nom}</Text>

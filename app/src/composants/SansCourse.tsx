@@ -6,6 +6,7 @@ import { Pressable, Text, TextInput, View } from "react-native";
 
 import type { CourseCible } from "../calcul/plan.ts";
 import { ChampDateLibre, ChampNombre } from "./Champs.tsx";
+import { Illustration } from "./Illustration.tsx";
 import { C, S } from "../theme.ts";
 
 const champ = { backgroundColor: C.fond, borderRadius: 14, paddingHorizontal: 16, minHeight: 52, fontSize: 16, color: C.encre } as const;
@@ -73,6 +74,7 @@ export function SansCourse({ titre, texte, onTrouver, onImporter, onExemple, eta
   return (
     <View style={{ gap: 24, paddingTop: 20 }}>
       <View style={{ gap: 10 }}>
+        <Illustration scene="course" hauteur={110} />
         <Text style={S.titre} accessibilityRole="header">{titre}</Text>
         <Text style={S.sousTitre}>{texte}</Text>
       </View>

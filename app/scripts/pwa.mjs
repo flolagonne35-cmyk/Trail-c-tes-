@@ -7,6 +7,8 @@ const fichier = process.argv[2] ?? "dist/index.html";
 const balises = '<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png">'
   + '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trail-côtes">'
   + '<meta name="theme-color" content="#1B2A22">'
+  // police des titres (Barlow Condensed) : demandée dès le début pour éviter le saut de police
+  + '<link rel="preload" href="/polices/BarlowCondensed-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>'
   // service worker (public/sw.js) : l'appli s'ouvre et garde ses données sans réseau
   // Le service worker démarre après le premier chargement : il n'a donc pas vu passer le code de
   // l'appli. On lui donne la liste des fichiers déjà chargés pour qu'il les garde tout de suite,

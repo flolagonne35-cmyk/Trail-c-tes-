@@ -19,6 +19,7 @@ import { Icone, nombre, Segments } from "../composants/communs.tsx";
 import { Panneau } from "../composants/Panneau.tsx";
 import { HAUTEUR_REPLIE, type Cran } from "../calcul/panneau.ts";
 import { CarteHorsLigne } from "../composants/HorsLigne.tsx";
+import { Illustration } from "../composants/Illustration.tsx";
 import { BarreDepart, estInconnu, type Localisation, type PointDepart } from "../composants/BarreDepart.tsx";
 import { pointsEauAutour } from "../pointsEau.ts";
 import { C, OMBRE, S } from "../theme.ts";
@@ -168,9 +169,7 @@ export function HorsZone({ depart, distance, chargement }: { depart: PointDepart
   }
   return (
     <View style={[S.carte, { gap: 10, padding: 18 }]}>
-      <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: C.monteeClair, alignItems: "center", justifyContent: "center" }}>
-        <Icone nom="cotes" couleur={C.monteeFonce} />
-      </View>
+      <Illustration scene="recherche" hauteur={90} />
       <Text style={[S.h2, { fontSize: 19 }]}>Pas de côtes autour de {depart.nom}</Text>
       <Text style={[S.petit, { fontSize: 14, lineHeight: 20 }]}>
         Les côtes couvrent toute la France, outre-mer compris{Number.isFinite(distance) ? ` ; la plus proche chargée est à ${kmLisibles(distance)}` : ""}.
@@ -413,6 +412,7 @@ export function EcranCotes({ toutes, depart, localisation, filtres, setFiltres, 
 
             {!affichees.length ? (
               <View style={[S.carte, { gap: 10, padding: 18 }]}>
+                <Illustration scene="recherche" hauteur={90} />
                 <Text style={S.h2}>Aucune côte avec ces filtres</Text>
                 <Text style={[S.petit, { fontSize: 14, lineHeight: 20 }]}>
                   Aucune côte calculée ici n'atteint {filtres.penteMin} % de pente moyenne sur ces types de voie.

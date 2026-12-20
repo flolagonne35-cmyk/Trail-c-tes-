@@ -9,7 +9,7 @@ import {
 } from "../calcul/calendrier.ts";
 import { ChampDateLibre } from "../composants/Champs.tsx";
 import { Icone, nombre, Section, Segments } from "../composants/communs.tsx";
-import { C, S } from "../theme.ts";
+import { C, S, SPORT } from "../theme.ts";
 
 const champ = { backgroundColor: C.blanc, borderRadius: 12, paddingHorizontal: 12, minHeight: 46, fontSize: 15, color: C.encre } as const;
 const VIDE: CourseInscrite = { id: "", nom: "", date: "", lieu: "", distance_km: 0, dplus_m: 0, dossard_eur: 0, logement_eur: 0,
@@ -120,9 +120,9 @@ export function EcranMesCourses({ courses, setCourses, onPreparer, onRetour }: {
               Prochaine course · {NOMS_STATUT[suivante.statut].toLowerCase()}
             </Text>
             <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 12 }}>
-              <Text style={{ flex: 1, color: C.clair, fontSize: 24, fontWeight: "800" }} numberOfLines={2}>{suivante.nom}</Text>
+              <Text style={{ flex: 1, color: C.clair, fontSize: 26, ...SPORT }} numberOfLines={2}>{suivante.nom}</Text>
               <View style={{ alignItems: "flex-end" }}>
-                <Text style={{ color: C.montee, fontSize: 34, fontWeight: "900" }}>{j === 0 ? "Jour J" : `J-${j}`}</Text>
+                <Text style={{ color: C.montee, fontSize: 38, ...SPORT }}>{j === 0 ? "Jour J" : `J-${j}`}</Text>
               </View>
             </View>
             <Text style={{ color: "#F4F1EAD9", fontSize: 14 }}>

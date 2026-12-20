@@ -277,8 +277,11 @@ Ce qui manque encore, et comment l'obtenir :
 
 ### 3.4 Design : ce qui changera le plus la perception
 
-- **Une vraie identité** : logo, icône, couleurs et typographie dédiées (une police sport
-  lisible), illustrations des états vides.
+- ✅ **Une vraie identité** (20/12) : logo « la côte en couleurs » (la montée aux couleurs de pente de
+  la carte), toutes les icônes générées depuis un seul dessin (`app/scripts/icones.mjs`), police
+  Barlow Condensed (licence libre OFL) pour les titres et les gros chiffres, illustrations des écrans
+  vides, logo dans les PDF. Charte : `docs/identite.md`. Reste à toi : vérifier puis déposer la
+  marque à l'INPI.
 - ✅ **Carte plein écran** (19/12, téléphone) : les côtes trouvées s'affichent sur une carte qui prend
   tout l'écran, barre de départ compacte posée dessus, liste dans un panneau qu'on tire vers le haut
   (3 crans ; toucher la poignée monte d'un cran). Ordinateur et tablette : carte et liste côte à côte

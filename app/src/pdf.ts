@@ -6,6 +6,8 @@ import * as Print from "expo-print";
 import * as Sharing from "expo-sharing";
 import { Platform } from "react-native";
 
+import { svgMarque } from "./calcul/marque.ts";
+
 const echapper = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /** Page complète aux couleurs de l'appli : un titre, un sous-titre, puis le corps HTML fourni. */
@@ -18,7 +20,10 @@ export function pageHtml(titre: string, sousTitre: string, corps: string): strin
     th{background:#F6F4EF;font-size:12px}.pied{margin-top:24px;color:#535D57;font-size:11px}
     .chiffres{display:flex;gap:18px;flex-wrap:wrap}.chiffres div{background:#F6F4EF;border-radius:10px;padding:8px 12px}
     .chiffres b{display:block;font-size:17px}svg{width:100%;height:auto}
+    .marque{display:flex;align-items:center;gap:8px;margin-bottom:18px;font-weight:800;font-style:italic;font-size:16px}
+    .marque svg{width:30px;height:30px;border-radius:7px}.marque i{color:#D9541E;font-style:italic}
     @media print{body{margin:12mm}}</style></head><body>
+    <div class="marque">${svgMarque({ taille: 30 })}<span>Trail<i>·</i>côtes</span></div>
     <h1>${echapper(titre)}</h1><div class="st">${echapper(sousTitre)}</div>${corps}
     <div class="pied">Trail-côtes · trail-cotes.pages.dev · ${new Date().toLocaleDateString("fr-FR")}</div></body></html>`;
 }

@@ -21,7 +21,7 @@ const SOURCES: [string, string][] = [
   ["Séances variées", "Daniels, « Daniels' Running Formula » (2014) : intervalles et seuil ; Pfitzinger et Douglas, « Advanced Marathoning » (2019) : sorties longues à allure marathon, montées courtes ; Koop, « Training Essentials for Ultrarunning » (2021) : montées longues, marche en côte, descentes ; Seiler 2010 : 80 % facile, 20 % dur."],
   ["Crampes et ventre", "Schwellnus et al. 2011 (Br J Sports Med) : crampes liées à la fatigue et à l'allure, pas à la déshydratation ; Schwellnus 2009 : l'étirement les arrête ; Miller et al. 2010 (Med Sci Sports Exerc) : réflexe de la bouche (jus de cornichon) ; Jeukendrup 2017 (Sports Med) : entraîner l'intestin ; ISSN, Tiller et al. 2019 : ultra."],
   ["Météo", "Open-Meteo (open-meteo.com), qui combine pour la France les modèles de Météo-France (AROME, ARPEGE), sous licence CC BY 4.0. Seule la position arrondie (≈ 5 km) est envoyée, sans identifiant. Conseils : Ely et al. 2007 et El Helou et al. 2012 (chaleur et performance), ACSM 2007 (chaleur, hydratation), Météo-France (orages), ONF (vent en forêt), OMS (indice UV)."],
-  ["Nutrition", "ACSM / Thomas et al. 2016, Jeukendrup 2014 (glucides) ; ISSN, Tiller et al. 2019 (eau et sodium en ultra)."],
+  ["Nutrition", "ACSM / Thomas et al. 2016, Jeukendrup 2014 (glucides) ; ISSN, Tiller et al. 2019 (eau et sodium en ultra)."],  ["Police", "Barlow Condensed, de Jeremy Tribby (github.com/jpt/barlow), sous licence SIL Open Font License 1.1 : titres et gros chiffres."],
 ];
 
 export function EcranSources() {

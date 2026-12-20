@@ -10,7 +10,7 @@ import Svg, { Path } from "react-native-svg";
 import { angleFleche, cap, consigne, pointCardinal } from "../calcul/cap.ts";
 import { kmLisibles } from "../calcul/cotes.ts";
 import { distanceM, type Position } from "../calcul/geo.ts";
-import { C, S } from "../theme.ts";
+import { C, S, SPORT } from "../theme.ts";
 
 type EvenementOrientation = DeviceOrientationEvent & { webkitCompassHeading?: number };
 
@@ -113,7 +113,7 @@ export function RetourDepart({ depart, nomDepart }: { depart: Position; nomDepar
                   <Path d="M50 6 L80 80 L50 64 L20 80 Z" fill={C.montee} stroke={C.monteeFonce} strokeWidth={3} strokeLinejoin="round" />
                 </Svg>
               </View>
-              <Text style={{ fontSize: 40, fontWeight: "900", color: C.encre }}>{kmLisibles(d)}</Text>
+              <Text style={{ fontSize: 44, ...SPORT, color: C.encre }}>{kmLisibles(d)}</Text>
               <Text style={[S.fort, { fontSize: 18 }]}>
                 {orientation === null ? `Le départ est au ${pointCardinal(c!)}` : consigne(angle)}
               </Text>
