@@ -61,6 +61,8 @@ STATUTS_FAITS = ("ok", "vide")
 def enregistrer_tuile(con, ident: str, lat: float, lon: float, statut: str, cotes: list,
                       points_alti: int, duree_s: float, detail: dict) -> int:
     """Ajoute les côtes (ignore les doublons) et marque la tuile. Renvoie le nombre de côtes ajoutées."""
+    if statut in STATUTS_FAITS:  # nouvelle édition BD TOPO : les côtes de la tuile sont remplacées
+        con.execute("DELETE FROM cotes WHERE tuile = ?", (ident,))
     avant = con.total_changes
     con.executemany(
         """INSERT OR IGNORE INTO cotes (cle, lat_depart, lon_depart, lat_arrivee, lon_arrivee, longueur_m,

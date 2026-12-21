@@ -68,7 +68,11 @@ jobs:
       # range quand même ce qui est fait. Adresses des côtes : cherchées par l'appli à l'affichage.
       - name: Calcul (au plus 4 h, reprise au passage suivant)
         timeout-minutes: 270
-        run: python scripts/precalcul.py --departement "$DEP" --duree-max 240 --pente-min 4 --sans-adresses || true
+        # édition BD TOPO en cours (notée par « Mise à jour BD TOPO ») : si elle est plus récente que celle de
+        # la base, les tuiles sont recalculées ; les anciennes côtes restent servies en attendant
+        run: |
+          EDITION=$(gh release download "$RELEASE" -p edition.json -O - 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin)["edition"])' 2>/dev/null || true)
+          python scripts/precalcul.py --departement "$DEP" --duree-max 240 --pente-min 4 --sans-adresses ${EDITION:+--edition "$EDITION"} || true
       - name: Export pour l'appli et rangement dans la release
         if: always() && hashFiles('resultats/base/dep_*.sqlite') != ''
         run: |

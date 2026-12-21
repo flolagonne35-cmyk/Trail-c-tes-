@@ -1,0 +1,76 @@
+name: Mise à jour BD TOPO (côtes et boucles)
+
+# L'IGN publie une nouvelle édition de la BD TOPO chaque trimestre. Deux fois par mois, ce workflow
+# lit la date de la dernière édition (scripts/edition_bdtopo.py) et la compare à celle des données.
+# Si elle est plus récente, il la note dans les releases et relance « Précalcul des côtes (France) »
+# et « Réseau des boucles (France) » : chaque tuile est recalculée, les anciennes données restant
+# servies par l'appli tant que la tuile n'est pas refaite (voir trailcotes/edition.py).
+# Première fois : l'édition est seulement notée (les données ont été calculées récemment).
+
+on:
+  schedule:
+    - cron: "17 4 2,17 * *"
+  workflow_dispatch:
+    inputs:
+      forcer:
+        description: "Relancer le recalcul même si l'édition n'a pas changé (oui/non)"
+        default: "non"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: maj-bdtopo
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  edition:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Dernière édition publiée par l'IGN
+        id: ign
+        run: |
+          python scripts/edition_bdtopo.py && echo "edition=$(python3 -c 'import json; print(json.load(open("resultats/edition_bdtopo/rapport.json"))["edition"])')" >> "$GITHUB_OUTPUT" \
+            || echo "::warning::Édition BD TOPO introuvable (voir resultats/edition_bdtopo/rapport.json) : rien n'est relancé."
+      - name: Comparer et relancer
+        if: steps.ign.outputs.edition != ''
+        env:
+          NOUVELLE: ${{ steps.ign.outputs.edition }}
+          FORCER: ${{ github.event.inputs.forcer || 'non' }}
+        run: |
+          ACTUELLE=$(gh release download donnees-cotes -p edition.json -O - 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin)["edition"])' 2>/dev/null || true)
+          echo "## BD TOPO : édition publiée $NOUVELLE, données $([ -n "$ACTUELLE" ] && echo "en $ACTUELLE" || echo "sans édition notée")" >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$ACTUELLE" ] && [ ! "$NOUVELLE" \> "$ACTUELLE" ] && [ "$FORCER" != "oui" ]; then
+            echo "Données à jour." >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          echo "{\"edition\": \"$NOUVELLE\", \"notee_le\": \"$(date -u +%FT%TZ)\"}" > edition.json
+          for r in donnees-cotes donnees-reseau; do gh release upload "$r" edition.json --clobber; done
+          if [ -n "$ACTUELLE" ] || [ "$FORCER" = "oui" ]; then
+            gh workflow run precalcul-france.yml --ref "$GITHUB_REF_NAME"
+            gh workflow run reseau-france.yml --ref "$GITHUB_REF_NAME"
+            echo "Nouvelle édition : recalcul de la France lancé (côtes et réseau des boucles)." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Première fois : édition notée, pas de recalcul." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Ranger le rapport
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add resultats/edition_bdtopo
+          git diff --cached --quiet && exit 0
+          git commit -m "Édition BD TOPO (run ${{ github.run_id }})"
+          for i in 1 2 3 4; do
+            git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep $((i * 5))
+          done

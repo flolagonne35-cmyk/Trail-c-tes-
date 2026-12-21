@@ -37,6 +37,7 @@ import exporter_reseau as er  # noqa: E402
 import precalcul  # noqa: E402
 from trailcotes.bdtopo import StatsWfs, axes_inverses, lire_troncons, troncons_wfs  # noqa: E402
 from trailcotes.geo import Projection, longueurs_cumulees  # noqa: E402
+from trailcotes.edition import appliquer_edition, edition_de  # noqa: E402
 from trailcotes.ign import LOT_DEFAUT, METHODE_DEFAUT, StatsApi, altitudes_ign  # noqa: E402
 
 BLOC = 3  # tuiles par côté d'un fichier exporté (3 × 4 km = 12 km)
@@ -104,7 +105,9 @@ def exporter(con, code: str, dossier: Path) -> dict:
     """Un fichier par bloc de BLOC × BLOC tuiles, et un index du département (emprise, nœuds, fichier)."""
     dossier.mkdir(parents=True, exist_ok=True)
     blocs: dict[tuple, dict[str, list]] = {}
-    for ident, aretes in con.execute("SELECT id, aretes FROM tuiles WHERE statut = 'ok' ORDER BY id"):
+    # « a_refaire » / « echec » avec des arêtes : anciennes données gardées tant que la tuile n'est pas recalculée
+    for ident, aretes in con.execute("SELECT id, aretes FROM tuiles WHERE statut IN ('ok', 'a_refaire', 'echec') "
+                                     "AND aretes IS NOT NULL AND aretes != '[]' ORDER BY id"):
         blocs.setdefault(bloc_de(ident) or (0, 0), {})[ident] = json.loads(aretes)
     index = []
 
@@ -145,6 +148,7 @@ def main(argv=None) -> int:
     p.add_argument("--taille-lot", type=int, default=LOT_DEFAUT)
     p.add_argument("--methode", default=METHODE_DEFAUT)
     p.add_argument("--demo", action="store_true", help="réseau et relief fictifs, sans réseau")
+    p.add_argument("--edition", help="AAAA-MM-JJ : édition BD TOPO ; plus récente que celle de la base → tuiles recalculées")
     args = p.parse_args(argv)
     code = args.departement or "zone"
     args.base = args.base or f"resultats/reseau_base/res_{code}.sqlite"
@@ -153,6 +157,9 @@ def main(argv=None) -> int:
     if args.exporter:
         print(json.dumps(exporter(con, code, Path(args.exporter)), ensure_ascii=False))
         return 0
+    refaire = appliquer_edition(con, args.edition)
+    if refaire:
+        print(f"Nouvelle édition BD TOPO ({args.edition}) : {refaire} tuiles à recalculer")
 
     if args.departement:
         liste = list(precalcul.tuiles_departement(args.departement, args.tuile))
@@ -179,6 +186,9 @@ def main(argv=None) -> int:
             aretes, statut, detail = calculer_tuile(lat, lon, demi_lat, demi_lon, args)
         except Exception as exc:  # une tuile en échec ne bloque pas les autres
             aretes, statut, detail = [], "echec", {"erreur": f"{type(exc).__name__}: {exc}"}
+        if statut == "echec":  # tuile en cours de mise à jour : on garde ses anciennes arêtes
+            ancien = con.execute("SELECT aretes FROM tuiles WHERE id = ?", (ident,)).fetchone()
+            aretes = json.loads(ancien[0]) if ancien and ancien[0] else aretes
         con.execute("INSERT OR REPLACE INTO tuiles VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     (ident, lat, lon, demi_lat, demi_lon, statut, len(aretes), detail.get("points_altitude", 0),
                      round(time.monotonic() - t0, 1), datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -197,6 +207,8 @@ def main(argv=None) -> int:
             "Tuiles": f"{finies} faites / {len(liste)} ({len(liste) - finies} restantes)",
             "Ce passage": f"{ok} tuiles ok, {echecs} en échec",
             "Arêtes dans la base": con.execute("SELECT COALESCE(SUM(nb_aretes), 0) FROM tuiles WHERE statut = 'ok'").fetchone()[0],
+            "Édition BD TOPO": edition_de(con) or "non notée",
+            "Tuiles à refaire (nouvelle édition)": etat.get("a_refaire", 0),
         },
     }
     Path(args.base).with_name(f"rapport_{Path(args.base).stem}.json").write_text(

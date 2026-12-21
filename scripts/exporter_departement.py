@@ -51,7 +51,7 @@ def depuis_base(chemin: Path, premier_id: int = 1) -> tuple[list[dict], dict | N
         props = dict(r)
         props["pentes_50m"] = json.loads(props["pentes_50m"])
         cotes.append(cote_app(i, props, json.loads(r["profil"]), json.loads(r["geometrie"])))
-    t = con.execute("SELECT MIN(lat), MIN(lon), MAX(lat), MAX(lon), COUNT(*) FROM tuiles WHERE statut = 'ok'").fetchone()
+    t = con.execute("SELECT MIN(lat), MIN(lon), MAX(lat), MAX(lon), COUNT(*) FROM tuiles WHERE statut IN ('ok', 'a_refaire')").fetchone()
     zone = None
     if t[4]:
         zone = {"nom": chemin.stem, "lat": round((t[0] + t[2]) / 2, 4),

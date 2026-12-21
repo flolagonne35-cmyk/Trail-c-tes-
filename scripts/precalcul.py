@@ -35,6 +35,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cotes_bdtopo  # noqa: E402
 from trailcotes.adresses import completer_adresses  # noqa: E402
 from trailcotes.base import cotes_proches, enregistrer_tuile, ouvrir, tuile_faite  # noqa: E402
+from trailcotes.edition import appliquer_edition, edition_de  # noqa: E402
 from trailcotes.ign import LOT_DEFAUT, METHODE_DEFAUT, RAYON_TERRE  # noqa: E402
 
 
@@ -92,6 +93,9 @@ def tuiles_departement(dep: str, cote_m: float, communes: list | None = None):
 
 def precalculer(args) -> int:
     con = ouvrir(args.base)
+    refaire = appliquer_edition(con, args.edition)
+    if refaire:
+        print(f"Nouvelle édition BD TOPO ({args.edition}) : {refaire} tuiles à recalculer")
     if args.departement:
         liste = list(tuiles_departement(args.departement, args.tuile))
         args.zone = f"département {args.departement}"
@@ -161,6 +165,8 @@ def precalculer(args) -> int:
             "Adresses trouvées / en échec (ce passage)": f"{adresses[0]} / {adresses[1]}",
             "Durée moyenne par tuile": f"{(duree[0] or 0):.0f} s",
             "Points altimétriques": duree[1] or 0,
+            "Édition BD TOPO": edition_de(con) or "non notée",
+            "Tuiles à refaire (nouvelle édition)": etat.get("a_refaire", 0),
         },
         "parametres": vars(args),
     }
@@ -185,6 +191,8 @@ def main(argv=None) -> int:
     p.add_argument("--paralleles", type=int, default=1)
     p.add_argument("--pause", type=float, default=0.25)
     p.add_argument("--sans-osm", action="store_true")
+    p.add_argument("--edition", help="AAAA-MM-JJ : édition BD TOPO en cours ; si elle est plus récente que celle de la base, "
+                                     "les tuiles sont recalculées (les anciennes côtes restent servies en attendant)")
     p.add_argument("--sans-adresses", action="store_true", help="ne pas chercher l'adresse du pied des côtes")
     p.add_argument("--demo", action="store_true", help="réseau et relief fictifs, sans appel réseau")
     p.add_argument("--base", help="base SQLite (défaut : resultats/base/dep_<code>.sqlite ou resultats/base/cotes.sqlite)")

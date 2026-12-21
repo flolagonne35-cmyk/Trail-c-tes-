@@ -272,8 +272,13 @@ Ce qui manque encore, et comment l'obtenir :
 
 ### 3.3 Étape 3 — la France entière
 
-- ✅ Précalcul de toute la France (côtes et réseau des boucles, terminé le 03/11). Reste : mise à
-  jour trimestrielle quand l'IGN publie une nouvelle BD TOPO.
+- ✅ Précalcul de toute la France (côtes et réseau des boucles, terminé le 03/11).
+- ✅ **Mise à jour automatique** (21/12) : deux fois par mois, le workflow « Mise à jour BD TOPO »
+  lit la date de la dernière édition sur le service de téléchargement de la Géoplateforme
+  (`scripts/edition_bdtopo.py`, rapport dans `resultats/edition_bdtopo/`). Nouvelle édition (une
+  par trimestre) : il relance le recalcul des côtes et du réseau des boucles de toute la France ;
+  chaque tuile est refaite, et ses anciennes données restent servies tant qu'elle ne l'est pas
+  (jamais de trou dans l'appli). Rien à faire de ton côté.
 - Classement par région, défis du mois, lots de fin d'année.
 - Abonnement.
 
