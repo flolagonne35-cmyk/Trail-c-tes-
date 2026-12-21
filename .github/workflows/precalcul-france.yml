@@ -74,8 +74,10 @@ jobs:
           EDITION=$(gh release download "$RELEASE" -p edition.json -O - 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin)["edition"])' 2>/dev/null || true)
           python scripts/precalcul.py --departement "$DEP" --duree-max 240 --pente-min 4 --sans-adresses ${EDITION:+--edition "$EDITION"} || true
       - name: Export pour l'appli et rangement dans la release
-        if: always() && hashFiles('resultats/base/dep_*.sqlite') != ''
+        # (test du fichier dans le script : hashFiles() dépasse parfois son délai de 120 s sur les machines GitHub)
+        if: always()
         run: |
+          [ -f "resultats/base/dep_${DEP}.sqlite" ] || { echo "Pas de base pour $DEP"; exit 0; }
           python scripts/exporter_departement.py --departement "$DEP" --base "resultats/base/dep_${DEP}.sqlite" --sortie resultats/departements
           for i in 1 2 3; do
             gh release upload "$RELEASE" "resultats/base/dep_${DEP}.sqlite" "resultats/base/rapport_dep_${DEP}.json" resultats/departements/cotes_${DEP}*.json --clobber && break
