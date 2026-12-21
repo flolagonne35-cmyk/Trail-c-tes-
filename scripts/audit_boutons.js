@@ -157,6 +157,8 @@ async function nouvellePage(nav) {
         if (avant !== apres) effets.push("page modifiée");
         for (const u of await page.evaluate(() => window.__liens || []).catch(() => [])) {
           if (/^(tel|sms|mailto):/.test(u)) effets.push(`ouvre ${u.split(/[?&]/)[0]}`);
+          // lien externe : l'onglet peut s'ouvrir après l'attente (site lent ou hors d'atteinte) ; l'appel suffit
+          else if (/^https?:/.test(u)) effets.push(`lien ${new URL(u).hostname}`);
         }
         if (desactive) statut = "désactivé";
         else if (dejaActif && !effets.length) statut = "déjà actif";
