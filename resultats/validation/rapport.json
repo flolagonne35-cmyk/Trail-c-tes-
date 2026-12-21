@@ -1,15 +1,15 @@
 {
-  "date_utc": "2026-12-21T16:48:44+00:00",
+  "date_utc": "2026-12-21T17:53:52+00:00",
   "statut": "ok",
   "resume": {
     "Mont Ventoux par Bédoin": "conforme — 21.91 km, 1570 m, 7.17 % ; écarts {'longueur_pct': 1.9, 'denivele_pct': -2.5, 'pente_pts': -0.33, 'alt_arrivee_m': -12.7}",
     "Alpe d'Huez par Le Bourg-d'Oisans": "conforme — 13.31 km, 1090 m, 8.19 % ; écarts {'longueur_pct': -3.5, 'denivele_pct': -2.6, 'pente_pts': 0.09, 'alt_arrivee_m': -52.1}",
-    "Débit GET lot 150 (6 déc., ×1)": "171.0 pts/s {'200': 3}",
-    "Débit GET lot 300 (6 déc., ×1)": "217.7 pts/s {'200': 3}",
-    "Débit GET lot 330 (5 déc., ×1)": "315.0 pts/s {'200': 3}",
-    "Débit POST_JSON lot 1000 (6 déc., ×1)": "520.1 pts/s {'200': 1}",
-    "Débit POST_JSON lot 5000 (6 déc., ×1)": "625.2 pts/s {'200': 1}",
-    "Débit GET lot 150 (6 déc., ×4)": "222.6 pts/s {'200': 8}"
+    "Débit GET lot 150 (6 déc., ×1)": "64.6 pts/s {'200': 3}",
+    "Débit GET lot 300 (6 déc., ×1)": "155.1 pts/s {'200': 3}",
+    "Débit GET lot 330 (5 déc., ×1)": "80.1 pts/s {'200': 3}",
+    "Débit POST_JSON lot 1000 (6 déc., ×1)": "210.0 pts/s {'200': 1}",
+    "Débit POST_JSON lot 5000 (6 déc., ×1)": "451.2 pts/s {'200': 1}",
+    "Débit GET lot 150 (6 déc., ×4)": "193.7 pts/s {'200': 6, '429': 2}"
   },
   "montees": [
     {
@@ -406,7 +406,7 @@
       "alti_codes": {
         "200": 1
       },
-      "alti_duree_s": 2.7
+      "alti_duree_s": 5.9
     },
     {
       "cle": "alpe_d_huez",
@@ -787,7 +787,7 @@
       "alti_codes": {
         "200": 1
       },
-      "alti_duree_s": 1.9
+      "alti_duree_s": 2.2
     }
   ],
   "debit_api": [
@@ -800,9 +800,9 @@
       "codes_http": {
         "200": 3
       },
-      "duree_s": 2.61,
+      "duree_s": 6.9,
       "points_ok": 446,
-      "points_par_s": 171.0,
+      "points_par_s": 64.6,
       "erreur": ""
     },
     {
@@ -814,9 +814,9 @@
       "codes_http": {
         "200": 3
       },
-      "duree_s": 4.12,
+      "duree_s": 5.78,
       "points_ok": 896,
-      "points_par_s": 217.7,
+      "points_par_s": 155.1,
       "erreur": ""
     },
     {
@@ -828,9 +828,9 @@
       "codes_http": {
         "200": 3
       },
-      "duree_s": 3.13,
+      "duree_s": 12.3,
       "points_ok": 986,
-      "points_par_s": 315.0,
+      "points_par_s": 80.1,
       "erreur": ""
     },
     {
@@ -842,9 +842,9 @@
       "codes_http": {
         "200": 1
       },
-      "duree_s": 1.91,
+      "duree_s": 4.74,
       "points_ok": 996,
-      "points_par_s": 520.1,
+      "points_par_s": 210.0,
       "erreur": ""
     },
     {
@@ -856,9 +856,9 @@
       "codes_http": {
         "200": 1
       },
-      "duree_s": 7.96,
+      "duree_s": 11.03,
       "points_ok": 4977,
-      "points_par_s": 625.2,
+      "points_par_s": 451.2,
       "erreur": ""
     },
     {
@@ -868,12 +868,13 @@
       "paralleles": 4,
       "points": 1200,
       "codes_http": {
-        "200": 8
+        "200": 6,
+        "429": 2
       },
-      "duree_s": 5.37,
-      "points_ok": 1196,
-      "points_par_s": 222.6,
-      "erreur": ""
+      "duree_s": 4.63,
+      "points_ok": 896,
+      "points_par_s": 193.7,
+      "erreur": "HTTP 429 lot 900-1050 : <html>\r\n<head><title>429 Too Many Requests</title></head>\r\n<body>\r\n<center><h1>429 Too Many Requests</h1></center>\r\n</body>\r\n</html>\r\n"
     }
   ],
   "rayon_terre_m": 6371000.0
