@@ -270,7 +270,7 @@ export function EcranProfil({ profil, setProfil, cotes, onPersonnaliser, onDonne
       </Section>
 
       <Pressable onPress={onDonnees} accessibilityRole="button" style={[S.boutonClair, { marginTop: 22 }]}>
-        <Text style={S.boutonClairTexte}>Mes données et confidentialité</Text>
+        <Text style={S.boutonClairTexte}>Mes données : sauvegarde et confidentialité</Text>
       </Pressable>
     </ScrollView>
   );

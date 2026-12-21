@@ -128,8 +128,10 @@ s'ouvre sans réseau, et « Garder cette zone » met côtes, boucles, points d'e
   gratuite Météo-France (portail-api.meteofrance.fr, Licence Ouverte) que l'on branchera derrière une
   fonction Cloudflare (la clé ne doit pas être dans l'appli). Le code ne change qu'à un endroit :
   `app/src/calcul/meteo.ts` (`urlOpenMeteo`, `lireOpenMeteo`).
-- **Pas de serveur** : pas de compte, pas de classement entre coureurs, pas de sauvegarde si on
-  change de téléphone.
+- **Pas de serveur** : pas de compte, pas de classement entre coureurs. ✅ Changement de téléphone
+  (21/12) : « Sauvegarder mes données » crée un fichier que le coureur garde lui-même (Fichiers,
+  Drive, mail), « Restaurer » le relit, aussi depuis le premier écran (« J'ai une sauvegarde »).
+  Mon monde → Mon coureur → Mes données. Format : `app/src/calcul/sauvegarde.ts`.
 - **Appli téléphone** : une APK de test Android se fabrique à chaque changement (workflow « Appli Android
   à installer (APK de test) ») ; la version web reste la plus complète (carte vectorielle, zones gardées).
 - La difficulté technique d'un sentier (racines, cailloux) n'existe dans aucune donnée publique :

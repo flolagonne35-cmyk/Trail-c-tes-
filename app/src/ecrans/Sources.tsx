@@ -1,9 +1,13 @@
 // « Données et confidentialité » : d'où viennent les chiffres de l'appli, et ce qui reste sur le téléphone.
 
-import { ScrollView, Text, View } from "react-native";
+import { useState } from "react";
+import { Pressable, ScrollView, Text, View } from "react-native";
 
+import { lireSauvegarde, resumer, texteResume, type Sauvegarde } from "../calcul/sauvegarde.ts";
 import { Section } from "../composants/communs.tsx";
-import { S } from "../theme.ts";
+import { vibrer } from "../retour.ts";
+import { choisirFichierSauvegarde, exporterMesDonnees, restaurerMesDonnees } from "../sauvegarde.ts";
+import { C, S } from "../theme.ts";
 
 const SOURCES: [string, string][] = [
   ["Altitudes", "IGN RGE ALTI (modèle numérique de terrain au mètre), lissé avant le calcul des pentes. Les ponts et tunnels sont exclus : le terrain n'y est pas la voie."],
@@ -24,9 +28,95 @@ const SOURCES: [string, string][] = [
   ["Nutrition", "ACSM / Thomas et al. 2016, Jeukendrup 2014 (glucides) ; ISSN, Tiller et al. 2019 (eau et sodium en ultra)."],  ["Police", "Barlow Condensed, de Jeremy Tribby (github.com/jpt/barlow), sous licence SIL Open Font License 1.1 : titres et gros chiffres."],
 ];
 
+/**
+ * Changer de téléphone sans compte : un fichier de sauvegarde que le coureur garde lui-même
+ * (Fichiers, Drive, mail à soi-même), puis « Restaurer » sur le nouveau téléphone ou navigateur.
+ */
+function SauvegardeDonnees() {
+  const [message, setMessage] = useState<{ texte: string; erreur?: boolean } | null>(null);
+  const [aRestaurer, setARestaurer] = useState<Sauvegarde | null>(null);
+  const [occupe, setOccupe] = useState(false);
+
+  const sauvegarder = async () => {
+    setOccupe(true); setMessage(null); setARestaurer(null);
+    try {
+      const s = await exporterMesDonnees();
+      vibrer("succes");
+      setMessage({ texte: `Fichier créé : ${texteResume(resumer(s))}. Range-le dans tes fichiers, ton Drive ou envoie-le-toi par mail.` });
+    } catch {
+      setMessage({ texte: "Le fichier n'a pas pu être créé. Réessaie.", erreur: true });
+    }
+    setOccupe(false);
+  };
+  const choisir = async () => {
+    setMessage(null); setARestaurer(null);
+    try {
+      const texte = await choisirFichierSauvegarde();
+      if (texte == null) return;
+      const r = lireSauvegarde(texte);
+      if (r.ok) setARestaurer(r.sauvegarde); else setMessage({ texte: r.erreur, erreur: true });
+    } catch {
+      setMessage({ texte: "Ce fichier n'a pas pu être lu.", erreur: true });
+    }
+  };
+  const restaurer = async () => {
+    if (!aRestaurer) return;
+    setOccupe(true);
+    try {
+      await restaurerMesDonnees(aRestaurer);
+      vibrer("succes");
+      setARestaurer(null);
+      setMessage({ texte: "Tes données sont restaurées." });
+    } catch {
+      setMessage({ texte: "La restauration a échoué : rien n'a été perdu de la sauvegarde, réessaie.", erreur: true });
+    }
+    setOccupe(false);
+  };
+
+  return (
+    <View style={[S.carte, { marginTop: 0, gap: 12 }]}>
+      <Text style={[S.petit, { fontSize: 13, lineHeight: 18 }]}>
+        Sans compte, tes données ne vivent que sur ce téléphone (ou ce navigateur). Avant d'en changer, ou de vider le navigateur,
+        crée un fichier de sauvegarde : profil et avatar, sorties importées, courses, plan, tests de pesée, lieux et réglages.
+        Sur le nouveau téléphone, « Restaurer » le relit. La météo et les zones gardées hors réseau se rechargent toutes seules.
+      </Text>
+      <Text style={[S.petit, { fontSize: 13, lineHeight: 18 }]}>
+        Ce fichier contient tes données personnelles (traces GPS, fréquence cardiaque, poids) : garde-le pour toi.
+      </Text>
+      <Pressable onPress={sauvegarder} disabled={occupe} accessibilityRole="button" style={[S.bouton, { opacity: occupe ? 0.6 : 1 }]}>
+        <Text style={S.boutonTexte}>Sauvegarder mes données</Text>
+      </Pressable>
+      <Pressable onPress={choisir} disabled={occupe} accessibilityRole="button" style={S.boutonClair}>
+        <Text style={S.boutonClairTexte}>Restaurer une sauvegarde</Text>
+      </Pressable>
+      {aRestaurer && (
+        <View style={{ gap: 10, padding: 14, borderRadius: 16, backgroundColor: C.monteeClair }}>
+          <Text style={S.fort}>Restaurer cette sauvegarde ?</Text>
+          <Text style={[S.petit, { color: C.encre }]}>{texteResume(resumer(aRestaurer))}</Text>
+          <Text style={[S.petit, { color: C.encre }]}>Elle remplace toutes les données de ce téléphone.</Text>
+          <Pressable onPress={restaurer} disabled={occupe} accessibilityRole="button" style={[S.bouton, { opacity: occupe ? 0.6 : 1 }]}>
+            <Text style={S.boutonTexte}>Remplacer par cette sauvegarde</Text>
+          </Pressable>
+          <Pressable onPress={() => setARestaurer(null)} accessibilityRole="button" style={{ minHeight: 44, alignItems: "center", justifyContent: "center" }}>
+            <Text style={[S.fort, { fontSize: 15, color: C.gris }]}>Annuler</Text>
+          </Pressable>
+        </View>
+      )}
+      {message && (
+        <Text accessibilityLiveRegion="polite" style={[S.petit, { color: message.erreur ? C.monteeFonce : C.encre, fontWeight: "600" }]}>
+          {message.texte}
+        </Text>
+      )}
+    </View>
+  );
+}
+
 export function EcranSources() {
   return (
     <ScrollView style={S.ecran} contentContainerStyle={S.contenu}>
+      <Section titre="Changer de téléphone">
+        <SauvegardeDonnees />
+      </Section>
       <Section titre="D'où viennent les chiffres">
         <View style={[S.carte, { marginTop: 0, gap: 12 }]}>
           {SOURCES.map(([t, d]) => (

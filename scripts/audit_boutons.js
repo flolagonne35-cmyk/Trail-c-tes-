@@ -65,7 +65,7 @@ const ECRANS = {
   "Mon monde · Mon coureur": async (p) => { await ECRANS["Mon monde · Progression"](p); await p.getByRole("tab", { name: "Mon coureur" }).click(); },
   "Mon monde · Mes chronos": async (p) => { await ECRANS["Mon monde · Progression"](p); await p.getByRole("tab", { name: "Mes chronos" }).click(); },
   "Mon coureur · Éditeur 3D": async (p) => { await ECRANS["Mon monde · Mon coureur"](p); await p.getByRole("button", { name: "Personnaliser mon coureur" }).click(); },
-  "Données": async (p) => { await ECRANS["Mon monde · Mon coureur"](p); await p.getByRole("button", { name: "Mes données et confidentialité" }).click(); },
+  "Données": async (p) => { await ECRANS["Mon monde · Mon coureur"](p); await p.getByRole("button", { name: "Mes données : sauvegarde et confidentialité" }).click(); },
 };
 
 async function nouvellePage(nav) {

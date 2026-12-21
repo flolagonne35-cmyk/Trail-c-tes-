@@ -49,6 +49,7 @@ import { EcranMesCourses } from "./src/ecrans/MesCourses.tsx";
 import { EcranNutrition } from "./src/ecrans/Nutrition.tsx";
 import { EcranProfil } from "./src/ecrans/Profil.tsx";
 import { EcranSources } from "./src/ecrans/Sources.tsx";
+import { surRestauration } from "./src/sauvegarde.ts";
 import { chargerCourses, enregistrerCourses } from "./src/mesCourses.ts";
 import { chargerPlan, enregistrerPlan, type MonPlan } from "./src/monPlan.ts";
 import type { PresetSortie } from "./src/ecrans/Plan.tsx";
@@ -318,7 +319,8 @@ function Contenu() {
       <View style={{ flex: 1, backgroundColor: C.fond, paddingTop: bords.top, paddingBottom: bords.bottom }}>
         <StatusBar style={SOMBRE ? "light" : "dark"} />
         {accueil === "bienvenue" ? (
-          <EcranBienvenue onCreer={() => setAccueil("editeur")} onPasser={() => creerProfil("Coureur")} />
+          <EcranBienvenue onCreer={() => setAccueil("editeur")} onPasser={() => creerProfil("Coureur")}
+                          onRestaurer={() => { creerProfil("Coureur"); aller({ page: "sources" }); }} />
         ) : accueil === "editeur" ? (
           <EditeurCoureur prenomInitial="" corpsInitial={CORPS_DEFAUT} achats={[]} titre="Ton profil de coureur" action="C'est parti"
                           onValider={(prenom, corps) => creerProfil(prenom, apparenceDepart, corps)} onAnnuler={() => setAccueil("bienvenue")} />
@@ -453,9 +455,12 @@ function Contenu() {
 }
 
 export default function App() {
+  // après « Restaurer une sauvegarde » (téléphone) : tout l'écran se recrée et relit les données
+  const [generation, setGeneration] = useState(0);
+  useEffect(() => surRestauration(() => setGeneration((g) => g + 1)), []);
   return (
     <SafeAreaProvider>
-      <Contenu />
+      <Contenu key={generation} />
     </SafeAreaProvider>
   );
 }

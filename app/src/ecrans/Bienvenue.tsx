@@ -14,7 +14,7 @@ const RAISONS: [Parameters<typeof Icone>[0]["nom"], string, string][] = [
   ["courses", "Ta course, sans charge mentale", "Dates, trajet, logement, plan du jour J : tout au même endroit."],
 ];
 
-export function EcranBienvenue({ onCreer, onPasser }: { onCreer: () => void; onPasser: () => void }) {
+export function EcranBienvenue({ onCreer, onPasser, onRestaurer }: { onCreer: () => void; onPasser: () => void; onRestaurer: () => void }) {
   const { height } = useWindowDimensions();
   const hero = Math.max(380, Math.min(560, height * 0.58));
   return (
@@ -49,6 +49,10 @@ export function EcranBienvenue({ onCreer, onPasser }: { onCreer: () => void; onP
           </Pressable>
           <Pressable onPress={onPasser} accessibilityRole="button" style={{ minHeight: 48, alignItems: "center", justifyContent: "center" }}>
             <Text style={{ fontSize: 16, fontWeight: "700", color: C.gris }}>Découvrir d'abord</Text>
+          </Pressable>
+          {/* nouveau téléphone : reprendre ses données depuis un fichier de sauvegarde */}
+          <Pressable onPress={onRestaurer} accessibilityRole="button" style={{ minHeight: 44, alignItems: "center", justifyContent: "center" }}>
+            <Text style={{ fontSize: 14, fontWeight: "600", color: C.gris, textDecorationLine: "underline" }}>J'ai une sauvegarde de mes données</Text>
           </Pressable>
         </View>
       </View>
