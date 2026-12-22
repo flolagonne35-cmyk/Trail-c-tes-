@@ -27,7 +27,7 @@ et la boutique, l'avatar, la météo, la boussole, les gadgets, et l'ordre de co
 | « Passage le plus raide » fait doublon | ✅ retiré des filtres et du tri ; pastille « mur à 18 % » seulement quand un passage change vraiment la côte |
 | « Distance du point de départ » prête à confusion | ✅ « Jusqu'à combien de km de toi ? » et « 2,3 km de toi » sur chaque côte |
 | Le tri se ferme, la carte est entre le tri et les résultats | ✅ tri toujours ouvert, juste au-dessus des résultats ; la page repart du haut après « Voir les côtes » |
-| Carte peu esthétique | ✅ web (16/12) : Plan IGN vectoriel redessiné à nos couleurs (`scripts/style_carte.py` → `app/public/carte/style.json`, MapLibre GL) : routes blanches, chemins bruns, végétation et bâti adoucis, cadastre retiré, pour que les côtes ressortent. Repli automatique sur les images Plan IGN si WebGL ou le style manquent. 🟡 appli téléphone : encore les images (MapLibre natif à brancher au passage à l'APK) |
+| Carte peu esthétique | ✅ web (16/12) : Plan IGN vectoriel redessiné à nos couleurs (`scripts/style_carte.py` → `app/public/carte/style.json`, MapLibre GL) : routes blanches, chemins bruns, végétation et bâti adoucis, cadastre retiré, pour que les côtes ressortent. Repli automatique sur les images Plan IGN si WebGL ou le style manquent. ✅ appli téléphone (22/12) : même carte vectorielle, dessinée par MapLibre Native (`FondNatif.native.tsx`) |
 | Calendrier mis à jour chaque jour | ✅ workflow quotidien ; prix, places, inscriptions : voir refonte § 5.1 |
 | Rubriques bien distinctes | ✅ Aujourd'hui, Explorer, Programme, Courses, Mon monde ; sous-onglets toujours visibles ; plus de menu caché |
 | Accueil | ✅ séance du jour, ma semaine, prochaine course, lumière du jour |
@@ -121,7 +121,7 @@ s'ouvre sans réseau, et « Garder cette zone » met côtes, boucles, points d'e
   été retirées le 03/11 (appli deux fois plus légère) : il faut une connexion pour charger une zone.
 - **Hors réseau** : tout marche dans une zone gardée, profil d'altitude des boucles compris (16/12 :
   tuiles d'altitude IGN RGE ALTI gardées avec la zone, ≈ 25 Mo, D+ à moins de 2 % du service en
-  ligne ; voir `docs/retours-16-12.md`). Appli téléphone : à brancher avec le passage à l'APK.
+  ligne ; voir `docs/retours-16-12.md`). ✅ Appli téléphone (22/12) : même « Garder cette zone » (données dans le dossier de l'appli, carte en pack MapLibre, altitudes comprises).
 - **Météo et offre payante** : l'API gratuite d'Open-Meteo est réservée à un usage non commercial
   (https://open-meteo.com/en/terms). Tant que rien n'est payant, tout va bien. **Avant d'activer
   Trail-côtes+**, à faire par toi : soit l'abonnement Open-Meteo (usage commercial), soit une clé
@@ -133,7 +133,7 @@ s'ouvre sans réseau, et « Garder cette zone » met côtes, boucles, points d'e
   Drive, mail), « Restaurer » le relit, aussi depuis le premier écran (« J'ai une sauvegarde »).
   Mon monde → Mon coureur → Mes données. Format : `app/src/calcul/sauvegarde.ts`.
 - **Appli téléphone** : une APK de test Android se fabrique à chaque changement (workflow « Appli Android
-  à installer (APK de test) ») ; la version web reste la plus complète (carte vectorielle, zones gardées).
+  à installer (APK de test) ») ; depuis le 22/12 elle a la même carte vectorielle et les mêmes zones gardées que le web.
 - La difficulté technique d'un sentier (racines, cailloux) n'existe dans aucune donnée publique :
   elle viendra des retours des coureurs.
 
@@ -236,10 +236,10 @@ Ce qui manque encore, et comment l'obtenir :
 - ✅ **Hors connexion (version web)** : l'appli s'ouvre sans réseau (service worker) ; les côtes,
   boucles, points d'eau et la carte déjà consultés restent disponibles ; bouton « Garder cette zone
   hors connexion » (côtes à 40 km, boucles jusqu'à 30 km, carte à 5 km) ; bandeau « hors connexion ».
-  Appli native : seule la carte se garde pour l'instant.
+  Appli native (22/12) : tout se garde aussi (src/zoneNative.native.ts).
 - **Carte hors ligne** : « Télécharger cette zone » (tuiles Plan IGN de la zone, quelques dizaines
   de Mo). Sur le web, la zone gardée prend la carte vectorielle (style, symboles, polices, tuiles
-  z10 à 16 dans 5 km). Reste : la même chose dans l'appli téléphone (MapLibre natif), rotation, relief.
+  z10 à 16 dans 5 km). ✅ Appli téléphone (22/12) : pack hors ligne MapLibre Native. Reste : rotation, relief.
   Pour régénérer le style après un changement de l'IGN : relancer le workflow « Carte IGN
   (échantillon) », puis `python3 scripts/style_carte.py resultats/carte_ign/…/standard.json
   app/public/carte/style.json`.

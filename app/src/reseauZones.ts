@@ -4,18 +4,17 @@
 // « Réseau des boucles (France) ». L'appli ne charge que les blocs à la distance utile pour la
 // boucle demandée, et garde le dernier graphe construit tant qu'on reste dans la même zone.
 
-import { Platform } from "react-native";
-
 import type { Position } from "./calcul/geo.ts";
 import { blocsAutour, construireGraphe, fusionnerReseaux, rayonPourBoucle,
   type Graphe, type IndexReseau, type ReseauBrut } from "./calcul/reseau.ts";
+import { chercher } from "./donnees.ts";
 
-const BASE = Platform.OS === "web" ? "/reseau/" : "https://trail-cotes.pages.dev/reseau/";
+const BASE = "/reseau/"; // site de l'appli ; copie gardée sans réseau (src/donnees.ts)
 let index: Promise<IndexReseau | null> | null = null;
 let france: { cle: string; graphe: Promise<Graphe> } | null = null;
 
 async function lireJson<T>(nom: string): Promise<T> {
-  const r = await fetch(BASE + nom);
+  const r = await chercher(BASE + nom);
   if (!r.ok) throw new Error(`réseau ${nom} : HTTP ${r.status}`);
   return (await r.json()) as T;
 }

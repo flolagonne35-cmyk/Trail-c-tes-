@@ -1,7 +1,7 @@
 // Vraie carte en tuiles (Plan IGN) : glisser pour se déplacer, + / − pour zoomer, côtes tracées
-// et numérotées, position de l'utilisateur. Fonctionne sur iOS, Android et le web (Expo Go compris),
-// sans module natif. Sur le web, le fond est vectoriel (FondVectoriel.tsx : textes nets, style
-// Trail-côtes) ; ailleurs, ou sans WebGL, ce sont les images Plan IGN.
+// et numérotées, position de l'utilisateur. Fond vectoriel (textes nets, style Trail-côtes) : MapLibre
+// GL JS sur le web (FondVectoriel.tsx), MapLibre Native dans l'appli installée (FondNatif.native.tsx) ;
+// sans WebGL, ou si le style ne se charge pas, ce sont les images Plan IGN.
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Image, PanResponder, Platform, Pressable, Text, View, type LayoutChangeEvent } from "react-native";
@@ -12,6 +12,8 @@ import {
   metresParPixel, SOURCE_IGN, surEcran, tuilesVisibles, versPixel, versPosition,
 } from "../calcul/tuiles.ts";
 import { tuileLocale } from "../cartesHorsLigne.ts";
+// sans extension : l'assembleur prend FondNatif.native.tsx dans l'appli installée
+import { FOND_NATIF_POSSIBLE, FondNatif } from "./FondNatif";
 import { FondVectoriel, VECTEUR_POSSIBLE } from "./FondVectoriel.tsx";
 import { C, SOMBRE } from "../theme.ts";
 
@@ -53,7 +55,7 @@ export function Carte({ hauteur = 300, centre: centreDemande, zoom: zoomInitial,
   const [zoom, setZoom] = useState(zoomInitial);
   const [glisse, setGlisse] = useState({ dx: 0, dy: 0 });
   // fond vectoriel (web) : images Plan IGN tant qu'il n'est pas prêt, et pour toujours s'il échoue
-  const [fond, setFond] = useState<"attente" | "pret" | "echec">(VECTEUR_POSSIBLE ? "attente" : "echec");
+  const [fond, setFond] = useState<"attente" | "pret" | "echec">(VECTEUR_POSSIBLE || FOND_NATIF_POSSIBLE ? "attente" : "echec");
   const etat = useRef({ centre, zoom });
   etat.current = { centre, zoom };
 
@@ -111,7 +113,9 @@ export function Carte({ hauteur = 300, centre: centreDemande, zoom: zoomInitial,
                  style={{ position: "absolute", left: t.gauche, top: t.haut, width: t.taille, height: t.taille }} />
         ))}
         {fond !== "echec" && largeur > 0 && (
-          <FondVectoriel centre={centre} zoom={zoom} largeur={largeur} hauteur={hauteur} onEtat={setFond} />
+          FOND_NATIF_POSSIBLE
+            ? <FondNatif centre={centre} zoom={zoom} largeur={largeur} hauteur={hauteur} onEtat={setFond} />
+            : <FondVectoriel centre={centre} zoom={zoom} largeur={largeur} hauteur={hauteur} onEtat={setFond} />
         )}
         {/* voile clair sur le Plan IGN en images : le fond s'efface, les côtes ressortent (le style vectoriel est déjà doux) */}
         {fond !== "pret" && (

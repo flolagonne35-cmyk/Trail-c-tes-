@@ -5,13 +5,12 @@
 // fichiers). L'appli ne charge que les départements à moins de RAYON_KM du départ ; les côtes de
 // Rennes et Nantes embarquées servent quand il n'y a pas de réseau.
 
-import { Platform } from "react-native";
-
 import { emprisesProches, type IndexDepartements } from "./calcul/departements.ts";
 import { cotePlausible, type Cote } from "./calcul/cotes.ts";
 import type { Position } from "./calcul/geo.ts";
+import { chercher } from "./donnees.ts";
 
-const BASE = Platform.OS === "web" ? "/cotes/" : "https://trail-cotes.pages.dev/cotes/";
+const BASE = "/cotes/"; // site de l'appli ; copie gardée sans réseau (src/donnees.ts)
 export const RAYON_KM = 40;
 
 let index: Promise<IndexDepartements | null> | null = null;
@@ -19,7 +18,7 @@ const fichiers = new Map<string, Promise<Cote[]>>();
 
 async function lireJson<T>(nom: string): Promise<T | null> {
   try {
-    const r = await fetch(BASE + nom);
+    const r = await chercher(BASE + nom);
     return r.ok ? ((await r.json()) as T) : null;
   } catch {
     return null; // pas de réseau, ou version de test sans données : on garde les côtes embarquées

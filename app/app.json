@@ -86,7 +86,8 @@
             "./assets/polices/BarlowCondensed-ExtraBoldItalic.ttf"
           ]
         }
-      ]
+      ],
+      "@maplibre/maplibre-react-native"
     ]
   }
 }

@@ -12,7 +12,7 @@ import { C, S } from "../theme.ts";
 const SOURCES: [string, string][] = [
   ["Altitudes", "IGN RGE ALTI (modèle numérique de terrain au mètre), lissé avant le calcul des pentes. Les ponts et tunnels sont exclus : le terrain n'y est pas la voie."],
   ["Voies et trafic", "IGN BD TOPO : routes, chemins, sentiers, accès piéton, importance, vitesse et nombre de voies (pour signaler les routes passantes)."],
-  ["Carte", "Plan IGN (Géoplateforme, © IGN, Licence Ouverte Etalab 2.0) : version vectorielle redessinée à nos couleurs sur le web (MapLibre GL JS, licence BSD-3), images Plan IGN v2 dans l'appli téléphone et en repli."],
+  ["Carte", "Plan IGN (Géoplateforme, © IGN, Licence Ouverte Etalab 2.0) : version vectorielle redessinée à nos couleurs (MapLibre GL JS sur le web, MapLibre Native dans l'appli, licences BSD), images Plan IGN v2 en repli."],
   ["Adresses et itinéraires", "Géocodage IGN (Base Adresse Nationale) et calcul d'itinéraire IGN (voiture, piéton)."],
   ["Communes", "geo.api.gouv.fr : les 35 000 communes, cherchables sans réseau."],
   ["Revêtement", "© contributeurs OpenStreetMap (ODbL), quand la BD TOPO ne le précise pas."],
