@@ -49,6 +49,7 @@ import { EcranMesCourses } from "./src/ecrans/MesCourses.tsx";
 import { EcranNutrition } from "./src/ecrans/Nutrition.tsx";
 import { EcranProfil } from "./src/ecrans/Profil.tsx";
 import { EcranSources } from "./src/ecrans/Sources.tsx";
+import { EcranConfidentialite } from "./src/ecrans/Confidentialite.tsx";
 import { surRestauration } from "./src/sauvegarde.ts";
 import { chargerCourses, enregistrerCourses } from "./src/mesCourses.ts";
 import { chargerPlan, enregistrerPlan, type MonPlan } from "./src/monPlan.ts";
@@ -75,7 +76,7 @@ const CLE_DEPART = "trailcotes.depart.v1";
 const ALLURE_PLAT_MIN_KM = 5.5;
 const TITRES: Record<Page, string> = {
   accueil: "Aujourd'hui", cotes: "Explorer", courses: "Ma course", monde: "Mon monde",
-  sources: "Données", securite: "Sécurité",
+  sources: "Données", securite: "Sécurité", confidentialite: "Confidentialité",
 };
 const SOUS_EXPLORER: [ModeExplorer, string][] = [["cotes", "Côtes"], ["sorties", "Parcours"], ["seance", "Séance"]];
 const SOUS_COURSES: [ModeCourses, string][] = [["trouver", "Trouver"], ["plan", "Mon plan"], ["course", "Jour J"], ["coach", "Coach"]];
@@ -400,8 +401,10 @@ function Contenu() {
                          onDonnees={() => aller({ page: "sources" })} />;
   } else if (page === "securite") {
     ecran = <EcranSecurite depart={depart} onRetour={pile.current.length ? retour : () => aller({ page: "accueil" })} />;
+  } else if (page === "confidentialite") {
+    ecran = <EcranConfidentialite />;
   } else {
-    ecran = <EcranSources />;
+    ecran = <EcranSources onConfidentialite={() => aller({ page: "confidentialite" })} />;
   }
   const avatar = <Monogramme prenom={profil.prenom} />;
   const rubrique: Rubrique = page === "accueil" || page === "cotes" || page === "courses" || page === "monde" ? page : "autre";

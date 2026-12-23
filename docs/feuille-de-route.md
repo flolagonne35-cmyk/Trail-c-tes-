@@ -175,8 +175,11 @@ Les deux stores demandent ton identité (ou celle d'une société), une adresse 
 
 ### 2.4 Juridique (avant d'ouvrir les comptes et les cadeaux)
 
-- **Politique de confidentialité** (obligatoire sur les deux stores) et **mentions légales** :
-  je rédige un premier jet ; une relecture par un juriste est conseillée.
+- ✅ **Politique de confidentialité** et **mentions légales** (23/12) : dans l'appli (Mes données, et
+  dès le premier écran) et en ligne (https://trail-cotes.pages.dev/confidentialite, l'adresse à donner
+  aux stores), même texte (`app/src/calcul/confidentialite.ts`). « Effacer toutes mes données » ajouté.
+  Réponses aux formulaires des stores : `docs/stores-confidentialite.md`. **À toi** : compléter
+  l'éditeur (nom, adresse, contact), relecture par un juriste conseillée avant l'offre payante.
 - **RGPD** : la position est une donnée personnelle, la **fréquence cardiaque peut être une
   donnée de santé** (régime renforcé). Règle simple, qui répond à « des données qui partent
   sans le savoir » : tout reste sur le téléphone par défaut ; rien n'est envoyé sans un choix

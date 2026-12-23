@@ -1,11 +1,13 @@
 // Premier lancement : un grand paysage de crêtes au lever du soleil, une promesse claire, trois
 // raisons d'y croire, et un seul bouton. Tout le reste (coureur, programme) vient ensuite.
 
+import { useState } from "react";
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 
 import { Icone } from "../composants/communs.tsx";
 import { Marque } from "../composants/Marque.tsx";
 import { Paysage } from "../composants/Paysage.tsx";
+import { EcranConfidentialite } from "./Confidentialite.tsx";
 import { C, SPORT } from "../theme.ts";
 
 const RAISONS: [Parameters<typeof Icone>[0]["nom"], string, string][] = [
@@ -16,6 +18,8 @@ const RAISONS: [Parameters<typeof Icone>[0]["nom"], string, string][] = [
 
 export function EcranBienvenue({ onCreer, onPasser, onRestaurer }: { onCreer: () => void; onPasser: () => void; onRestaurer: () => void }) {
   const { height } = useWindowDimensions();
+  const [politique, setPolitique] = useState(false);
+  if (politique) return <EcranConfidentialite onFermer={() => setPolitique(false)} />;
   const hero = Math.max(380, Math.min(560, height * 0.58));
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bandeau }} contentContainerStyle={{ flexGrow: 1 }}>
@@ -54,6 +58,12 @@ export function EcranBienvenue({ onCreer, onPasser, onRestaurer }: { onCreer: ()
           <Pressable onPress={onRestaurer} accessibilityRole="button" style={{ minHeight: 44, alignItems: "center", justifyContent: "center" }}>
             <Text style={{ fontSize: 14, fontWeight: "600", color: C.gris, textDecorationLine: "underline" }}>J'ai une sauvegarde de mes données</Text>
           </Pressable>
+          <Text style={{ fontSize: 13, lineHeight: 19, color: C.gris, textAlign: "center" }}>
+            Sans compte : tes données restent sur ton téléphone.{" "}
+            <Text onPress={() => setPolitique(true)} accessibilityRole="link" style={{ fontWeight: "700", textDecorationLine: "underline" }}>
+              Confidentialité
+            </Text>
+          </Text>
         </View>
       </View>
     </ScrollView>

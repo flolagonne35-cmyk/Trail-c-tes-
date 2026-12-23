@@ -6,7 +6,11 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { lireSauvegarde, resumer, texteResume, type Sauvegarde } from "../calcul/sauvegarde.ts";
 import { Section } from "../composants/communs.tsx";
 import { vibrer } from "../retour.ts";
-import { choisirFichierSauvegarde, exporterMesDonnees, restaurerMesDonnees } from "../sauvegarde.ts";
+import { RESUME } from "../calcul/confidentialite.ts";
+import { choisirFichierSauvegarde, effacerMesDonnees, exporterMesDonnees, restaurerMesDonnees } from "../sauvegarde.ts";
+import { oublierZones } from "../zoneHorsLigne.ts";
+// sans extension : l'assembleur prend zoneNative.native.ts dans l'appli installée
+import { oublierZonesNatives, ZONE_NATIVE_POSSIBLE } from "../zoneNative";
 import { C, S } from "../theme.ts";
 
 const SOURCES: [string, string][] = [
@@ -111,11 +115,52 @@ function SauvegardeDonnees() {
   );
 }
 
-export function EcranSources() {
+/** Résumé, politique complète, et tout effacer (droit à l'effacement), avec confirmation. */
+function Confidentialite({ onLire }: { onLire: () => void }) {
+  const [confirmer, setConfirmer] = useState(false);
+  const [occupe, setOccupe] = useState(false);
+  const effacer = async () => {
+    setOccupe(true);
+    await effacerMesDonnees(ZONE_NATIVE_POSSIBLE ? oublierZonesNatives : oublierZones).catch(() => undefined);
+    setOccupe(false); setConfirmer(false);
+  };
+  return (
+    <View style={[S.carte, { marginTop: 0, gap: 12 }]}>
+      <Text style={[S.petit, { fontSize: 14, lineHeight: 20, color: C.encre }]}>{RESUME}</Text>
+      <Pressable onPress={onLire} accessibilityRole="button" style={S.boutonClair}>
+        <Text style={S.boutonClairTexte}>Lire la politique de confidentialité</Text>
+      </Pressable>
+      {!confirmer ? (
+        <Pressable onPress={() => setConfirmer(true)} accessibilityRole="button" style={{ minHeight: 44, alignItems: "center", justifyContent: "center" }}>
+          <Text style={[S.fort, { fontSize: 15, color: C.monteeFonce }]}>Effacer toutes mes données</Text>
+        </Pressable>
+      ) : (
+        <View style={{ gap: 10, padding: 14, borderRadius: 16, backgroundColor: C.monteeClair }}>
+          <Text style={S.fort}>Tout effacer de ce téléphone ?</Text>
+          <Text style={[S.petit, { color: C.encre }]}>
+            Profil, avatar, sorties, courses, plan, pesées, lieux, réglages et zones gardées. Impossible à annuler : sauvegarde
+            d'abord si tu veux les retrouver.
+          </Text>
+          <Pressable onPress={effacer} disabled={occupe} accessibilityRole="button" style={[S.bouton, { opacity: occupe ? 0.6 : 1 }]}>
+            <Text style={S.boutonTexte}>Oui, tout effacer</Text>
+          </Pressable>
+          <Pressable onPress={() => setConfirmer(false)} accessibilityRole="button" style={{ minHeight: 44, alignItems: "center", justifyContent: "center" }}>
+            <Text style={[S.fort, { fontSize: 15, color: C.gris }]}>Annuler</Text>
+          </Pressable>
+        </View>
+      )}
+    </View>
+  );
+}
+
+export function EcranSources({ onConfidentialite }: { onConfidentialite: () => void }) {
   return (
     <ScrollView style={S.ecran} contentContainerStyle={S.contenu}>
       <Section titre="Changer de téléphone">
         <SauvegardeDonnees />
+      </Section>
+      <Section titre="Confidentialité">
+        <Confidentialite onLire={onConfidentialite} />
       </Section>
       <Section titre="D'où viennent les chiffres">
         <View style={[S.carte, { marginTop: 0, gap: 12 }]}>
@@ -126,22 +171,6 @@ export function EcranSources() {
             </View>
           ))}
           <Text style={S.petit}>Données IGN, geo.api.gouv.fr, DATAtourisme et OpenAgenda sous Licence Ouverte (Etalab 2.0).</Text>
-        </View>
-      </Section>
-      <Section titre="Ce qui reste sur ton téléphone">
-        <View style={[S.carte, { marginTop: 0, gap: 8 }]}>
-          <Text style={[S.petit, { fontSize: 13, lineHeight: 18 }]}>
-            Ton profil, ton avatar, tes sorties GPX (trace, fréquence cardiaque), tes captures, tes courses et tes réglages restent
-            sur ton téléphone : rien n'est envoyé à un serveur Trail-côtes, il n'y a ni publicité ni traceur.
-          </Text>
-          <Text style={[S.petit, { fontSize: 13, lineHeight: 18 }]}>
-            Sont envoyés aux services publics de l'IGN, sans identifiant : le texte d'une adresse cherchée, la position de départ
-            pour calculer un trajet, la zone de carte affichée, les points d'un parcours importé (pour ses altitudes). Les boucles,
-            séances, la recherche de ville et la nutrition se calculent sur le téléphone.
-          </Text>
-          <Text style={[S.petit, { fontSize: 13, lineHeight: 18 }]}>
-            La position n'est demandée que quand l'appli est ouverte ; sans elle, cherche une ville ou une adresse.
-          </Text>
         </View>
       </Section>
     </ScrollView>

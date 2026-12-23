@@ -58,8 +58,9 @@ async function obtenir(url: string, delaiMs = 8000): Promise<unknown> {
 export async function rechercherLieux(q: string, pres?: Position): Promise<Lieu[]> {
   const params = new URLSearchParams({ q, limit: "6", index: "address,poi", autocomplete: "1" });
   if (pres) {
-    params.set("lat", pres.lat.toFixed(5));
-    params.set("lon", pres.lon.toFixed(5));
+    // arrondie au kilomètre : assez pour classer les résultats proches, sans livrer la position exacte
+    params.set("lat", pres.lat.toFixed(2));
+    params.set("lon", pres.lon.toFixed(2));
   }
   return lireRecherche((await obtenir(`${GEOCODAGE}/search?${params}`)) as { features?: Feature[] });
 }

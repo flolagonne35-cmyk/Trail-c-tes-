@@ -50,6 +50,18 @@ export function surRestauration(f: () => void): () => void {
   return () => { abonnes.delete(f); };
 }
 
+/** Efface toutes les données du coureur et les zones gardées de ce téléphone (RGPD : droit à l'effacement). */
+export async function effacerMesDonnees(oublierZones: () => Promise<void>): Promise<void> {
+  // données du coureur, réglages, et copies locales (météo du coin, liste des zones)
+  const aEffacer = (k: string) => aSauvegarder(k) || k.startsWith("trail-cotes.");
+  await AsyncStorage.multiRemove((await AsyncStorage.getAllKeys()).filter(aEffacer));
+  const ls = globalThis.localStorage;
+  if (ls) for (const k of Array.from({ length: ls.length }, (_, i) => ls.key(i)).filter((k): k is string => !!k && aEffacer(k))) ls.removeItem(k);
+  await oublierZones().catch(() => undefined);
+  if (Platform.OS === "web" && typeof location !== "undefined") { location.reload(); return; }
+  abonnes.forEach((f) => f());
+}
+
 /** Remplace les données de ce téléphone par la sauvegarde (les données absentes de la sauvegarde sont effacées). */
 export async function restaurerMesDonnees(s: Sauvegarde): Promise<void> {
   const anciennes = (await AsyncStorage.getAllKeys()).filter(aSauvegarder);

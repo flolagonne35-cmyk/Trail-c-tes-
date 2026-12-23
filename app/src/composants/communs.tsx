@@ -113,7 +113,7 @@ export function Ajusteur({ etiquette, valeur, unite, pas, min = 0, max = 10000, 
  */
 export type Onglet = "accueil" | "cotes" | "courses" | "monde";
 /** Toutes les pages : les rubriques, plus « Données et confidentialité ». */
-export type Page = Onglet | "sources" | "securite";
+export type Page = Onglet | "sources" | "securite" | "confidentialite";
 /** Sous-rubriques de chaque rubrique (sous-onglets en haut de l'écran). */
 export type ModeExplorer = "cotes" | "sorties" | "seance";
 /** Ma course : trouver la course, le plan pour y arriver, le jour J, le coach ; « saison » = mes courses de l'année. */
