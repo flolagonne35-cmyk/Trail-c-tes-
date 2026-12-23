@@ -148,6 +148,7 @@ def main(argv=None) -> int:
     p.add_argument("--taille-lot", type=int, default=LOT_DEFAUT)
     p.add_argument("--methode", default=METHODE_DEFAUT)
     p.add_argument("--demo", action="store_true", help="réseau et relief fictifs, sans réseau")
+    p.add_argument("--edition-precedente", help="AAAA-MM-JJ : édition supposée des bases qui n'en ont pas noté")
     p.add_argument("--edition", help="AAAA-MM-JJ : édition BD TOPO ; plus récente que celle de la base → tuiles recalculées")
     args = p.parse_args(argv)
     code = args.departement or "zone"
@@ -157,7 +158,7 @@ def main(argv=None) -> int:
     if args.exporter:
         print(json.dumps(exporter(con, code, Path(args.exporter)), ensure_ascii=False))
         return 0
-    refaire = appliquer_edition(con, args.edition)
+    refaire = appliquer_edition(con, args.edition, args.edition_precedente)
     if refaire:
         print(f"Nouvelle édition BD TOPO ({args.edition}) : {refaire} tuiles à recalculer")
 

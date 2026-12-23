@@ -93,7 +93,7 @@ def tuiles_departement(dep: str, cote_m: float, communes: list | None = None):
 
 def precalculer(args) -> int:
     con = ouvrir(args.base)
-    refaire = appliquer_edition(con, args.edition)
+    refaire = appliquer_edition(con, args.edition, args.edition_precedente)
     if refaire:
         print(f"Nouvelle édition BD TOPO ({args.edition}) : {refaire} tuiles à recalculer")
     if args.departement:
@@ -191,6 +191,7 @@ def main(argv=None) -> int:
     p.add_argument("--paralleles", type=int, default=1)
     p.add_argument("--pause", type=float, default=0.25)
     p.add_argument("--sans-osm", action="store_true")
+    p.add_argument("--edition-precedente", help="AAAA-MM-JJ : édition supposée des bases qui n'en ont pas noté")
     p.add_argument("--edition", help="AAAA-MM-JJ : édition BD TOPO en cours ; si elle est plus récente que celle de la base, "
                                      "les tuiles sont recalculées (les anciennes côtes restent servies en attendant)")
     p.add_argument("--sans-adresses", action="store_true", help="ne pas chercher l'adresse du pied des côtes")

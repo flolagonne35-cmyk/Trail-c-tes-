@@ -45,20 +45,22 @@ def edition_actuelle(zone: str = "D035", delai: float = 30) -> tuple[str | None,
         return None, f"{type(exc).__name__}: {exc}"
 
 
-def appliquer_edition(con: sqlite3.Connection, edition: str | None) -> int:
+def appliquer_edition(con: sqlite3.Connection, edition: str | None, precedente: str | None = None) -> int:
     """Note l'édition dans la base. Renvoie le nombre de tuiles à refaire (0 si rien ne change).
 
-    Première fois (base sans édition notée) : on note seulement, sans tout recalculer.
+    Base sans édition notée (calculée avant ce suivi, ou passage manqué) : elle est supposée dans
+    l'édition `precedente` (celle en vigueur avant la nouvelle, notée par le workflow) ; sans elle,
+    on note seulement, sans tout recalculer.
     """
     con.execute("CREATE TABLE IF NOT EXISTS meta (cle TEXT PRIMARY KEY, valeur TEXT)")
     if not edition:
         return 0
     ligne = con.execute("SELECT valeur FROM meta WHERE cle = 'edition_bdtopo'").fetchone()
-    avant = ligne[0] if ligne else None
+    avant = ligne[0] if ligne else (precedente or None)
     n = 0
     if avant is not None and edition > avant:
         n = con.execute(f"UPDATE tuiles SET statut = '{A_REFAIRE}' WHERE statut IN ('ok', 'vide')").rowcount
-    if avant is None or edition > avant:
+    if ligne is None or edition > avant:
         con.execute("INSERT OR REPLACE INTO meta VALUES ('edition_bdtopo', ?)", (edition,))
     con.commit()
     return n

@@ -73,3 +73,17 @@ def test_reseau_nouvelle_edition_garde_les_aretes_en_attendant(tmp_path):
     assert sorted(p.name for p in sortie.iterdir()) == sorted(p.name for p in sortie2.iterdir())
     assert rf.main(args) == 0
     assert con.execute("SELECT COUNT(*) FROM tuiles WHERE statut = 'a_refaire'").fetchone()[0] == 0
+
+
+def test_base_sans_edition_notee_refaite_a_la_suivante(tmp_path):
+    """Passage manqué : une base qui n'a jamais noté l'édition est refaite quand une nouvelle sort."""
+    base = tmp_path / "b.sqlite"
+    assert precalcul.main(["--zone", "48.10,-1.70,48.11,-1.69", "--demo", "--base", str(base), "--tuile", "2000"]) == 0
+    con = ouvrir(base)
+    assert edition_de(con) is None
+    assert appliquer_edition(con, "2026-12-15", precedente="2026-09-15") > 0
+    assert edition_de(con) == "2026-12-15"
+    # même édition notée par le workflow, sans nouvelle sortie : rien à refaire
+    base2 = tmp_path / "c.sqlite"
+    assert precalcul.main(["--zone", "48.10,-1.70,48.11,-1.69", "--demo", "--base", str(base2), "--tuile", "2000"]) == 0
+    assert appliquer_edition(ouvrir(base2), "2026-09-15", precedente="") == 0

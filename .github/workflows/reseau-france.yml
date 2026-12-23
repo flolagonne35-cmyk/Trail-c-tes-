@@ -65,8 +65,10 @@ jobs:
         timeout-minutes: 270
         # édition BD TOPO en cours (voir « Mise à jour BD TOPO ») : tuiles recalculées si elle est plus récente
         run: |
-          EDITION=$(gh release download "$RELEASE" -p edition.json -O - 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin)["edition"])' 2>/dev/null || true)
-          python scripts/reseau_france.py --departement "$DEP" --duree-max 240 ${EDITION:+--edition "$EDITION"} || true
+          gh release download "$RELEASE" -p edition.json -O edition.json 2>/dev/null || true
+          EDITION=$(python3 -c 'import json; print(json.load(open("edition.json"))["edition"])' 2>/dev/null || true)
+          PRECEDENTE=$(python3 -c 'import json; print(json.load(open("edition.json")).get("precedente") or "")' 2>/dev/null || true)
+          python scripts/reseau_france.py --departement "$DEP" --duree-max 240 ${EDITION:+--edition "$EDITION"} ${PRECEDENTE:+--edition-precedente "$PRECEDENTE"} || true
       - name: Export pour l'appli et rangement dans la release
         # (test du fichier dans le script : hashFiles() dépasse parfois son délai de 120 s sur les machines GitHub)
         if: always()

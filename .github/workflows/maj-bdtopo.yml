@@ -58,7 +58,8 @@ jobs:
           if [ -n "$ACTUELLE" ] && [ ! "$NOUVELLE" \> "$ACTUELLE" ] && [ "$FORCER" != "oui" ]; then
             echo "Données à jour." >> "$GITHUB_STEP_SUMMARY"; exit 0
           fi
-          echo "{\"edition\": \"$NOUVELLE\", \"notee_le\": \"$(date -u +%FT%TZ)\"}" > edition.json
+          # « precedente » : édition des bases qui n'en ont pas noté (passage manqué), pour qu'elles soient refaites aussi
+          echo "{\"edition\": \"$NOUVELLE\", \"precedente\": \"$ACTUELLE\", \"notee_le\": \"$(date -u +%FT%TZ)\"}" > edition.json
           for r in donnees-cotes donnees-reseau; do gh release upload "$r" edition.json --clobber; done
           if [ -n "$ACTUELLE" ] || [ "$FORCER" = "oui" ]; then
             gh workflow run precalcul-france.yml --ref "$GITHUB_REF_NAME"
