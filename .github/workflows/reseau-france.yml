@@ -7,11 +7,9 @@ name: Réseau des boucles (France)
 # passage a avancé, et republie l'appli web (dossier /reseau/).
 
 on:
+  # sur demande, ou par « Mise à jour BD TOPO » (nouvelle édition) : plus de relance à chaque envoi
+  # (dépôt privé, minutes comptées)
   workflow_dispatch:
-  push:
-    paths:
-      - ".github/workflows/reseau-france.yml"
-      - "scripts/reseau_france.py"
 
 permissions:
   contents: write

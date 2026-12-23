@@ -1,20 +1,16 @@
 name: Précalcul des côtes (France)
 
 # Toutes les côtes de France, département par département, sur une grille commune (tuiles de 4 km).
-# (dépôt public : minutes GitHub Actions gratuites et illimitées)
 # Chaque job calcule au plus ~5 h de tuiles de son département, puis range la base et l'export
 # pour l'appli dans la release « donnees-cotes » (hors du dépôt Git : trop volumineux). Un dernier
 # job relance le workflow tant qu'il reste des tuiles et qu'un passage a fait avancer le calcul,
 # et republie l'appli web (qui sert les côtes par département).
 
+# Dépôt privé : les minutes GitHub Actions sont comptées (2 000 par mois sur un compte gratuit).
+# Lancé seulement sur demande, ou par « Mise à jour BD TOPO » quand une nouvelle édition sort : une
+# relance à chaque modification du code faisait tourner ~100 départements pour rien (≈ 300 min).
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - ".github/workflows/precalcul-france.yml"
-      - "scripts/exporter_departement.py"
-      - "scripts/precalcul.py"
-      - "trailcotes/**"
 
 permissions:
   contents: write

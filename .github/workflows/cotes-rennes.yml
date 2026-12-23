@@ -10,9 +10,16 @@ on:
         description: "Seuil de pente (%)"
         default: "5"
   push:
+    # seulement les scripts du calcul des côtes et de la validation (4 vérifications sur les vrais
+    # services IGN à chaque fois : dépôt privé, minutes comptées)
     paths:
-      - "scripts/**"
-      - ".github/workflows/cotes-rennes.yml"
+      - "trailcotes/**"
+      - "scripts/cotes_rennes.py"
+      - "scripts/cotes_bdtopo.py"
+      - "scripts/verifier_services.py"
+      - "scripts/valider_cotes.py"
+      - "scripts/segmenter_gpx.py"
+      - "scripts/plan_nutrition.py"
   schedule:
     - cron: "17 5 1 * *" # le 1er du mois : détecte un changement des services IGN
 

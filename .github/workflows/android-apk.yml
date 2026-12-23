@@ -4,13 +4,12 @@ name: Appli Android à installer (APK de test)
 # l'ouvrir depuis le téléphone Android, télécharger le .apk, autoriser l'installation.
 # Signé avec la clé de test : pour le Play Store, on passera par EAS avec le compte développeur.
 
+# Dépôt privé, minutes comptées (≈ 8 min par APK) : une seule construction par nuit, et seulement si
+# l'appli a changé depuis la veille ; ou à la demande (Actions → ce workflow → « Run workflow »).
 on:
   workflow_dispatch:
-  push:
-    # nouvelle version à chaque changement de l'appli ou de ses données (côtes, réseau)
-    paths:
-      - ".github/workflows/android-apk.yml"
-      - "app/**"
+  schedule:
+    - cron: "41 1 * * *"
 
 permissions:
   contents: write
@@ -20,7 +19,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changements:
+    runs-on: ubuntu-latest
+    outputs:
+      appli: ${{ steps.c.outputs.appli }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 200
+      - id: c
+        # l'appli a-t-elle changé ces dernières 25 h ? (une nuit sans changement ne coûte qu'une minute)
+        run: echo "appli=$([ -n "$(git log --since='25 hours ago' --format=%h -- app .github/workflows/android-apk.yml)" ] && echo oui || echo non)" >> "$GITHUB_OUTPUT"
+
   apk:
+    needs: changements
+    if: github.event_name == 'workflow_dispatch' || needs.changements.outputs.appli == 'oui'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     defaults:

@@ -128,12 +128,16 @@ s'ouvre sans réseau, et « Garder cette zone » met côtes, boucles, points d'e
   gratuite Météo-France (portail-api.meteofrance.fr, Licence Ouverte) que l'on branchera derrière une
   fonction Cloudflare (la clé ne doit pas être dans l'appli). Le code ne change qu'à un endroit :
   `app/src/calcul/meteo.ts` (`urlOpenMeteo`, `lireOpenMeteo`).
+- **Minutes GitHub Actions** (23/12) : le dépôt est privé, 2 000 minutes par mois sur un compte gratuit ;
+  quota atteint le 21/12. Réglages : calculs France seulement à la demande ou à une nouvelle édition
+  BD TOPO, Côtes Rennes seulement quand le calcul des côtes change, APK une fois par nuit si l'appli a
+  changé, points d'eau tous les 3 mois. Attendu : ≈ 500 à 700 min par mois.
 - **Pas de serveur** : pas de compte, pas de classement entre coureurs. ✅ Changement de téléphone
   (21/12) : « Sauvegarder mes données » crée un fichier que le coureur garde lui-même (Fichiers,
   Drive, mail), « Restaurer » le relit, aussi depuis le premier écran (« J'ai une sauvegarde »).
   Mon monde → Mon coureur → Mes données. Format : `app/src/calcul/sauvegarde.ts`.
-- **Appli téléphone** : une APK de test Android se fabrique à chaque changement (workflow « Appli Android
-  à installer (APK de test) ») ; depuis le 22/12 elle a la même carte vectorielle et les mêmes zones gardées que le web.
+- **Appli téléphone** : une APK de test Android se fabrique chaque nuit si l'appli a changé, ou à la demande
+  (workflow « Appli Android à installer (APK de test) » → Run workflow) ; depuis le 22/12 elle a la même carte vectorielle et les mêmes zones gardées que le web.
 - La difficulté technique d'un sentier (racines, cailloux) n'existe dans aucune donnée publique :
   elle viendra des retours des coureurs.
 
