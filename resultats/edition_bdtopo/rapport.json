@@ -1,5 +1,5 @@
 {
-  "date_utc": "2026-12-21T16:50:13+00:00",
+  "date_utc": "2026-12-23T13:39:06+00:00",
   "edition": "2026-09-15",
   "source": "https://data.geopf.fr/telechargement/resource/BDTOPO",
   "reponse_brute": "HTTP 200 : <?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n<feed xmlns:georss=\"http://www.georss.org/georss\" xmlns:gpf_dl=\"https://data.geopf.fr/annexes/ressources/xsd/gpf_dl.xsd\" xmlns=\"http://www.w3.org/2005/Atom\" xmlns:inspire_dls=\"http://inspire.ec.europa.eu/schemas/inspire_dls/1.0\" xml:lang=\"en\" gpf_dl:page=\"1\" gpf_dl:pagesize=\"50\" gpf_dl:pagecount=\"1\" gpf_dl:totalentries=\"31\">\n  <title>BD TOPO®</title>\n  <subtitle>La BD TOPO® version 3.3 contient une description vectorielle 3D (structurée en objets) des éléments du territoire et de ses infrastructures, de précision métrique. Les objets de la BDTOPO® sont structurés en thèmes : • l'administratif ; • le bâti ; • l'hydrographie ; • les lieux nommés ; • l'occupation du sol ; • les services et activités ; • le transport ; • les zones régleme"
