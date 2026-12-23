@@ -7,7 +7,7 @@ name: Points d'eau (OpenStreetMap)
 on:
   workflow_dispatch:
   schedule:
-    - cron: "17 3 2 1,4,7,10 *" # tous les 3 mois : les fontaines changent peu (≈ 150 min par calcul)  # le 2 de chaque mois, 3 h 17 UTC
+    - cron: "17 3 2 1,4,7,10 *" # tous les 3 mois, le 2 à 3 h 17 UTC : les fontaines changent peu (≈ 150 min par calcul)
   push:
     paths:
       - "scripts/points_eau.py"

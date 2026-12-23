@@ -1,7 +1,8 @@
 name: Calendrier des courses (données ouvertes)
 
-# Courses à venir en France depuis DATAtourisme et OpenAgenda (Licence Ouverte), chaque jour
-# (DATAtourisme publie son export une fois par jour : inutile de lire plus souvent).
+# Courses à venir en France depuis DATAtourisme et OpenAgenda (Licence Ouverte), une fois par semaine
+# (dépôt privé, minutes comptées : ≈ 4,5 min par passage ; une course s'annonce des mois à l'avance).
+# Le site le publie le lundi à 6 h 23 (web.yml).
 
 on:
   workflow_dispatch:
@@ -10,9 +11,8 @@ on:
       - "scripts/courses_ouvertes.py"
       - "scripts/enrichir_courses.py"
       - "scripts/datatourisme_complet.py"
-      - ".github/workflows/courses.yml"
   schedule:
-    - cron: "17 5 * * *" # chaque jour à 5 h 17 UTC
+    - cron: "17 5 * * 1" # le lundi à 5 h 17 UTC
 
 # une exécution à la fois : deux passages simultanés écriraient les mêmes fichiers
 concurrency:

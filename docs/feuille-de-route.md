@@ -131,7 +131,8 @@ s'ouvre sans réseau, et « Garder cette zone » met côtes, boucles, points d'e
 - **Minutes GitHub Actions** (23/12) : le dépôt est privé, 2 000 minutes par mois sur un compte gratuit ;
   quota atteint le 21/12. Réglages : calculs France seulement à la demande ou à une nouvelle édition
   BD TOPO, Côtes Rennes seulement quand le calcul des côtes change, APK une fois par nuit si l'appli a
-  changé, points d'eau tous les 3 mois. Attendu : ≈ 500 à 700 min par mois.
+  changé, points d'eau tous les 3 mois, calendrier des courses et publication du site (horaires SNCF)
+  le lundi au lieu de chaque jour. Attendu : ≈ 300 à 450 min par mois, plus ≈ 5 min par envoi de code.
 - **Pas de serveur** : pas de compte, pas de classement entre coureurs. ✅ Changement de téléphone
   (21/12) : « Sauvegarder mes données » crée un fichier que le coureur garde lui-même (Fichiers,
   Drive, mail), « Restaurer » le relit, aussi depuis le premier écran (« J'ai une sauvegarde »).
