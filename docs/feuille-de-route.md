@@ -131,14 +131,16 @@ s'ouvre sans réseau, et « Garder cette zone » met côtes, boucles, points d'e
 - **Minutes GitHub Actions** (23/12) : le dépôt est privé, 2 000 minutes par mois sur un compte gratuit ;
   quota atteint le 21/12. Réglages : calculs France seulement à la demande ou à une nouvelle édition
   BD TOPO, Côtes Rennes seulement quand le calcul des côtes change, APK une fois par nuit si l'appli a
-  changé, points d'eau tous les 3 mois, calendrier des courses et publication du site (horaires SNCF)
-  le lundi au lieu de chaque jour. Attendu : ≈ 300 à 450 min par mois, plus ≈ 5 min par envoi de code.
+  changé, points d'eau tous les 3 mois (relance automatique limitée à 3), calendrier des courses et
+  publication du site (horaires SNCF) le lundi, APK seulement à la demande (Actions → « Appli Android à
+  installer » → Run workflow), dépendances npm en cache, plus de compilation web en double dans les tests.
+  Attendu : ≈ 250 à 350 min par mois, plus ≈ 3 min par envoi de code.
 - **Pas de serveur** : pas de compte, pas de classement entre coureurs. ✅ Changement de téléphone
   (21/12) : « Sauvegarder mes données » crée un fichier que le coureur garde lui-même (Fichiers,
   Drive, mail), « Restaurer » le relit, aussi depuis le premier écran (« J'ai une sauvegarde »).
   Mon monde → Mon coureur → Mes données. Format : `app/src/calcul/sauvegarde.ts`.
-- **Appli téléphone** : une APK de test Android se fabrique chaque nuit si l'appli a changé, ou à la demande
-  (workflow « Appli Android à installer (APK de test) » → Run workflow) ; depuis le 22/12 elle a la même carte vectorielle et les mêmes zones gardées que le web.
+- **Appli téléphone** : une APK de test Android se fabrique à la demande (Actions → workflow « Appli Android
+  à installer (APK de test) » → Run workflow) ; depuis le 22/12 elle a la même carte vectorielle et les mêmes zones gardées que le web.
 - La difficulté technique d'un sentier (racines, cailloux) n'existe dans aucune donnée publique :
   elle viendra des retours des coureurs.
 

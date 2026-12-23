@@ -39,7 +39,14 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: app/package-lock.json
-      - run: npm ci
+      # dépendances gardées d'une fois sur l'autre (npm ci : ≈ 50 s) tant que package-lock.json ne change pas
+      - uses: actions/cache@v4
+        id: modules
+        with:
+          path: app/node_modules
+          key: modules-${{ runner.os }}-node22-${{ hashFiles('app/package-lock.json') }}
+      - if: steps.modules.outputs.cache-hit != 'true'
+        run: npm ci
       - name: Compilation web, installable (manifeste et icônes de public/, balises ajoutées par scripts/pwa.mjs)
         run: npm run build:web
       - name: Côtes de France par département (release « donnees-cotes », remplie par le précalcul France)

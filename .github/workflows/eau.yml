@@ -6,6 +6,10 @@ name: Points d'eau (OpenStreetMap)
 
 on:
   workflow_dispatch:
+    inputs:
+      relance:
+        description: "Numéro de relance automatique (laisser 0)"
+        default: "0"
   schedule:
     - cron: "17 3 2 1,4,7,10 *" # tous les 3 mois, le 2 à 3 h 17 UTC : les fontaines changent peu (≈ 150 min par calcul)
   push:
@@ -55,6 +59,8 @@ jobs:
           tar -czf eau.tar.gz -C resultats/eau .
           gh release upload "$RELEASE" eau.tar.gz --clobber
           gh workflow run web.yml --ref "$GITHUB_REF_NAME" || true
-          # des cases restent et ce passage en a fait : on relance
-          python -c "import json,sys; r=json.load(open('resultats/eau/rapport_eau.json')); sys.exit(0 if (r['cases_restantes'] or r['cases_en_echec']) and r['points'] > 0 else 1)" \
-            && gh workflow run eau.yml --ref "$GITHUB_REF_NAME" || true
+          # relance seulement s'il reste des cases jamais faites (pas pour des cases qui échouent à chaque
+          # fois : boucle sans fin à ≈ 150 min le passage), et au plus 3 fois d'affilée
+          N="${{ github.event.inputs.relance || '0' }}"
+          python -c "import json,sys; r=json.load(open('resultats/eau/rapport_eau.json')); sys.exit(0 if r['cases_restantes'] and r['points'] > 0 else 1)" \
+            && [ "$N" -lt 3 ] && gh workflow run eau.yml --ref "$GITHUB_REF_NAME" -f relance=$((N + 1)) || true
