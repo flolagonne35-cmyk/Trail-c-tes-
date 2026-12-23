@@ -2,24 +2,19 @@ name: Mise à jour BD TOPO (côtes et boucles)
 
 # L'IGN publie une nouvelle édition de la BD TOPO chaque trimestre. Deux fois par mois, ce workflow
 # lit la date de la dernière édition (scripts/edition_bdtopo.py) et la compare à celle des données.
-# Si elle est plus récente, il la note dans les releases et relance « Précalcul des côtes (France) »
-# et « Réseau des boucles (France) » : chaque tuile est recalculée, les anciennes données restant
-# servies par l'appli tant que la tuile n'est pas refaite (voir trailcotes/edition.py).
-# Première fois : l'édition est seulement notée (les données ont été calculées récemment).
+# Si elle est plus récente, il la SIGNALE (avertissement, edition_disponible.json) sans lancer de
+# recalcul : refaire toute la France coûte ≈ 50 000 min, hors de portée d'un dépôt privé. Une fois
+# décidé, mettre la nouvelle édition dans edition.json et lancer les deux calculs France : chaque
+# tuile est refaite, les anciennes données restant servies en attendant (trailcotes/edition.py).
 
 on:
   schedule:
     - cron: "17 4 2,17 * *"
   push:  # vérifie le code (et la réponse du service) à chaque changement
     paths:
-      - ".github/workflows/maj-bdtopo.yml"
       - "scripts/edition_bdtopo.py"
       - "trailcotes/edition.py"
   workflow_dispatch:
-    inputs:
-      forcer:
-        description: "Relancer le recalcul même si l'édition n'a pas changé (oui/non)"
-        default: "non"
 
 permissions:
   contents: write
@@ -51,22 +46,25 @@ jobs:
         if: steps.ign.outputs.edition != ''
         env:
           NOUVELLE: ${{ steps.ign.outputs.edition }}
-          FORCER: ${{ github.event.inputs.forcer || 'non' }}
         run: |
           ACTUELLE=$(gh release download donnees-cotes -p edition.json -O - 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin)["edition"])' 2>/dev/null || true)
           echo "## BD TOPO : édition publiée $NOUVELLE, données $([ -n "$ACTUELLE" ] && echo "en $ACTUELLE" || echo "sans édition notée")" >> "$GITHUB_STEP_SUMMARY"
-          if [ -n "$ACTUELLE" ] && [ ! "$NOUVELLE" \> "$ACTUELLE" ] && [ "$FORCER" != "oui" ]; then
+          if [ -n "$ACTUELLE" ] && [ ! "$NOUVELLE" \> "$ACTUELLE" ]; then
             echo "Données à jour." >> "$GITHUB_STEP_SUMMARY"; exit 0
           fi
-          # « precedente » : édition des bases qui n'en ont pas noté (passage manqué), pour qu'elles soient refaites aussi
-          echo "{\"edition\": \"$NOUVELLE\", \"precedente\": \"$ACTUELLE\", \"notee_le\": \"$(date -u +%FT%TZ)\"}" > edition.json
-          for r in donnees-cotes donnees-reseau; do gh release upload "$r" edition.json --clobber; done
-          if [ -n "$ACTUELLE" ] || [ "$FORCER" = "oui" ]; then
-            gh workflow run precalcul-france.yml --ref "$GITHUB_REF_NAME"
-            gh workflow run reseau-france.yml --ref "$GITHUB_REF_NAME"
-            echo "Nouvelle édition : recalcul de la France lancé (côtes et réseau des boucles)." >> "$GITHUB_STEP_SUMMARY"
+          # Recalcul complet de la France ≈ 50 000 min pour les côtes (+ le réseau) : impossible avec les
+          # 2 000 min par mois d'un dépôt privé. On signale la nouvelle édition (edition_disponible.json)
+          # sans rien relancer ; le recalcul se décide à la main (voir docs/feuille-de-route.md).
+          echo "{\"edition\": \"$NOUVELLE\", \"precedente\": \"$ACTUELLE\", \"vue_le\": \"$(date -u +%FT%TZ)\"}" > edition_disponible.json
+          gh release upload donnees-cotes edition_disponible.json --clobber
+          if [ -z "$ACTUELLE" ]; then
+            # première fois : l'édition des données est notée telle quelle (calculées récemment)
+            cp edition_disponible.json edition.json
+            for r in donnees-cotes donnees-reseau; do gh release upload "$r" edition.json --clobber; done
+            echo "Première fois : édition notée." >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "Première fois : édition notée, pas de recalcul." >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning title=Nouvelle édition BD TOPO $NOUVELLE::Données en $ACTUELLE. Recalcul complet non lancé (≈ 50 000 min). Voir docs/feuille-de-route.md."
+            echo "**Nouvelle édition $NOUVELLE disponible** : recalcul non lancé automatiquement (trop de minutes)." >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Ranger le rapport
         if: always()

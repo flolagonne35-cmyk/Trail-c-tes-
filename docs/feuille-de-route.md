@@ -134,7 +134,8 @@ s'ouvre sans réseau, et « Garder cette zone » met côtes, boucles, points d'e
   changé, points d'eau tous les 3 mois (relance automatique limitée à 3), calendrier des courses et
   publication du site (horaires SNCF) le lundi, APK seulement à la demande (Actions → « Appli Android à
   installer » → Run workflow), dépendances npm en cache, plus de compilation web en double dans les tests.
-  Attendu : ≈ 250 à 350 min par mois, plus ≈ 3 min par envoi de code.
+  Calculs France lançables sur quelques départements (input `departements`), relances limitées aux
+  départements incomplets. Attendu : ≈ 250 à 350 min par mois, plus ≈ 3 min par envoi de code.
 - **Pas de serveur** : pas de compte, pas de classement entre coureurs. ✅ Changement de téléphone
   (21/12) : « Sauvegarder mes données » crée un fichier que le coureur garde lui-même (Fichiers,
   Drive, mail), « Restaurer » le relit, aussi depuis le premier écran (« J'ai une sauvegarde »).
@@ -283,12 +284,18 @@ Ce qui manque encore, et comment l'obtenir :
 ### 3.3 Étape 3 — la France entière
 
 - ✅ Précalcul de toute la France (côtes et réseau des boucles, terminé le 03/11).
-- ✅ **Mise à jour automatique** (21/12) : deux fois par mois, le workflow « Mise à jour BD TOPO »
-  lit la date de la dernière édition sur le service de téléchargement de la Géoplateforme
-  (`scripts/edition_bdtopo.py`, rapport dans `resultats/edition_bdtopo/`). Nouvelle édition (une
-  par trimestre) : il relance le recalcul des côtes et du réseau des boucles de toute la France ;
-  chaque tuile est refaite, et ses anciennes données restent servies tant qu'elle ne l'est pas
-  (jamais de trou dans l'appli). Rien à faire de ton côté.
+- 🟡 **Mise à jour BD TOPO** (21/12, revu le 23/12) : deux fois par mois, le workflow « Mise à jour BD TOPO »
+  lit la date de la dernière édition IGN (`scripts/edition_bdtopo.py`). Une nouvelle édition est
+  **signalée** (avertissement, `edition_disponible.json`) mais **pas recalculée toute seule** : refaire
+  toute la France coûte ≈ 50 000 min pour les côtes (≈ 36 800 tuiles × ≈ 80 s), plus le réseau des
+  boucles, hors de portée des 2 000 min par mois d'un dépôt privé. Pour la faire : dépôt public (minutes
+  illimitées), puis copier `edition_disponible.json` en `edition.json` dans les releases et lancer les deux
+  calculs France ; chaque tuile est refaite, les anciennes données restent servies en attendant. Piste
+  moins coûteuse : BD TOPO « différentiel » de l'IGN, pour ne refaire que les tuiles où des routes ont changé.
+- ⚠️ **Incident du 21/12** : téléchargement raté de la base → recalcul « depuis zéro » → base partielle
+  envoyée par-dessus la base complète. Côtes perdues en partie : Charente-Maritime (17 : 277 tuiles à
+  refaire), Côte-d'Or (21 : 318), Dordogne (24 : 331). Corrigé : une base existante non téléchargée arrête
+  tout. Reste : relancer « Précalcul des côtes (France) » avec `departements` = `17,21,24` (≈ 1 000 min).
 - Classement par région, défis du mois, lots de fin d'année.
 - Abonnement.
 

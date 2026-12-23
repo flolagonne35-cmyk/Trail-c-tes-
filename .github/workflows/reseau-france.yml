@@ -10,6 +10,10 @@ on:
   # sur demande, ou par « Mise à jour BD TOPO » (nouvelle édition) : plus de relance à chaque envoi
   # (dépôt privé, minutes comptées)
   workflow_dispatch:
+    inputs:
+      departements:
+        description: "Départements à calculer, séparés par des virgules (ex. 17,21,24) ; vide = toute la France"
+        default: ""
 
 permissions:
   contents: write
@@ -37,7 +41,9 @@ jobs:
       - id: l
         # Bretagne et Pays de la Loire d'abord, puis le reste de la France
         run: |
-          echo "liste=$(python3 -c 'import json; d=["35","44","56","22","29","49","53","72","85"]; t=[f"{i:02d}" for i in range(1, 96) if i != 20]+["2A","2B","971","972","973","974","976"]; print(json.dumps(d+[x for x in t if x not in d]))')" >> "$GITHUB_OUTPUT"
+          # quelques départements seulement (input « departements ») : chaque département lancé coûte au
+          # moins une minute, même sans rien à calculer (101 départements = 101 min)
+          echo "liste=$(DEPS='${{ github.event.inputs.departements }}' python3 -c 'import json,os; d=["35","44","56","22","29","49","53","72","85"]; t=[f"{i:02d}" for i in range(1, 96) if i != 20]+["2A","2B","971","972","973","974","976"]; choix=[x.strip() for x in os.environ.get("DEPS","").split(",") if x.strip()]; print(json.dumps(choix or d+[x for x in t if x not in d]))')" >> "$GITHUB_OUTPUT"
 
   calcul:
     needs: departements
@@ -58,7 +64,17 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - name: Reprendre la base du département
-        run: gh release download "$RELEASE" -p "res_${DEP}.sqlite" -D resultats/reseau_base || echo "première fois"
+        id: reprise
+        # 21/12 : un téléchargement raté a été pris pour une « première fois » ; le calcul est reparti de
+        # zéro et sa base partielle a écrasé la base complète (17, 21, 24). Désormais : si la base existe
+        # dans la release et ne se télécharge pas, on s'arrête sans rien calculer ni écraser.
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE" --jq '.assets[].name' | grep -qx "res_${DEP}.sqlite"; then
+            for i in 1 2 3 4; do gh release download "$RELEASE" -p "res_${DEP}.sqlite" -D resultats/reseau_base --clobber && break; sleep $((i * 30)); done
+            [ -s "resultats/reseau_base/res_${DEP}.sqlite" ] || { echo "::error::Base res_${DEP}.sqlite existante mais non téléchargée : rien n'est calculé ni écrasé."; exit 1; }
+          else
+            echo "première fois"
+          fi
       - name: Calcul (au plus 4 h, reprise au passage suivant)
         timeout-minutes: 270
         # édition BD TOPO en cours (voir « Mise à jour BD TOPO ») : tuiles recalculées si elle est plus récente
@@ -69,7 +85,8 @@ jobs:
           python scripts/reseau_france.py --departement "$DEP" --duree-max 240 ${EDITION:+--edition "$EDITION"} ${PRECEDENTE:+--edition-precedente "$PRECEDENTE"} || true
       - name: Export pour l'appli et rangement dans la release
         # (test du fichier dans le script : hashFiles() dépasse parfois son délai de 120 s sur les machines GitHub)
-        if: always()
+        # jamais si la reprise de la base a échoué : on écraserait la base complète de la release
+        if: always() && steps.reprise.outcome == 'success'
         run: |
           [ -f "resultats/reseau_base/res_${DEP}.sqlite" ] || { echo "Pas de base pour $DEP"; exit 0; }
           python scripts/reseau_france.py --departement "$DEP" --exporter "resultats/reseau_app/$DEP"
@@ -95,16 +112,19 @@ jobs:
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json, pathlib, re
           faites = restantes = aretes = 0
+          incomplets = []
           for f in pathlib.Path("r").glob("rapport_res_*.json"):
               r = json.loads(f.read_text())["resume"]
               m = re.match(r"(\d+) faites / (\d+) \((\d+) restantes\)", r["Tuiles"])
               if m:
                   faites += int(m.group(1)); restantes += int(m.group(3))
+                  if int(m.group(3)): incomplets.append(f.stem.removeprefix("rapport_res_"))
               aretes += int(r["Arêtes dans la base"])
           avant = json.loads(pathlib.Path("r/avancement.json").read_text())["faites"] if pathlib.Path("r/avancement.json").exists() else -1
           pathlib.Path("avancement.json").write_text(json.dumps({"faites": faites, "restantes": restantes, "aretes": aretes}))
           print(f"faites={faites}"); print(f"restantes={restantes}"); print(f"aretes={aretes}")
           print(f"progres={'oui' if faites > avant else 'non'}")
+          print(f"incomplets={','.join(sorted(incomplets))}")
           PY
       - name: Résumé et relance
         run: |
@@ -113,5 +133,6 @@ jobs:
           # l'appli web sert le réseau par blocs : on la republie avec les nouvelles données
           gh workflow run web.yml --ref "$GITHUB_REF_NAME" || true
           if [ "${{ steps.a.outputs.restantes }}" != "0" ] && [ "${{ steps.a.outputs.progres }}" = "oui" ]; then
-            gh workflow run reseau-france.yml --ref "$GITHUB_REF_NAME"
+            # seulement les départements incomplets (chaque département lancé coûte au moins 1 min)
+            gh workflow run reseau-france.yml --ref "$GITHUB_REF_NAME" -f departements="${{ steps.a.outputs.incomplets }}"
           fi
