@@ -37,6 +37,33 @@ des coureurs exigeants partout en France :
 6. **Dire à l'utilisateur ce qu'il doit faire lui-même** (comptes développeur, stores, juridique)
    et tenir à jour `docs/feuille-de-route.md`.
 
+## Règle : GitHub Actions, sobriété avant tout (incident du 21-23/12/2026)
+
+Le 21 et le 23/12, des envois sans réfléchir ont relancé plus de 200 tâches inutiles (calculs France
+sans rien à calculer) : ≈ 14 $ facturés, quota épuisé, et des côtes perdues dans 3 départements. Le
+dépôt est public depuis le 24/12 (minutes gratuites), mais la règle reste : machines et services IGN
+sont partagés, et une erreur de calcul peut détruire des données.
+
+1. **Avant chaque envoi** (`git push`) : lister les workflows qu'il déclenche (`on: push: paths` de
+   `.github/workflows/*.yml` comparés aux fichiers modifiés) et estimer le coût (tâches × durée). Si
+   un calcul lourd part (calculs France, points d'eau, Côtes Rennes), ne pas envoyer : changer le
+   déclenchement ou demander d'abord à Florian.
+2. **Un seul envoi par tâche**, à la fin, après les vérifications en local (tests, typage, lint,
+   build web, Playwright). Jamais d'envoi « pour voir si la CI passe ».
+3. **Calculs France** (`precalcul-france.yml`, `reseau-france.yml`) : jamais lancés sans l'accord de
+   Florian, et toujours limités aux départements utiles (input `departements`). Un recalcul complet
+   de la France (≈ 50 000 min) ne se lance que sur sa décision.
+4. **Nouveau workflow ou workflow modifié** : déclenchement sur push ciblé (chemins précis, pas le
+   fichier du workflow lui-même pour un calcul lourd), relances automatiques bornées (progrès réel,
+   nombre maximum), matrices réduites au nécessaire, `concurrency` pour annuler les doublons.
+5. **Après un envoi** : vérifier la liste des exécutions lancées
+   (`gh api repos/flolagonne35-cmyk/trail-c-tes-/actions/runs?per_page=10`). Une exécution imprévue
+   est annulée tout de suite (`gh api -X POST …/actions/runs/<id>/cancel`) et signalée à Florian.
+6. **Données** : une étape qui envoie une base ou des fichiers dans une release vérifie d'abord
+   qu'elle part bien de la version existante ; en cas de doute, elle s'arrête sans rien écraser.
+7. **Dire le coût** : dans le compte rendu d'une tâche, indiquer ce que l'envoi a lancé sur GitHub
+   (ou « rien »).
+
 ## Projet
 
 - Scripts dans `scripts/`, tests hors réseau dans `tests/` (`pytest -q`), résultats écrits par
